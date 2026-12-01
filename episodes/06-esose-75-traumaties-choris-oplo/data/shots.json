@@ -1,0 +1,236 @@
+{
+ "model": "google/nano-banana-2.1",
+ "params": {
+  "aspect_ratio": "9:16",
+  "resolution": "2K",
+  "output_format": "png"
+ },
+ "refs": {
+  "style": "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+  "face": "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+  "uniform": "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+ },
+ "done_in_test": {
+  "S03": "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+  "S16": "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+ },
+ "shots": {
+  "S01": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png"
+   ],
+   "prompt": "Inside a wooden US Army barracks hut, 1942. An officer's arm in a uniform sleeve enters the frame from the left (no face visible) and holds out an M1 Garand rifle horizontally towards a young private in plain army fatigues standing opposite. The private (same face as the reference) keeps his arms down at his sides and does not take the rifle; calm, determined expression. Other soldiers watch in the background as dark silhouettes. Medium shot. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face). Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S02": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Extreme close-up: a five-pointed star medal with a small wreath, hanging from a neck ribbon, resting on the chest of a dark wool uniform jacket. Only the medal and the fabric are visible, no face. Soft, reverent light. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S04": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "A modest kitchen table by a window in a poor 1930s Virginia house on a quiet Saturday morning: an open Bible lies on the table in a beam of window light; a pair of worn work boots stands neatly on the floor beside a closed carpenter's toolbox. No people. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S05": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Night inside a poor 1930s house: a kerosene lamp on a wooden table, and in the lamplight in the foreground a revolver lying on the table. In the dark doorway behind, blurred silhouettes of two men and a woman, faces not visible. Tense, quiet atmosphere, no violence shown. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S06": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "The Newport News shipyard in Virginia, 1941: huge cranes, the steel hull of a ship under construction on the slipway, scaffolding, workers as small silhouettes, smoke and an overcast sky. Very wide shot. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S07": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Close-up: two hands tie a white armband with a red cross onto the left sleeve of a WWII US Army uniform jacket. Only the arm, the sleeve and the hands are visible, no face. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S08": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png"
+   ],
+   "prompt": "A WWII US Army barracks at night, rows of bunks: the young private (same face as the reference) kneels beside his bunk praying, hands folded, head bowed. Around him several soldiers stand in the shadows looking down at him, their faces in darkness. A single lamp. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face). Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S09": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png"
+   ],
+   "prompt": "Seen from behind: the young private in army fatigues (same build and hair as the reference) stands straight before a table where three army officers sit in a 1942 army office; papers on the table, a desk lamp, the officers' faces in shadow. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face). Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S10": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Jungle on Guam, 1944: the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, kneels and bandages the arm of a wounded soldier under palm trees; two comrades crouch beside him, watching with respect, rifles slung on their backs. Smoke drifts between the trees. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S12": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "The Maeda Escarpment on Okinawa, 1945: a long, sheer, jagged limestone escarpment rising high above a scarred, cratered plain; cargo nets hang down its rock face; smoke drifts along the top; tiny soldiers at the base give the scale. Very wide, low-angle shot showing the full height of the cliff. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S13": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Dawn at the foot of the limestone escarpment: WWII American infantrymen, seen as silhouettes and from behind, check their gear, adjust helmets and packs in the quiet morning haze; the cliff with hanging cargo nets looms above them. No faces visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S14": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Inside a small army tent at dawn: the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, sits on a cot reading a small pocket Bible. In the tent opening stands an officer as a dark silhouette against the morning light. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S15": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "At the foot of the cliff: two soldiers face each other in profile. On the right, the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, speaks earnestly; on the left a lieutenant listens, his face in shadow, turned three-quarters away from the viewer. Medium two-shot. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S17": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Low-angle view up a sheer limestone rock face: WWII American soldiers climb up cargo nets towards the top of the cliff, packs and rifles on their backs, seen from below and behind, no faces. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S18": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "On top of the escarpment: smoke, dust and distant mortar bursts across a rocky plateau; WWII American soldiers run back towards the cliff edge, seen from behind as silhouettes. No blood, no enemy soldiers visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S19": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "The smoke thins over the rocky plateau on top of the cliff: several wounded American soldiers lie scattered on the ground. In the middle, the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, kneels alone beside one of them; a small figure in a wide, desolate landscape. No blood. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S20": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "The young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, carries a wounded soldier over his shoulders in a fireman's carry towards the edge of the cliff, through drifting smoke, bent under the weight. Medium-wide shot. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S21": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Close-up: strong hands tie a rope knot with two loops (a double bowline) around the legs of a soldier lying on the ground; the other end of the rope is tied around the stump of a shattered tree at the cliff edge. Only hands, rope, boots and the stump are visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S22": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "View from the base of the cliff looking straight up: a wounded soldier is lowered down the vertical rock face in a rope sling; the raised hands of soldiers at the bottom reach up to catch him. Dramatic vertical composition. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S23": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "The edge of the cliff at dusk: a taut rope runs from a tree stump over the edge into the void; the sky darkens, smoke drifts. No people. Lonely and still. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S24": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Close-up of the face of the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon: exhausted, dust and sweat on his skin, eyes closed, lips moving in prayer, smoke behind him. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S27": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Night on a battlefield near Shuri, Okinawa: a flare hangs in the sky and lights the scene. The young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, sits alone in a shallow shell hole and bandages his own legs, grimacing in pain. No blood visible. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S28": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Very wide night shot of a dark, cratered slope: a lonely small figure in a shallow shell hole, a flare drifting overhead and casting long shadows. No faces visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S29": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Night, flare light: two stretcher-bearers have lifted the wounded medic (same face as the reference, WWII uniform, helmet with a red cross) on a canvas stretcher; he points urgently at another soldier lying wounded nearby. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S30": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Night: seen from behind, two stretcher-bearers carry another wounded soldier away into the darkness on a stretcher. In the foreground the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, lies on the ground on his side, watching them go. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S31": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Darkness on a night battlefield: a distant muzzle flash on a ridge. In the foreground the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, recoils and clutches his left forearm. No blood. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S32": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Close-up, no face: a forearm in a torn WWII uniform sleeve splinted to the broken-off wooden stock of a rifle, bound tightly with bandages and strips of cloth; mud on the fabric. Only the arm and the splint are visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S33": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Very wide night shot: a lone soldier crawls through mud across a cratered slope towards a small distant lantern light (an aid station), dragging his bound arm; flares in the sky. A tiny figure in a vast dark landscape. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S34": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Close-up: a five-pointed star medal with a small wreath on a neck ribbon is placed around the neck of a young man in a WWII US Army dress uniform by the hands of an older man in a dark civilian suit. Only the hands, the medal and the young man's chest are visible, no faces. Behind them, out of focus, the white columns of the White House. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S35": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "The South Lawn of the White House, October 1945, seen from far away and from behind: a small group of men in dark suits and army uniforms stand in a ceremony on the lawn, the White House facade behind them. No faces visible. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S36": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png"
+   ],
+   "prompt": "Dawn on top of the empty escarpment: the cliff edge, a rope still tied around a tree stump, hanging over the edge and swaying slightly; mist and silence; no people. The first reference image is ONLY for the drawing style. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. No colour at all: pure black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  },
+  "S37": {
+   "refs": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/cff7e6ba-efc5-497b-a3ec-fb832bb6a392.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/ae4bbaf8-1adc-4454-8aba-58bf4acd8590.png",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/74543206-5770-487b-9cdf-054d7a3182d9.png"
+   ],
+   "prompt": "Chest-up portrait of the young US Army combat medic (same face as the reference): WWII uniform, M1 helmet with a small white circle and red cross, white armband with a red cross on his left sleeve, medic pouches on his belt, no weapon, looking straight at the viewer: calm, tired, dignified. Simple dark background. The first reference image is ONLY for the drawing style; the second reference image is ONLY for the young man's face (same face); the third reference image ONLY for his WWII US Army medic uniform and helmet. Draw it in exactly the same style as the first reference image: black-and-white ink and charcoal illustration on warm cream paper, graphic-novel style, bold ink lines, dense cross-hatching, deep blacks, dramatic chiaroscuro. The only colour in the whole image is the small red cross on the medic's helmet and armband; everything else is black ink on cream paper. Do not copy the content of the references. Vertical composition, the drawing fills the whole frame, no border. No text, no letters, no numbers, no signs, no signature, no watermark, no flags, no insignia."
+  }
+ }
+}
