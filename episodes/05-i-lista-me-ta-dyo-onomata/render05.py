@@ -3,7 +3,7 @@
    python3 render05.py video f0 f1 out.mp4    -> frames [f0,f1)
    python3 render05.py borderchk               -> margin check of every plate move
 Plates: $MT_ROOT/plates/<k>.png (prep05.py), depth in $MT_ROOT/depth/<k>.npy (optional).
-3D clips (ink style, «on twos»): $MT_ROOT/clips/<B|C|D>/stills_<X>_<NNN>.png, odd frames 1..L-1 (render in the Blender sandbox).
+3D clips (ink style, every frame since 26/11; «on twos» was rejected): $MT_ROOT/clips/<B|C|D>/stills_<X>_<NNN>.png, frames 1..L (render in the Blender sandbox).
 Graphics drawn here: G02 Ionian map, G09 the demanded list (blank), G11 clock, G18 the orders, G26 Corfu, G29 Greece,
 G36 the stone plaque, G37 the two names typed (mirror of ep 04), the «;» on the paper (C3D_still)."""
 import sys, os, json, subprocess, functools, math
@@ -139,7 +139,7 @@ def card(img, s, t, lines, size, y, ti, to):
     return paste_alpha(img, al, W / 2, cy, WHITE, a, shadow=1.0, rough=True)
 
 
-# ---------------------------------------------------------------- the 3D clips (ink, on twos)
+# ---------------------------------------------------------------- the 3D clips (ink, every frame)
 CLIP_LEN = {'B': 210, 'C': 418, 'D': 240}     # C: 13.93″ since 26/11 (was 12″, slowed down)
 CLIP_GAIN = PAPER / np.array([232, 247, 255], np.float32)        # Blender ink paper -> the plates' paper
 
