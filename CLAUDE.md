@@ -34,7 +34,8 @@
   - Ανέβασμα: `media_upload` → `curl PUT` (στο παρασκήνιο, για μεγάλα αρχεία) → `media_confirm`.
   - Τα αρχεία είναι στο CDN `https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx/<id>.<ext>`.
 - **Αρχεία του χρήστη** (φωνή, εφέ): μόνο μέσω `mcp__Higgsfield__media_upload_widget`, **ένα αρχείο ανά παράθυρο**. Τα μηνύματα διαβάζονται με `read_app_message`.
-- **Εικόνες:** `google/nano-banana-2.1` στο Replicate, με εικόνες αναφοράς για ύφος και πρόσωπο.
+- **Εικόνες (από το επ. 08):** Higgsfield `nano_banana_3`, 2k, 1,75 credits/εικόνα, αναφορές ως `image_references` (τυφλή σύγκριση 9/12: ο χρήστης το προτίμησε από το 2.1 του Leonardo, που κοστίζει 64 credits). Prompts κατά `docs/PROMPTS.md`.
+- **Εικόνες (ως το επ. 06):** `google/nano-banana-2.1` στο Replicate, με εικόνες αναφοράς για ύφος και πρόσωπο.
   - Πριν και μετά από κάθε batch τρέχουμε `get_account`, και πρέπει να δίνει `sylvester1979`.
   - Τα outputs του Replicate σβήνονται σε 1 ώρα, άρα κατεβαίνουν αμέσως.
 - **Υπολογιστής του χρήστη:** GTX 1050 Ti (4 GB) και 6πύρηνος επεξεργαστής, με Blender. Εκεί γίνονται τα render των κλιπ 3D, μόνο με EEVEE. Το Blender 4.2.5 το κατεβάζω στο Higgsfield sandbox (`/home/user/bl`, κρατά 24 ώρες) και ελέγχω εκεί stills και κίνηση **πριν** στείλω script στον χρήστη (EEVEE headless, δες `docs/LESSONS.md`).

@@ -37,3 +37,5 @@ Prompts με τους κανόνες του `docs/PROMPTS.md`. 2K (1536×2752), 
 Ίδια prompts (`data/test_prompts.md`), ίδιες αναφορές: ύφος `cff7e6ba` + πορτρέτο. Πορτρέτα εγκεκριμένα (9/12), στη βιβλιοθήκη Higgsfield: Charlie `2e1c5a71-731e-4c7c-8eef-a34a55875bd8`, Franz `dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d`.
 - Φύλλο: `ec711157-ec28-4cac-8951-66b9f0b2772d` (T1 = Charlie, T2 = Franz· A/B τυχαία). Η αντιστοίχιση γράφεται εδώ μετά την επιλογή του χρήστη.
 - Jobs: NB3 eb28cc4a (T1), 73f5d60d (T2)· Leonardo 1f1f359c-2f2f (T1), 1f1f35b2-672b (T2).
+- **Αποτέλεσμα (9/12):** ο χρήστης διάλεξε **B και στα δύο = NB3**. Αντιστοίχιση: T1 A=2.1, B=NB3· T2 A=2.1, B=NB3. **Εικόνες επ. 08: Higgsfield `nano_banana_3`, 2k.**
+| 3. Storyboard | v1 → `data/SHOTS.md` (38 πλάνα), περιμένει έγκριση |
