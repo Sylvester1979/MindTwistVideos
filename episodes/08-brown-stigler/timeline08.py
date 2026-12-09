@@ -52,7 +52,7 @@ NB = '¦'          # joins the words of a number so it is never split (not white
 # Edges (9/12): no end card (user: «Δεν θα υπάρξει κάρτα τέλους»); the video ends on S37 after HOLD.
 VOFF = float(os.environ.get('VOFF', 0.3))    # narration starts here in the video
 LEAD = 0.35                                    # cut to a shot this long before its first word
-HOLD = float(os.environ.get('HOLD', 1.0))    # hold on S37 after the last word, then the end card
+HOLD = float(os.environ.get('HOLD', 3.5))    # after the last word: S37 stays and fades slowly, a farewell (user 9/12)
 CARD = float(os.environ.get('CARD', 0.0))    # end card: none (user 9/12)
 DISPLAY = [         # subtitles: digits like the earlier episodes (longest first)
     ('Είκοσι Δεκεμβρίου, χίλια εννιακόσια σαράντα τρία', '20 Δεκεμβρίου 1943'),

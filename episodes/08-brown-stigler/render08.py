@@ -17,6 +17,7 @@ FONT['mono'] = '/usr/share/fonts/truetype/freefont/FreeMono.ttf'
 TL = json.load(open(f'{ROOT}/timeline.json'))
 T, SHOTS, SUBS = TL['T'], TL['shots'], TL['subs']
 XF = 0.6                       # crossfade between shots (s)
+FADE_OUT = 2.6                 # the last image fades out slowly, a farewell (user 9/12)
 FILM, MOTES = Film(seed=8), Motes(n=50, seed=5)
 INKC = np.array([40, 44, 50], np.float32)
 WHITE = (236, 242, 246)
@@ -485,7 +486,7 @@ def frame(t, fi):
         a, b = cur[0], cur[1]
         u = ease(clamp01((t - (b['t0'] - XF / 2)) / XF))
         img = crossfade(shot_frame(a, t, fi), shot_frame(b, t, fi), u)
-    img = img * clamp01(t / 0.5) * clamp01((T - t) / 0.6)
+    img = img * clamp01(t / 0.5) * ease(clamp01((T - t) / FADE_OUT))
     img = FILM.apply(img, fi, t, strength=0.9)
     if os.environ.get('NOSUBS') is None:
         img = subtitles(img, t)
