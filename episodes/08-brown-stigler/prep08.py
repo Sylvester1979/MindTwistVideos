@@ -56,7 +56,7 @@ def red_stripes(img, toned, poly):
         u = (q1 - q0) / np.linalg.norm(q1 - q0); nrm = np.array([-u[1], u[0]])
         if np.dot(cen - (q0 + q1) / 2, nrm) < 0: nrm = -nrm                 # pointing into the envelope
         a0, a1 = OUTLINE * w, BAND * w
-        e0, e1 = q0 - u * 0.03 * w, q1 + u * 0.03 * w                       # the edge itself, a little past the corners
+        e0, e1 = q0, q1                                                       # the edge itself, corner to corner
         quad = np.array([e0 + nrm * a0, e1 + nrm * a0, e1 + nrm * a1, e0 + nrm * a1])
         zone = np.zeros((h, w), np.uint8); cv2.fillPoly(zone, [np.round(quad).astype(np.int32)], 1)
         zone &= inside
@@ -66,6 +66,7 @@ def red_stripes(img, toned, poly):
                  (int(round(c + np.cos(ang) * c)), int(round(c + np.sin(ang) * c))), 1, 1)
         along = cv2.dilate(cv2.morphologyEx(dark & zone, cv2.MORPH_OPEN, k), np.ones((3, 3), np.uint8))
         st_ = cv2.morphologyEx(dark & zone & (1 - along), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & zone & (1 - along)
+        st_ = cv2.morphologyEx(st_, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))   # thin dashes between the stripes stay black
         blob |= st_
     n, lab, st, _ = cv2.connectedComponentsWithStats(blob, connectivity=8)
     keep = np.zeros(n, bool)
