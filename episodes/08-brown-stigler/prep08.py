@@ -16,7 +16,7 @@ ENVELOPE = {
     'S27': ([(0.070, 0.508), (0.715, 0.398), (0.952, 0.578), (0.245, 0.733)], [(0, 1), (1, 2), (2, 3), (3, 0)]),
     'S35': ([(0.125, -0.02), (0.800, -0.02), (0.210, 0.141)], [(2, 0), (1, 2)]),
 }
-BAND = 0.040            # stripe zone: this far either side of a striped edge, inside the envelope (fraction of width)
+BAND = 0.040            # stripe zone: this far inside a striped edge (fraction of width)
 DARK = 0.60             # stripe ink is darker than this (grey 0-1); closed into whole stripes
 
 
@@ -26,20 +26,20 @@ def red_stripes(img, toned, poly):
     pts = np.array([(x * w, y * h) for x, y in corners], np.float32)
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
     inside = np.zeros((h, w), np.uint8); cv2.fillPoly(inside, [np.round(pts).astype(np.int32)], 1)
-    inside = cv2.dilate(inside, np.ones((int(0.01 * w) | 1,) * 2, np.uint8))
+    inside = cv2.erode(inside, np.ones((int(0.006 * w) | 1,) * 2, np.uint8))     # step inside the ink outline
     zone = np.zeros((h, w), np.uint8)
     for i, j in edges:
         cv2.line(zone, tuple(np.round(pts[i]).astype(int)), tuple(np.round(pts[j]).astype(int)), 1, int(2 * BAND * w))
     band = (zone * inside).astype(np.float32)
     dark = ((g < DARK) * band).astype(np.uint8)
-    closed = cv2.morphologyEx(dark, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) * band.astype(np.uint8)  # hatching -> solid
-    blob = cv2.morphologyEx(closed, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))   # drops the thin outline the stripes touch
+    closed = cv2.morphologyEx(dark, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8)) * band.astype(np.uint8)  # hatching -> solid
+    blob = closed
     n, lab, st, _ = cv2.connectedComponentsWithStats(blob, connectivity=8)
     keep = np.zeros(n, bool)                       # stripes only: small compact blobs; the outline and shadows are long
     for i in range(1, n):
         bw, bh, area = st[i, 2], st[i, 3], st[i, 4]
         keep[i] = max(bw, bh) < 0.05 * w and area > 4e-5 * w * w
-    blob = cv2.dilate(keep[lab].astype(np.uint8), np.ones((5, 5), np.uint8)) * closed   # back to the stripe edges, not past them
+    blob = keep[lab].astype(np.uint8)
     m = cv2.GaussianBlur(blob.astype(np.float32), (0, 0), 1.0)[..., None]
     red = RED[None, None, :] * (0.8 + 0.9 * g[..., None])                                   # dark ink -> deep red, light -> lighter red
     out = toned.astype(np.float32) * (1 - m) + red * m
