@@ -220,3 +220,29 @@ for i,(k,(prompt,faces)) in enumerate(S2.items(), start=28):
 json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req2]},open("batch4.json","w"),ensure_ascii=False)
 d=json.load(open("shots.json")); d["requests"]+=req2; json.dump(d,open("shots.json","w"),ensure_ascii=False,indent=1)
 print([r["key"] for r in req2])
+
+# v2 για όσα έβγαλαν γράμματα ή σήματα (9/12)
+S3 = {}
+S3["S06b"] = (p("Draw a formation of bombers flying through anti-aircraft fire over a German city, December 1943.",
+    "a formation of four-engine B-17 bombers, every one of them bare polished aluminium from nose to tail, the wings and fuselage plain bare metal with only rivet lines on them; on the nearest one, the inner left engine trails thick black smoke.",
+    "black bursts of anti-aircraft fire explode all around them; one burst flashes close to the nearest bomber.",
+    "high above a snow-covered city of roofs, river and smoke far below.",
+    "medium-wide shot from slightly behind and above the nearest bomber, vertical frame, the formation stretching away to the top.",
+    "hard winter sunlight above the clouds, deep black flak bursts and smoke."), [])
+S3["S27b"] = (p("Draw an airmail envelope lying on a kitchen table, January 1990.",
+    "a single plain white envelope lying face down on a small kitchen table, its flap closed; its only decoration is a border of short diagonal stripes running all around its edge. A cup of coffee beside it.",
+    "", "a quiet kitchen in morning light, window blinds casting stripes of light across the table.",
+    "close-up from slightly above, the envelope in the centre of the vertical frame.",
+    "soft morning light through the blinds, chiaroscuro."), [])
+S3["S30b"] = (p("Draw a military archive.",
+    "long rows of tall metal shelves stacked with plain grey cardboard boxes and plain unlabelled folders, receding into darkness; on a small table in the foreground lies a single open folder with blank empty pages.",
+    "", "a dim archive basement.",
+    "low wide shot down the aisle, the empty folder in the foreground at the bottom of the vertical frame.",
+    "a single dim hanging lamp, the aisle fading into ink-black darkness."), [])
+req3=[]
+for i,(k,(prompt,faces)) in enumerate(S3.items(), start=33):
+    medias=[{"value":STYLE_REF,"role":"image_references"}]+[{"value":f,"role":"image_references"} for f in faces]
+    req3.append({"index":i,"key":k,"params":{"model":"nano_banana_3","aspect_ratio":"9:16","resolution":"2k","medias":medias,"prompt":prompt}})
+json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req3]},open("batch5.json","w"),ensure_ascii=False)
+d=json.load(open("shots.json")); d["requests"]+=req3; json.dump(d,open("shots.json","w"),ensure_ascii=False,indent=1)
+print([r["key"] for r in req3])
