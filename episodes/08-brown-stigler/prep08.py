@@ -16,8 +16,8 @@ ENVELOPE = {
     'S27': ([(0.070, 0.508), (0.715, 0.398), (0.952, 0.578), (0.245, 0.733)], [(0, 1), (1, 2), (2, 3), (3, 0)]),
     'S35': ([(0.125, -0.02), (0.800, -0.02), (0.210, 0.141)], [(2, 0), (1, 2)]),
 }
-OUTLINE = 0.0045        # half-width of the ink outline (fraction of width): the stripes start past it
-BAND = 0.030            # stripes end this far inside the outline (fraction of width)
+OUTLINE = 0.0085        # half-width of the ink outline (fraction of width): the stripes start past it
+BAND = 0.033            # stripes end this far inside the outline (fraction of width)
 DARK = 0.60             # stripe ink is darker than this (grey 0-1); closed into whole stripes
 
 
