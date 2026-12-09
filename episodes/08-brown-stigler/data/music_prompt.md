@@ -5,27 +5,29 @@ Instrumental: ON. Διάρκεια στόχος ≥ 3:05 (βίντεο 2:59,4).
 
 **v1 (απορρίφθηκε):** «March feel, D minor 96 BPM, military snare». Ο χρήστης: «όχι τόσο χαρούμενη… δεν βλέπουμε παρέλαση ούτε αμερικάνικη προπαγάνδα». Μάθημα: «march», «noble», «heroic», «snare» και «trumpet theme» βγάζουν παρέλαση και επιστράτευση.
 
-**v2**
+**v2 (απορρίφθηκε):** σκοτεινό, 68 BPM, «mournful», «bittersweet», πιάνο. Ο χρήστης: «να έχει ένταση, αγωνία, να μην είναι γλυκιά γαλλική ανάμνηση». Μάθημα: «mournful», «bittersweet», «piano», «slow» βγάζουν νοσταλγία. Θέλουμε αγωνία που σπρώχνει, όχι λύπη.
+
+**v3**
 
 **Title:** Mind Twist GR 08 - The Salute
 
 **Style of Music:**
-Dark 1940s wartime orchestral score, fully instrumental. Grave, cold and wintry, tense, mournful but restrained, no heroics. Slow, 68 BPM, C minor. Low strings ostinato, deep cellos and double basses, dark French horns, muted brass, timpani swells, distant muted trumpet, sparse low piano notes. Long crescendos and sudden hushes, wide dynamics. Vintage 1940s recording, warm analog tone, slight tape hiss. No march rhythm, no fanfare, no triumph.
+Intense 1940s wartime orchestral thriller score, fully instrumental. Relentless tension and anguish, urgent and anxious. 112 BPM, D minor. Driving spiccato string ostinato, pounding timpani like a heartbeat, low brass growls, dissonant horn clusters, tremolo strings, sharp brass stabs. Huge dynamics: crushing climaxes and sudden held-breath silences. Unresolved, cold, gripping. Vintage 1940s orchestral recording, warm analog tone. No march, no fanfare, no sweetness.
 
 **Exclude Styles:**
-march, military parade, snare drum cadence, fanfare, heroic, triumphant, patriotic, upbeat, major key, vocals, choir, synth, electronic, trailer braams
+march, parade, snare cadence, fanfare, triumphant, patriotic, heroic, sentimental, romantic, nostalgic, bittersweet, sweet, piano, waltz, accordion, French, major key, vocals, choir, synth, electronic, trailer braams
 
 **Lyrics (μόνο ετικέτες δομής):**
 ```
-[Intro: low cello drone, distant timpani, cold and tense]
-[Build: low strings ostinato, dark horns rising, growing threat]
-[Climax: full dark orchestra, heavy timpani, dissonant brass, chaos of battle]
-[Break: sudden hush, high tremolo strings, suspense, near silence]
-[Theme: distant muted trumpet, slow and grave, a quiet act of mercy]
-[Interlude: sparse low piano notes, soft strings, long silence]
-[Rise: strings and horns swell slowly, restrained, bittersweet]
-[Climax: dark full orchestra, the theme in low brass, grave not triumphant]
-[Outro: muted trumpet alone, strings fade slowly to silence]
+[Intro: ticking string pulse, low timpani heartbeat, rising dread]
+[Build: relentless spiccato strings, pounding timpani, low brass growls, anxiety]
+[Climax: full orchestra assault, dissonant brass clusters, hammering timpani, screaming high strings]
+[Break: sudden cut, single high string tremolo, held breath, suspense]
+[Tension: low pulse returns, slow dissonant brass swell, uncertainty]
+[Theme: grave horn line over tense strings, no relief]
+[Build: pulse accelerates, strings and brass climb, rising urgency]
+[Climax: full dark orchestra, powerful and tense, unresolved]
+[Outro: one long low chord, slow fade to silence]
 [End]
 ```
 
