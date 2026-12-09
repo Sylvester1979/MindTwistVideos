@@ -249,8 +249,8 @@ HOME_TO = (3.2, 53.25)
 SEETHING = (1.42, 52.53)
 BREMEN = (8.80, 53.08)
 MAP_NS = Map(-2.5, 20.0, 47.0, 62.5, 3000, [          # tall enough that the 9:16 view never runs off the map (zoom >= 1.5)
-    ('ΓΕΡΜΑΝΙΑ', 10.6, 51.4, 66, 16, 0), ('ΣΟΥΗΔΙΑ', 15.3, 59.2, 66, 16, 0), ('ΔΑΝΙΑ', 9.3, 56.2, 46, 10, 0),
-    ('ΒΟΡΕΙΑ ΘΑΛΑΣΣΑ', 3.8, 55.4, 52, 12, 0), ('ΑΓΓΛΙΑ', -0.7, 52.9, 56, 12, 0), ('Βρέμη', 8.80, 53.08, 40, 4, 46)],
+    ('ΓΕΡΜΑΝΙΑ', 10.6, 51.4, 66, 16, 0), ('ΣΟΥΗΔΙΑ', 14.6, 57.4, 66, 16, 0), ('ΔΑΝΙΑ', 9.3, 56.2, 46, 10, 0),
+    ('ΒΟΡΕΙΑ ΘΑΛΑΣΣΑ', 5.4, 55.9, 52, 12, 0), ('ΑΓΓΛΙΑ', -0.7, 52.9, 56, 12, 0), ('Βρέμη', 8.80, 53.08, 40, 4, 46)],
     focus=None, seed=48)
 
 
@@ -296,8 +296,8 @@ def ink_dot(img, M, lonlat, r=12, alpha=1.0):
 def map_sweden_frame(s, t, fi):
     """G18: the B-17 over northern Germany; an arrow to neutral Sweden (the German's signs), then the one it took, home."""
     u = shot_u(s, t); m = MAP_NS
-    x0, y0 = m.proj(9.6, 55.2); x1, y1 = m.proj(7.6, 54.9)
-    out, M = m.view(m.static(), lerp(x0, x1, u), lerp(y0, y1, u), lerp(1.85, 2.05, u))
+    x0, y0 = m.proj(10.6, 55.4); x1, y1 = m.proj(9.6, 55.1)
+    out, M = m.view(m.static(), lerp(x0, x1, u), lerp(y0, y1, u), lerp(1.60, 1.70, u))
     t_sw = sub_time('G18_map', 'Σουηδία', s['t0'] + 0.3)
     t_home = sub_time('G18_map', 'συνεχίζει', s['t0'] + 3.0) + 0.9
     out = ink_dot(out, M, BREMEN, r=7)
@@ -312,8 +312,8 @@ def map_route_frame(s, t, fi):
     """G21: 400 km of sea, from northern Germany to Seething (Norfolk); the camera follows the line west."""
     r = t - s['t0']; u = shot_u(s, t); m = MAP_NS
     dur = s['t1'] - s['t0']
-    x0, y0 = m.proj(6.6, 53.6); x1, y1 = m.proj(2.4, 53.0)
-    out, M = m.view(m.static(), lerp(x0, x1, u), lerp(y0, y1, u), lerp(2.15, 2.35, u))
+    x0, y0 = m.proj(6.0, 53.6); x1, y1 = m.proj(3.0, 53.1)
+    out, M = m.view(m.static(), lerp(x0, x1, u), lerp(y0, y1, u), lerp(1.90, 2.05, u))
     f = ease(clamp01((r - 0.3) / max(dur - 1.3, 0.5)))
     out = ink_dot(out, M, BREMEN, r=7)
     out = ink_dot(out, M, MEET)
@@ -342,10 +342,10 @@ def hand_size(lines, maxw, start=130):
 def letter_layer(n, sn):
     from PIL import Image, ImageDraw
     size = hand_size(tuple(LETTER), 1120)
-    f = font('hand', size, 500); fs = font('hand', int(size * 1.1), 600); fl = font('serif', 44, 500)
+    f = font('hand', size, 500); fs = font('hand', int(size * 1.1), 600); fl = font('serif', 54, 500)
     im = Image.new('L', (LW, LH), 0); d = ImageDraw.Draw(im)
     lab = 'απόσπασμα'
-    d.text((LW / 2 - fl.getlength(lab) / 2, 330), lab, font=fl, fill=120)
+    d.text((LW / 2 - fl.getlength(lab) / 2, 300), lab, font=fl, fill=165)
     x0 = (LW - max(f.getlength(x) for x in LETTER)) / 2; y = 560; left = n
     for i, line in enumerate(LETTER):
         k = max(0, min(len(line), left)); left -= len(line)
@@ -365,7 +365,7 @@ def letter_frame(s, t, fi):
     lay = letter_layer(n, sn)
     lay = cv2.GaussianBlur(lay, (0, 0), 0.9) * (0.82 + 0.18 * letter_noise())
     pg = page_blank(LW, LH, 9) * (1 - lay[..., None]) + INKC * lay[..., None]
-    return view_page(pg, 0.50, lerp(0.40, 0.43, u), lerp(1.06, 1.14, u)) * vignette()
+    return view_page(pg, 0.50, 0.50, lerp(1.20, 1.26, u)) * vignette()          # the page always fills the frame
 
 
 @functools.lru_cache(None)
