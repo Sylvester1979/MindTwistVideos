@@ -48,15 +48,18 @@ def red_stripes(img, toned, poly):
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
     gs = cv2.GaussianBlur(g, (0, 0), 1.5)
     dark = (g < DARK).astype(np.uint8)
+    inside = np.zeros((h, w), np.uint8); cv2.fillPoly(inside, [np.round(pts).astype(np.int32)], 1)
+    inside = cv2.dilate(inside, np.ones((int(0.03 * w) | 1,) * 2, np.uint8))     # the rough outline, with room for error
     blob = np.zeros((h, w), np.uint8)
     for i, j in edges:
         q0, q1 = find_outline(gs, pts[i], pts[j], int(0.03 * w))
         u = (q1 - q0) / np.linalg.norm(q1 - q0); nrm = np.array([-u[1], u[0]])
         if np.dot(cen - (q0 + q1) / 2, nrm) < 0: nrm = -nrm                 # pointing into the envelope
         a0, a1 = OUTLINE * w, BAND * w
-        quad = np.array([q0 - u * w, q1 + u * w, q1 + u * w + nrm * a1, q0 - u * w + nrm * a1]) + nrm * a0
-        quad = np.array([q0 - u * w + nrm * a0, q1 + u * w + nrm * a0, q1 + u * w + nrm * a1, q0 - u * w + nrm * a1])
+        e0, e1 = q0 - u * 0.03 * w, q1 + u * 0.03 * w                       # the edge itself, a little past the corners
+        quad = np.array([e0 + nrm * a0, e1 + nrm * a0, e1 + nrm * a1, e0 + nrm * a1])
         zone = np.zeros((h, w), np.uint8); cv2.fillPoly(zone, [np.round(quad).astype(np.int32)], 1)
+        zone &= inside
         st_ = cv2.morphologyEx(dark & zone, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & zone
         blob |= st_
     n, lab, st, _ = cv2.connectedComponentsWithStats(blob, connectivity=8)
