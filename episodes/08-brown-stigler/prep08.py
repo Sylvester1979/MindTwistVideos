@@ -11,23 +11,29 @@ from eng import RED
 
 ROOT = os.environ.get('MT_ROOT', '/home/user/ep08')
 CROPX = {'S16': (0.14, 0.80)}
-# envelope outline (fractions of the image, clockwise); the airmail stripes run just inside it
+# rough envelope outline (fractions of the image), only to pick the envelope blob; the stripes run just inside its edge
 ENVELOPE = {
     'S27': [(0.074, 0.499), (0.716, 0.388), (0.947, 0.582), (0.263, 0.729)],
     'S35': [(0.092, -0.02), (0.868, -0.02), (0.250, 0.145)],
 }
-BAND = (0.008, 0.036)   # stripe band inside the outline (skips the ink outline itself), fraction of image width
+BAND = (0.003, 0.045)   # stripe band inside the envelope edge, fraction of image width
 DARK = 0.60            # stripe ink is darker than this (grey 0-1); closed into whole stripes
 
 
 def red_stripes(img, toned, poly):
     h, w = img.shape[:2]
     pts = np.array([(x * w, y * h) for x, y in poly], np.float32)
-    inside = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(inside, [np.round(pts).astype(np.int32)], 255)
-    dist = cv2.distanceTransform((inside > 0).astype(np.uint8), cv2.DIST_L2, 5)
-    band = ((dist > BAND[0] * w) & (dist < BAND[1] * w)).astype(np.float32)
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    # the envelope = the bright paper blob that holds the centre of the rough outline; closing swallows the stripes on its edge
+    bright = cv2.morphologyEx((g > 0.70).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
+    n, lab = cv2.connectedComponents(bright, connectivity=4)
+    rough = np.zeros((h, w), np.uint8); cv2.fillPoly(rough, [np.round(pts).astype(np.int32)], 1)
+    votes = np.bincount(lab[rough > 0], minlength=n); votes[0] = 0
+    env = (lab == votes.argmax()).astype(np.uint8)
+    ff = env.copy(); cv2.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 1)
+    env = env | (1 - ff)                                                     # fill holes (the flap lines)
+    dist = cv2.distanceTransform(env, cv2.DIST_L2, 5)
+    band = ((dist > BAND[0] * w) & (dist < BAND[1] * w)).astype(np.float32)
     dark = ((g < DARK) * band).astype(np.uint8)
     closed = cv2.morphologyEx(dark, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) * band.astype(np.uint8)  # hatching -> solid
     blob = cv2.morphologyEx(closed, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))   # drops the thin outline the stripes touch
