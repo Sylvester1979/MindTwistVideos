@@ -16,8 +16,8 @@ ENVELOPE = {
     'S27': [(0.074, 0.499), (0.716, 0.388), (0.947, 0.582), (0.263, 0.729)],
     'S35': [(0.092, -0.02), (0.868, -0.02), (0.250, 0.145)],
 }
-BAND = 0.040         # stripe band width inside the outline, fraction of image width
-DARK = 0.52          # a stripe pixel is darker than this (grey 0-1)
+BAND = (0.008, 0.036)   # stripe band inside the outline (skips the ink outline itself), fraction of image width
+DARK = 0.45            # a stripe pixel is darker than this (grey 0-1)
 
 
 def red_stripes(img, toned, poly):
@@ -26,7 +26,7 @@ def red_stripes(img, toned, poly):
     inside = np.zeros((h, w), np.uint8)
     cv2.fillPoly(inside, [np.round(pts).astype(np.int32)], 255)
     dist = cv2.distanceTransform((inside > 0).astype(np.uint8), cv2.DIST_L2, 5)
-    band = ((dist > 0) & (dist < BAND * w)).astype(np.float32)
+    band = ((dist > BAND[0] * w) & (dist < BAND[1] * w)).astype(np.float32)
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
     m = band * np.clip((DARK - g) / 0.15, 0, 1)
     m = cv2.GaussianBlur(m, (0, 0), 1.2)[..., None]
