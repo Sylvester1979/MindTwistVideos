@@ -246,3 +246,58 @@ for i,(k,(prompt,faces)) in enumerate(S3.items(), start=33):
 json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req3]},open("batch5.json","w"),ensure_ascii=False)
 d=json.load(open("shots.json")); d["requests"]+=req3; json.dump(d,open("shots.json","w"),ensure_ascii=False,indent=1)
 print([r["key"] for r in req3])
+
+# v3, αποφάσεις χρήστη 9/12 18:28: ο Γερμανός με κασκόλ στο μισό πρόσωπο, μάτια ορατά (πρόσωπο Franz)
+SCARF = ("A dark knitted scarf is wrapped over his nose and mouth, covering the lower half of his face; "
+         "his goggles are pushed up on his leather helmet, so his eyes are clearly visible.")
+S4 = {}
+S4["S01c"] = (p("Draw Franz alone in his fighter cockpit, December 1943.",
+    f"Franz, 28, a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of {ME}. {SCARF}",
+    "one gloved hand rests on the control stick; he turns his head and looks sideways, out of the canopy, at something beside him.",
+    "seen from just outside the framed canopy; winter sky and grey cloud behind him.",
+    "close-up at eye level, his head and shoulders in the upper half of the vertical frame, the canopy frame crossing the lower part.",
+    "chiaroscuro with harsh, high contrast; flat grey winter light, deep ink-black shadow inside the cockpit.", face="Franz"), [FRANZ])
+S4["S02c"] = (p("Draw Franz saluting from his fighter cockpit, December 1943.",
+    f"Franz, 28, a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of {ME}. {SCARF}",
+    "he raises his right hand to the edge of his helmet in a slow, formal military salute: an open flat hand, five fingers together. His eyes are calm and solemn.",
+    "seen through the open side of his framed canopy; behind him only open winter sky and soft grey clouds.",
+    "close-up at eye level, the saluting hand and his eyes in the upper two thirds of the vertical frame; the metal canopy frame crosses the lower third.",
+    "chiaroscuro with harsh, high contrast; flat grey winter light.", face="Franz"), [FRANZ])
+S4["S16c"] = (p("Draw Franz holding his fire beside the crippled bomber, December 1943.",
+    f"Franz, 28, a German fighter pilot in the cockpit of {ME}. {SCARF}",
+    "his gloved right hand has moved away from the trigger on the control stick and rests open on his knee; he stares out of the side of the canopy.",
+    "through the side of the canopy, very close, the long bare aluminium wing and two engines of the B-17 bomber flying beside him, one propeller stopped, ragged holes in the metal.",
+    "medium close-up from inside the cockpit behind his shoulder, his open hand in the lower part and the bomber's wing filling the canopy glass above.",
+    "chiaroscuro with harsh, high contrast.", face="Franz"), [FRANZ])
+S4["S17c"] = (p("Draw Franz signalling with his hand from his cockpit, December 1943.",
+    f"Franz, 28, a German fighter pilot in the cockpit of {ME}. {SCARF}",
+    "he points firmly downward with his gloved hand, signalling to someone flying beside him; his eyes are urgent.",
+    "seen through the open side of the framed canopy, winter sky behind him.",
+    "close-up at eye level, the pointing hand and his eyes in the upper half of the vertical frame.",
+    "chiaroscuro with harsh, high contrast; flat grey winter light.", face="Franz"), [FRANZ])
+S4["S12c"] = (p("Draw a crippled bomber turned completely upside down above the clouds, December 1943.",
+    "a four-engine B-17 bomber of bare polished aluminium, flipped fully onto its back: its belly and wheel wells face the sky and its cockpit points down towards the clouds. One propeller is stopped; a thin ribbon of grey smoke trails from that engine.",
+    "it hangs inverted for a moment before falling.",
+    "high above a white floor of clouds, a pale winter sky.",
+    "medium-wide shot, the inverted bomber in the centre of the vertical frame, the horizon tilted.",
+    "hard cold light, deep blacks."), [])
+S4["S05c"] = (p("Draw a bomber crew of exactly ten men standing in front of their aircraft, December 1943.",
+    "exactly ten young airmen, no more and no fewer, in sheepskin flight jackets and flying helmets, standing in one single neat row with a clear gap between each man, seen as dark silhouettes, in front of the nose of a four-engine B-17 bomber of bare polished aluminium.",
+    "they stand waiting in the cold.",
+    "a frosty airfield at dawn.",
+    "wide shot from low behind the row of men, the bomber filling the upper part of the vertical frame, the ten figures spread evenly across the bottom.",
+    "pale dawn backlight, the men and the aircraft as dark ink shapes against a light sky."), [])
+S4["S04c"] = (p("Draw a portrait of Charlie, a young American bomber pilot, December 1943.",
+    "Charlie, 21, a West Virginia farm boy turned pilot, in a worn leather flight jacket with a sheepskin collar turned up over a plain khaki shirt and tie, standing in front of a blurred dark bomber on a frosty airfield.",
+    "he looks out of the frame to the left, earnest and slightly tense.",
+    "",
+    "head-and-shoulders portrait, eyes at the upper third of the vertical frame.",
+    "chiaroscuro, a single hard light from the upper left, deep ink-black shadows.", face="Charlie"), [CHARLIE])
+req4=[]
+for i,(k,(prompt,faces)) in enumerate(S4.items(), start=40):
+    medias=[{"value":STYLE_REF,"role":"image_references"}]+[{"value":f,"role":"image_references"} for f in faces]
+    req4.append({"index":i,"key":k,"params":{"model":"nano_banana_3","aspect_ratio":"9:16","resolution":"2k","medias":medias,"prompt":prompt}})
+json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req4[:4]]},open("batch6a.json","w"),ensure_ascii=False)
+json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req4[4:]]},open("batch6b.json","w"),ensure_ascii=False)
+d=json.load(open("shots.json")); d["requests"]+=req4; json.dump(d,open("shots.json","w"),ensure_ascii=False,indent=1)
+print([(r["index"],r["key"]) for r in req4])
