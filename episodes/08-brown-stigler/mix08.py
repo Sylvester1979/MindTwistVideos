@@ -40,8 +40,10 @@ LOG = []
 # EQ (proposal 1/12, the user asked: a little more sub-bass in the music, a little more mid-bass in the voice, room made for it
 # in the music). Measured: voice f0 ~100 Hz (76-132), body 90-250 Hz; the music is strongest 60-180 Hz, right on it.
 # Levels are matched on the un-EQ'd signals, so the approved balance (music -13 dB under the voice) stays the same.
-VOICE_EQ = 'equalizer=f=150:t=q:w=1.0:g=2'
-MUSIC_EQ = 'highpass=f=25:poles=2,equalizer=f=50:t=q:w=0.9:g=3,equalizer=f=160:t=q:w=1.0:g=-3'
+# ep08 (user 10/12, after listening to v1, changes relative to it): voice sub-bass cut, mid-bass +2 more (+4 in all);
+# music +1 dB, sub-bass +3 more (+6 in all), -2 dB around 2 kHz (room for the voice).
+VOICE_EQ = 'highpass=f=60:poles=2,equalizer=f=150:t=q:w=1.0:g=4'
+MUSIC_EQ = 'highpass=f=25:poles=2,equalizer=f=50:t=q:w=0.9:g=6,equalizer=f=160:t=q:w=1.0:g=-3,equalizer=f=2000:t=q:w=1.0:g=-2'
 
 
 # ---------------- voice
@@ -56,7 +58,7 @@ out += vo[:, None]
 # the salute (71.2) and «χάνεται» (74.8), its last climax (134-162 s) on the meeting and the dedication. Proposal (9/12).
 MSRC = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
 mus = load(f'{ROOT}/music/music.wav')[int(MSRC * SR):]
-MUS_REL = -13.0              # music (unducked, active RMS) this many dB under the voice (ep. 5)
+MUS_REL = -12.0              # music (unducked, active RMS) this many dB under the voice (ep. 5: -13; ep08 user 10/12: +1 dB)
 g = db(MUS_REL) * v_rms / active_rms(mus)
 mus = load(f'{ROOT}/music/music.wav', 2, MUSIC_EQ)[int(MSRC * SR):]
 m = np.zeros((N, 2), np.float32); m[:min(N, len(mus))] = mus[:N]
