@@ -179,3 +179,44 @@ for i,(k,(prompt,faces)) in enumerate(S.items()):
     req.append({"index":i,"key":k,"params":{"model":"nano_banana_3","aspect_ratio":"9:16","resolution":"2k","medias":medias,"prompt":prompt}})
 json.dump({"requests":req},open("shots.json","w"),ensure_ascii=False,indent=1)
 print(len(req), [r["key"] for r in req])
+
+C90 = "8f1f8717-f7a5-4b1e-b515-a3fbcdf1cc36"  # job id, πορτρέτο Charlie 67
+F90 = "c7740093-6e6d-4bfd-863b-8721cef1caf9"  # job id, πορτρέτο Franz 74
+S2 = {}
+S2["S25"] = (p("Draw Charlie telling his story in public for the first time, 1986.",
+    "Charlie, now 63, in a plain dark suit and tie, stands at a simple wooden lectern.",
+    "he grips the lectern with both hands and looks out over the audience, about to speak, moved and serious.",
+    "a dim hall; the audience of veteran pilots is a row of dark heads and shoulders in the foreground.",
+    "medium shot from behind the audience, Charlie in the upper half of the vertical frame.",
+    "a single spotlight on Charlie, the hall in deep ink-black shadow.", face="Charlie"), [C90])
+S2["S29"] = (p("Draw Charlie on the telephone in his kitchen, January 1990.",
+    "Charlie, 67, in a plain cardigan, sits at a small kitchen table holding the receiver of a wall telephone to his ear; its cord hangs down.",
+    "he listens intently, his free hand pressed to his mouth, eyes wide and wet.",
+    "a quiet kitchen, window blinds, morning light; an opened envelope on the table.",
+    "medium close-up, Charlie in the centre of the vertical frame.",
+    "soft morning light through the blinds, chiaroscuro.", face="Charlie"), [C90])
+S2["S31"] = (p("Draw Franz in 1990, an old man remembering.",
+    "Franz, 74, in a plain dark jacket, sits by a window in half-darkness.",
+    "he looks down at his own open hands resting on his knees, lost in memory, calm and grave.",
+    "a quiet living room, dusk.",
+    "medium close-up, Franz in the centre of the vertical frame, half of his face in shadow.",
+    "the last light of dusk from the window, chiaroscuro with harsh, high contrast.", face="Franz"), [F90])
+S2["S32"] = (p("Draw two old men embracing for the first time in a hotel lobby, 1990.",
+    "Use Image 2 only for Charlie's face and Image 3 only for Franz's face, keeping both men's features exactly the same. Charlie, 67, in a plain cardigan, and Franz, 74, in a dark jacket and tie, hold each other in a strong bear hug.",
+    "Franz grips Charlie tightly, eyes closed; Charlie's face, over Franz's shoulder, is overcome with emotion.",
+    "a modest hotel lobby, a few armchairs, a reception desk in the background, people as soft shapes.",
+    "medium shot, the two men in the centre of the vertical frame.",
+    "warm interior light, chiaroscuro.", face=None), [C90, F90])
+S2["S34"] = (p("Draw Franz writing a dedication in a book, 1990s.",
+    "Franz, 74, in a plain dark jacket, sits at a wooden table, an open hardback book in front of him, a fountain pen in his hand.",
+    "he writes slowly on the first page, his head bowed; the writing is only faint illegible lines.",
+    "a quiet room, a desk lamp.",
+    "medium close-up from the side, Franz and the book in the centre of the vertical frame.",
+    "warm desk-lamp light, deep shadows.", face="Franz"), [F90])
+req2=[]
+for i,(k,(prompt,faces)) in enumerate(S2.items(), start=28):
+    medias=[{"value":STYLE_REF,"role":"image_references"}]+[{"value":f,"role":"image_references"} for f in faces]
+    req2.append({"index":i,"key":k,"params":{"model":"nano_banana_3","aspect_ratio":"9:16","resolution":"2k","medias":medias,"prompt":prompt}})
+json.dump({"requests":[{"index":x["index"],"params":x["params"]} for x in req2]},open("batch4.json","w"),ensure_ascii=False)
+d=json.load(open("shots.json")); d["requests"]+=req2; json.dump(d,open("shots.json","w"),ensure_ascii=False,indent=1)
+print([r["key"] for r in req2])
