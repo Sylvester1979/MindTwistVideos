@@ -39,3 +39,8 @@ Prompts με τους κανόνες του `docs/PROMPTS.md`. 2K (1536×2752), 
 - Jobs: NB3 eb28cc4a (T1), 73f5d60d (T2)· Leonardo 1f1f359c-2f2f (T1), 1f1f35b2-672b (T2).
 - **Αποτέλεσμα (9/12):** ο χρήστης διάλεξε **B και στα δύο = NB3**. Αντιστοίχιση: T1 A=2.1, B=NB3· T2 A=2.1, B=NB3. **Εικόνες επ. 08: Higgsfield `nano_banana_3`, 2k.**
 | 3. Storyboard | v1 → `data/SHOTS.md` (38 πλάνα), περιμένει έγκριση |
+
+## Εικόνες (NB3, 2k, 9/12)
+Όλες οι εικόνες του storyboard: `data/images.json` (πλάνο → job id). Πορτρέτα γήρανσης: Charlie 67 `8f1f8717-f7a5-4b1e-b515-a3fbcdf1cc36`, Franz 74 `c7740093-6e6d-4bfd-863b-8721cef1caf9`.
+Όριο Higgsfield: 4 ταυτόχρονες εικόνες· στέλνουμε σε ομάδες των 4 (`data/q/` στο sandbox).
+Τρεις ξαναφτιάχτηκαν (06 αστέρια, 27 AIR MAIL, 30 ετικέτες): το NB3 βάζει γράμματα σε ό,τι έχει γράμματα στην πραγματικότητα. Βοήθησε η θετική περιγραφή «plain white envelope whose only decoration is…», «plain unlabelled folders», «bare polished aluminium from nose to tail».

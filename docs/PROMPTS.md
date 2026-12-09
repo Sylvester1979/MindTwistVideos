@@ -25,3 +25,8 @@
 ## Ρυθμίσεις
 - Leonardo `google/nano-banana-2.1`: 1536×2752, `style_ids` = None (`556c1ee5-…`), `prompt_enhance` OFF (υποχρεωτικό με αναφορές). 64 credits ανά εικόνα.
 - Higgsfield `nano_banana_3`: `resolution` 2k (1,75 credits) ή 1k (1,25), αναφορές ως `image_references` (ως 14).
+
+## Τι έμαθε το 08 (Higgsfield NB3)
+- Ό,τι στην πραγματικότητα έχει γράμματα ή σήματα (αεροπορικός φάκελος, αρχείο, B-17), το NB3 το ζωγραφίζει με γράμματα. Η λύση ήταν πιο **συγκεκριμένη θετική** περιγραφή: «a plain white envelope whose only decoration is a border of diagonal stripes», «plain unlabelled folders», «bare polished aluminium from nose to tail, plain bare metal with only rivet lines».
+- «Lower face in deep shadow» → το NB3 βάζει μαύρη μάσκα στο πρόσωπο. Δουλεύει για «κρυμμένο πρόσωπο», αλλά δίνει σκληρό ύφος.
+- Όριο 4 ταυτόχρονων εικόνων· οι αναφορές μπορούν να είναι job id προηγούμενης εικόνας.
