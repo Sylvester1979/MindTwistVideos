@@ -16,39 +16,53 @@ ENVELOPE = {
     'S27': ([(0.070, 0.508), (0.715, 0.398), (0.952, 0.578), (0.245, 0.733)], [(0, 1), (1, 2), (2, 3), (3, 0)]),
     'S35': ([(0.125, -0.02), (0.800, -0.02), (0.210, 0.141)], [(2, 0), (1, 2)]),
 }
-BAND = 0.045            # stripe zone: this far either side of a striped edge (fraction of width)
+OUTLINE = 0.0045        # half-width of the ink outline (fraction of width): the stripes start past it
+BAND = 0.030            # stripes end this far inside the outline (fraction of width)
 DARK = 0.60             # stripe ink is darker than this (grey 0-1); closed into whole stripes
 
 
+def find_outline(g, p0, p1, search):
+    """the envelope's ink outline near the rough edge p0-p1: the darkest straight line within ±search px, ±2.5°."""
+    best = (9.0, p0, p1)
+    mid, d = (p0 + p1) / 2, p1 - p0
+    L = np.linalg.norm(d); u = d / L; nrm = np.array([-u[1], u[0]])
+    ts = np.linspace(-0.4, 0.4, 600)[:, None]                         # central 80% of the edge (corners are messy)
+    for a in np.radians(np.arange(-2.5, 2.51, 0.25)):
+        ua = np.array([u[0] * np.cos(a) - u[1] * np.sin(a), u[0] * np.sin(a) + u[1] * np.cos(a)])
+        na = np.array([-ua[1], ua[0]])
+        for off in np.arange(-search, search + 1, 1.0):
+            q = mid + na * off + ts * ua * L
+            v = cv2.remap(g, q[:, 0].astype(np.float32)[None], q[:, 1].astype(np.float32)[None], cv2.INTER_LINEAR)
+            m = float(v.mean())
+            if m < best[0]:
+                best = (m, mid + na * off - ua * L / 2, mid + na * off + ua * L / 2)
+    return best[1], best[2]
+
+
 def red_stripes(img, toned, poly):
-    """per striped edge: dark ink near the edge, minus the long lines that run along it (the envelope outline),
-    closed into whole stripes, small specks dropped."""
+    """stripes = dark ink in a strip just inside the envelope outline (found per edge), hatching closed into blocks."""
     h, w = img.shape[:2]
     corners, edges = poly
     pts = np.array([(x * w, y * h) for x, y in corners], np.float32)
+    cen = pts.mean(0)
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
-    inside = np.zeros((h, w), np.uint8); cv2.fillPoly(inside, [np.round(pts).astype(np.int32)], 1)
-    inside = cv2.dilate(inside, np.ones((int(0.008 * w) | 1,) * 2, np.uint8))
+    gs = cv2.GaussianBlur(g, (0, 0), 1.5)
     dark = (g < DARK).astype(np.uint8)
     blob = np.zeros((h, w), np.uint8)
     for i, j in edges:
-        zone = np.zeros((h, w), np.uint8)
-        p0, p1 = pts[i], pts[j]
-        cv2.line(zone, tuple(np.round(p0).astype(int)), tuple(np.round(p1).astype(int)), 1, int(2 * BAND * w))
-        zone &= inside
-        d = dark & zone
-        L = 45; ang = np.arctan2(p1[1] - p0[1], p1[0] - p0[0])       # a line kernel along the edge finds the outline
-        k = np.zeros((L, L), np.uint8)
-        c = L // 2; dx, dy = np.cos(ang) * c, np.sin(ang) * c
-        cv2.line(k, (int(round(c - dx)), int(round(c - dy))), (int(round(c + dx)), int(round(c + dy))), 1, 1)
-        outline = cv2.dilate(cv2.morphologyEx(d, cv2.MORPH_OPEN, k), np.ones((5, 5), np.uint8))
-        st_ = d & (1 - outline)
-        st_ = cv2.morphologyEx(st_, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & zone & (1 - outline)
+        q0, q1 = find_outline(gs, pts[i], pts[j], int(0.03 * w))
+        u = (q1 - q0) / np.linalg.norm(q1 - q0); nrm = np.array([-u[1], u[0]])
+        if np.dot(cen - (q0 + q1) / 2, nrm) < 0: nrm = -nrm                 # pointing into the envelope
+        a0, a1 = OUTLINE * w, BAND * w
+        quad = np.array([q0 - u * w, q1 + u * w, q1 + u * w + nrm * a1, q0 - u * w + nrm * a1]) + nrm * a0
+        quad = np.array([q0 - u * w + nrm * a0, q1 + u * w + nrm * a0, q1 + u * w + nrm * a1, q0 - u * w + nrm * a1])
+        zone = np.zeros((h, w), np.uint8); cv2.fillPoly(zone, [np.round(quad).astype(np.int32)], 1)
+        st_ = cv2.morphologyEx(dark & zone, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & zone
         blob |= st_
     n, lab, st, _ = cv2.connectedComponentsWithStats(blob, connectivity=8)
     keep = np.zeros(n, bool)
     for i in range(1, n):
-        keep[i] = st[i, 4] > 4e-5 * w * w and max(st[i, 2], st[i, 3]) < 0.06 * w
+        keep[i] = st[i, 4] > 4e-5 * w * w
     blob = keep[lab].astype(np.uint8)
     m = cv2.GaussianBlur(blob.astype(np.float32), (0, 0), 1.0)[..., None]
     red = RED[None, None, :] * (0.8 + 0.9 * g[..., None])          # dark ink -> deep red, light -> lighter red
