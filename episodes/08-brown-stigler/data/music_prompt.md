@@ -7,27 +7,30 @@ Instrumental: ON. Διάρκεια στόχος ≥ 3:05 (βίντεο 2:59,4).
 
 **v2 (απορρίφθηκε):** σκοτεινό, 68 BPM, «mournful», «bittersweet», πιάνο. Ο χρήστης: «να έχει ένταση, αγωνία, να μην είναι γλυκιά γαλλική ανάμνηση». Μάθημα: «mournful», «bittersweet», «piano», «slow» βγάζουν νοσταλγία. Θέλουμε αγωνία που σπρώχνει, όχι λύπη.
 
-**v3**
+**v3 (ο χρήστης ζήτησε συμπλήρωμα):** σκέτη αγωνία. Ο χρήστης: «δραματική, αγωνιώδης, σχεδόν αγχωμένη, αλλά να έχει και στιγμές απόδοσης τιμής, ανάμνησης, αναπόλησης, γλυκόπικρης ανάμνησης».
+
+**v4 = αγωνία στο πρώτο μισό, τιμή και γλυκόπικρη ανάμνηση στο δεύτερο**
 
 **Title:** Mind Twist GR 08 - The Salute
 
 **Style of Music:**
-Intense 1940s wartime orchestral thriller score, fully instrumental. Relentless tension and anguish, urgent and anxious. 112 BPM, D minor. Driving spiccato string ostinato, pounding timpani like a heartbeat, low brass growls, dissonant horn clusters, tremolo strings, sharp brass stabs. Huge dynamics: crushing climaxes and sudden held-breath silences. Unresolved, cold, gripping. Vintage 1940s orchestral recording, warm analog tone. No march, no fanfare, no sweetness.
+Dramatic 1940s wartime orchestral film score, fully instrumental. First half anxious, almost panicked: driving spiccato strings, pounding timpani heartbeat, dissonant brass, tremolo strings, held-breath silences. Then moments of solemn honor and bittersweet remembrance: a grave French horn chorale, warm cellos and violas, a distant muted trumpet. D minor, 108 BPM in the tense parts, broader and slower in the remembrance. Huge dynamics. Dignified and restrained, never sugary. Vintage 1940s orchestral recording, warm analog tone.
 
 **Exclude Styles:**
-march, parade, snare cadence, fanfare, triumphant, patriotic, heroic, sentimental, romantic, nostalgic, bittersweet, sweet, piano, waltz, accordion, French, major key, vocals, choir, synth, electronic, trailer braams
+march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, upbeat, sugary, waltz, accordion, French cafe, pop piano ballad, vocals, choir, synth, electronic, trailer braams
 
 **Lyrics (μόνο ετικέτες δομής):**
 ```
-[Intro: ticking string pulse, low timpani heartbeat, rising dread]
-[Build: relentless spiccato strings, pounding timpani, low brass growls, anxiety]
-[Climax: full orchestra assault, dissonant brass clusters, hammering timpani, screaming high strings]
-[Break: sudden cut, single high string tremolo, held breath, suspense]
-[Tension: low pulse returns, slow dissonant brass swell, uncertainty]
-[Theme: grave horn line over tense strings, no relief]
-[Build: pulse accelerates, strings and brass climb, rising urgency]
-[Climax: full dark orchestra, powerful and tense, unresolved]
-[Outro: one long low chord, slow fade to silence]
+[Intro: ticking string pulse, low timpani heartbeat, dread]
+[Build: relentless spiccato strings, pounding timpani, low brass, rising anxiety]
+[Climax: full orchestra, dissonant brass, hammering timpani, panic of battle]
+[Break: sudden silence, high string tremolo, held breath]
+[Honor: solemn horn chorale, slow and grave, a salute between enemies]
+[Interlude: quiet low strings, long breaths, memory]
+[Remembrance: warm cellos and violas, bittersweet melody, restrained]
+[Build: strings and horns swell, anxious pulse returns underneath]
+[Climax: full orchestra, the honor theme broad and grave, dignified not triumphant]
+[Outro: distant muted trumpet recalls the theme, strings fade slowly to silence]
 [End]
 ```
 
