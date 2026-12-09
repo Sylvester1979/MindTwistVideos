@@ -299,12 +299,12 @@ def map_sweden_frame(s, t, fi):
     x0, y0 = m.proj(10.6, 55.4); x1, y1 = m.proj(9.6, 55.1)
     out, M = m.view(m.static(), lerp(x0, x1, u), lerp(y0, y1, u), lerp(1.60, 1.70, u))
     t_sw = sub_time('G18_map', 'Σουηδία', s['t0'] + 0.3)
-    t_home = sub_time('G18_map', 'συνεχίζει', s['t0'] + 3.0) + 0.9
+    t_home = sub_time('G18_map', 'συνεχίζει', s['t0'] + 3.0)
     out = ink_dot(out, M, BREMEN, r=7)
     out = ink_dot(out, M, MEET)
     sw = ease(clamp01((t - t_sw) / 1.4))
     out = ink_path(out, M, bez(MEET, (11.8, 54.6), SWEDEN_TO), sw, alpha=lerp(1.0, 0.35, ease(clamp01((t - t_home) / 0.6))))
-    out = ink_path(out, M, bez(MEET, (5.6, 53.8), HOME_TO), ease(clamp01((t - t_home) / 1.3)))
+    out = ink_path(out, M, bez(MEET, (5.6, 53.8), HOME_TO), ease(clamp01((t - t_home) / 1.1)))
     return out * vignette()
 
 
@@ -341,7 +341,7 @@ def hand_size(lines, maxw, start=130):
 @functools.lru_cache(maxsize=8)
 def letter_layer(n, sn):
     from PIL import Image, ImageDraw
-    size = hand_size(tuple(LETTER), 1120)
+    size = hand_size(tuple(LETTER), 980)
     f = font('hand', size, 500); fs = font('hand', int(size * 1.1), 600); fl = font('serif', 54, 500)
     im = Image.new('L', (LW, LH), 0); d = ImageDraw.Draw(im)
     lab = 'απόσπασμα'
@@ -349,7 +349,7 @@ def letter_layer(n, sn):
     x0 = (LW - max(f.getlength(x) for x in LETTER)) / 2; y = 560; left = n
     for i, line in enumerate(LETTER):
         k = max(0, min(len(line), left)); left -= len(line)
-        if k: d.text((x0 + (60 if i else 0), y), line[:k], font=f, fill=235)
+        if k: d.text((x0 + (40 if i else 0), y), line[:k], font=f, fill=235)
         y += int(size * 1.55)
     if sn: d.text((LW - x0 - fs.getlength(SIGN), y + int(size * 0.5)), SIGN[:sn], font=fs, fill=235)
     return np.asarray(im).astype(np.float32) / 255
