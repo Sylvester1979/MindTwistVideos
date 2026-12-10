@@ -1,0 +1,748 @@
+{
+ "requests": [
+  {
+   "index": 0,
+   "key": "P_C90",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "2e1c5a71-731e-4c7c-8eef-a34a55875bd8",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a character reference portrait of Charlie in 1990, aged 67. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Charlie's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Charlie is the same man as in Image 2, now 67 years old: same facial structure, nose, eyes and hairline, with grey thinning hair, lines on the forehead and around the eyes, a slightly fuller face. He wears a plain cardigan over an open-collared shirt.\nComposition: head-and-shoulders portrait, centred, facing three-quarters to the left, eyes at the upper third of the vertical frame, plain softly shaded paper background.\nLighting: chiaroscuro, a single hard light from the upper left.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 1,
+   "key": "P_F90",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a character reference portrait of Franz in 1990, aged 74. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz is the same man as in Image 2, now 74 years old: same angular face, cheekbones, jaw and deep-set eyes, with white hair combed straight back, deep lines in the face, a calm and dignified expression. He wears a plain dark jacket over a light shirt and tie.\nComposition: head-and-shoulders portrait, centred, facing three-quarters to the right, eyes at the upper third of the vertical frame, plain softly shaded paper background.\nLighting: chiaroscuro, a single hard light from the upper right.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 2,
+   "key": "S01",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter pilot alone in his cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. His face stays hidden: dark flying goggles down over his eyes and the lower face in deep shadow, so that he cannot be recognised.\nAction: one gloved hand rests on the control stick; he turns his head and looks sideways, out of the canopy, at something beside him.\nLocation: seen from just outside the framed canopy; winter sky and grey cloud behind him.\nComposition: close-up at eye level, the pilot's head and shoulders in the upper half of the vertical frame, the canopy frame crossing the lower part.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light, deep ink-black shadow inside the cockpit.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 3,
+   "key": "S02",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter pilot saluting from his cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. His face stays hidden: dark flying goggles down over his eyes and the lower face in deep shadow, so that he cannot be recognised.\nAction: he raises his right hand to the edge of his helmet in a slow, formal military salute: an open flat hand, five fingers together.\nLocation: seen through the open side of his framed canopy; behind him only open winter sky and soft grey clouds.\nComposition: close-up at eye level, the saluting hand and the hidden face fill the upper two thirds of the vertical frame; the metal canopy frame crosses the lower third.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light, deep ink-black shadow inside the cockpit.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 4,
+   "key": "S03",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw an English bomber airfield at dawn on 20 December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a long row of parked bombers, each a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, on a frost-covered airfield.\nAction: ground crew in heavy coats move between the aircraft as small dark silhouettes; breath and engine exhaust hang in the cold air.\nLocation: a flat English airfield with a control tower and bare winter trees in the distance.\nComposition: wide shot, low angle along the line of bombers receding into the mist, vertical frame.\nLighting: pale dawn light low on the horizon, long shadows, deep ink-black shapes against a grey sky.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 5,
+   "key": "S05",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a bomber crew of ten men standing in front of their aircraft, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: ten young airmen in sheepskin flight jackets and flying helmets, shown as small dark silhouettes in a line, in front of the nose of a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked.\nAction: they stand waiting in the cold; one at the front looks up at the aircraft.\nLocation: a frosty airfield at dawn.\nComposition: wide shot from low behind the men, the huge bomber filling the upper part of the vertical frame, the ten small figures at the bottom.\nLighting: pale dawn backlight, the men and the aircraft as dark ink shapes against a light sky.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 6,
+   "key": "S06",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a formation of bombers flying through anti-aircraft fire over a German city, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a formation of bombers, each a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked; on the nearest one, the inner left engine trails thick black smoke.\nAction: black bursts of anti-aircraft fire explode all around them; one burst flashes close to the nearest bomber.\nLocation: high above a snow-covered city of roofs, river and smoke far below.\nComposition: medium-wide shot from slightly behind and above the nearest bomber, vertical frame, the formation stretching away to the top.\nLighting: hard winter sunlight above the clouds, deep black flak bursts and smoke.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 7,
+   "key": "S07",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a single damaged bomber left behind by its formation, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: one a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, one propeller stopped, flying alone; far ahead, the rest of the formation is a cluster of tiny dark shapes vanishing into the distance.\nLocation: an immense empty winter sky above a floor of clouds.\nComposition: very wide shot, the lone bomber small in the lower third of the vertical frame, a huge empty sky above it.\nLighting: cold flat light, a heavy charcoal sky, the bomber a dark shape.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 8,
+   "key": "S08",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw enemy fighter planes diving on a lone damaged bomber, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: several small single-engine fighters, dark silhouettes, diving from above out of the sun towards a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked below them.\nAction: streaks of tracer lines and black smoke trails cut across the sky.\nLocation: high winter sky above clouds.\nComposition: dramatic low angle from below the bomber's tail, looking up at the diving fighters, vertical frame.\nLighting: glaring sun behind the fighters, chiaroscuro with harsh, high contrast.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 9,
+   "key": "S09",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw the shattered tail gun position of a B-17 bomber, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: the tail of the bomber seen from outside and slightly behind: the small glazed tail-gunner's position with its glass shattered and twin gun barrels pointing uselessly downward; ragged holes torn in the bare aluminium skin around it.\nLocation: the cold sky around it, a few wisps of smoke.\nComposition: close-up, the tail position in the centre of the vertical frame; inside it there is only darkness.\nLighting: cold side light, the interior in solid ink black.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 10,
+   "key": "S10",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw the inside of a damaged bomber fuselage, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: the narrow metal interior of a B-17 fuselage, ribs and cables; two wounded airmen in sheepskin jackets lie against the wall in shadow, a third crewman kneels beside them and presses a bandage on one man's leg.\nLocation: light pours through ragged holes in the metal skin in thin beams; frost on the ribs.\nComposition: medium shot down the length of the fuselage, vertical frame; faces are turned away or in shadow.\nLighting: shafts of hard white light through the holes, everything else in deep ink-black shadow.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 11,
+   "key": "S11",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a frozen machine gun inside a bomber, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a heavy waist machine gun in its mount, coated in white frost and small icicles, a thick leather gloved hand gripping its handle uselessly.\nLocation: the open waist window behind it, cold sky and cloud beyond.\nComposition: extreme close-up on the frosted gun and the glove, vertical frame.\nLighting: cold white light from the window, deep shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 12,
+   "key": "S12",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a damaged bomber rolling over out of control above the clouds, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, one propeller stopped, banked steeply over on its back, the horizon tilted at a sharp angle.\nAction: it falls out of the sky, a thin trail of black smoke spiralling behind it.\nLocation: high above a white floor of clouds.\nComposition: medium-wide shot, the bomber in the centre of the vertical frame.\nLighting: hard cold light, deep blacks.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 13,
+   "key": "S13",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a damaged bomber flying very low over a snowy pine forest, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, one propeller stopped, the glass nose shattered, holes in the fuselage, flying just above the treetops.\nAction: snow blows off the pine branches in its wake.\nLocation: a northern German forest under snow, low grey cloud.\nComposition: low angle from among the trees, the bomber crossing the upper half of the vertical frame, dark pines in the foreground.\nLighting: flat grey winter light, the pines and the bomber as deep ink shapes.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 14,
+   "key": "S15",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter flying wingtip to wingtip with a crippled bomber, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces flying level just off the left wingtip of a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, so close that the two cockpits are side by side. The fighter pilot's face is hidden behind dark goggles. The bomber has one propeller stopped and holes torn in its skin.\nLocation: low over a grey winter landscape, cloud above.\nComposition: side view from slightly behind, both cockpits at the same height in the middle of the vertical frame.\nLighting: cold flat light, chiaroscuro, deep blacks.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 15,
+   "key": "S16",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter pilot holding his fire, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a German fighter pilot in the cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. His face stays hidden: dark flying goggles down over his eyes and the lower face in deep shadow, so that he cannot be recognised.\nAction: his gloved right hand has moved away from the gun trigger on the control stick and rests open on his knee.\nLocation: inside the narrow cockpit, a simple instrument panel with plain round dials.\nComposition: close-up on the open gloved hand beside the control stick, his hidden face above it at the top of the vertical frame.\nLighting: chiaroscuro with harsh, high contrast.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 16,
+   "key": "S17",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter pilot signalling with his hand from his cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a German fighter pilot in the cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. His face stays hidden: dark flying goggles down over his eyes and the lower face in deep shadow, so that he cannot be recognised.\nAction: he points firmly downward with his gloved hand, signalling to someone beside him.\nLocation: seen through the open side of the framed canopy, winter sky behind him.\nComposition: close-up at eye level, the pointing hand in the upper third of the vertical frame.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 17,
+   "key": "S20",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter peeling away from a lone bomber over the sea, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces banking steeply away and climbing; below it, a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, one propeller stopped, flies on alone.\nLocation: above the grey North Sea, low cloud, the dark line of the coast far behind.\nComposition: wide shot, the fighter small in the upper part of the vertical frame, the bomber lower down over the water.\nLighting: cold flat light over the sea, deep charcoal tones.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 18,
+   "key": "S22",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a crippled bomber after landing on an English airfield, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked, battered, one propeller stopped, holes in its skin, standing on a runway.\nAction: small dark figures of ground crew and medics run towards it; an ambulance approaches.\nLocation: a flat English airfield in winter, bare trees.\nComposition: wide shot at ground level, the bomber filling the upper half of the vertical frame, the running figures in front.\nLighting: late grey afternoon light, deep blacks.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 19,
+   "key": "S23",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "2e1c5a71-731e-4c7c-8eef-a34a55875bd8",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Charlie at his debriefing after the mission, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Charlie's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Charlie, 21, in his sheepskin flight jacket, a bandage on his shoulder, sits exhausted at a wooden table; across the table an officer is seen only from behind, writing.\nAction: Charlie leans forward and speaks earnestly, one hand raised as if describing something in the air.\nLocation: a bare Nissen-hut briefing room, a single hanging lamp, a map board behind him.\nComposition: medium shot over the officer's shoulder, Charlie in the upper half of the vertical frame.\nLighting: a single hanging lamp, chiaroscuro with harsh, high contrast.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 20,
+   "key": "S24",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a man standing alone at a window at night, in the 1950s. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a middle-aged man in a white shirt with rolled sleeves, seen only from behind, standing at a dark window.\nAction: he looks out into the night, one hand resting on the window frame.\nLocation: a quiet suburban living room in shadow; outside, a single streetlamp.\nComposition: medium shot from behind, the man in the centre of the vertical frame, the window filling the upper part.\nLighting: the room in deep ink-black shadow, faint light from the streetlamp on his shoulders.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 21,
+   "key": "S26",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a hand writing a letter, 1989. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a man's hand holding a fountain pen, writing on a sheet of plain paper; the writing itself is only faint illegible scribbled lines. A plain envelope lies beside the paper.\nLocation: a wooden desk, a desk lamp.\nComposition: close-up from above, the hand and paper in the centre of the vertical frame.\nLighting: warm desk-lamp light from the left, deep shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 22,
+   "key": "S27",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw an airmail envelope lying on a kitchen table, January 1990. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a single airmail envelope lying on a small kitchen table: a border of short diagonal stripes runs all around its edge; the address on it is only faint illegible scribbled lines. A cup of coffee beside it.\nLocation: a quiet kitchen in morning light, window blinds casting stripes of light across the table.\nComposition: close-up from slightly above, the envelope in the centre of the vertical frame.\nLighting: soft morning light through the blinds, chiaroscuro.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 23,
+   "key": "S30",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German military archive. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: long rows of tall metal shelves stacked with grey archive boxes and folders, receding into darkness; on a small table in the foreground lies a single open, empty folder.\nLocation: a dim archive basement.\nComposition: low wide shot down the aisle, the empty folder in the foreground at the bottom of the vertical frame.\nLighting: a single dim lamp, the aisle fading into ink-black darkness.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 24,
+   "key": "S33",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw two old friends fishing together in a small boat, 1990s. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: two men in their seventies, seen only from behind, sitting side by side in a small wooden fishing boat, each holding a fishing rod; one has his hand on the other's shoulder.\nLocation: a calm wide lake or bay, low sun, distant pine shore.\nComposition: wide shot from behind, the boat small in the lower third of the vertical frame, the open water and sky above.\nLighting: low evening sun ahead of them, the two figures as dark silhouettes.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 25,
+   "key": "S35",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw an open book lying on a table, its first page blank. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: an open hardback book, its left page blank, the right page also blank; a fountain pen lies across it; at the edge of the frame, an airmail envelope with a border of short diagonal stripes.\nLocation: a wooden table.\nComposition: close-up from directly above, the open book filling the vertical frame.\nLighting: soft warm light, gentle shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 26,
+   "key": "S36",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw two empty chairs on a wooden pier. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: two empty wooden chairs side by side at the end of a wooden pier, two fishing rods leaning against them.\nLocation: a calm lake at dusk, mist over the water.\nComposition: medium-wide shot from behind the chairs, the chairs in the lower third of the vertical frame, wide water and sky above.\nLighting: fading dusk light, the chairs as dark shapes.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 27,
+   "key": "S37",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a German fighter and an American bomber flying side by side over the sea, 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces and a four-engine B-17 Flying Fortress bomber of bare unpainted aluminium, its surfaces plain and unmarked flying side by side, wingtip to wingtip, both very small.\nLocation: above a vast grey North Sea under a huge winter sky.\nComposition: very wide shot, the two aircraft small in the middle of the vertical frame, immense sky and sea around them.\nLighting: soft low winter light breaking through the clouds onto the sea.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 28,
+   "key": "S25",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "8f1f8717-f7a5-4b1e-b515-a3fbcdf1cc36",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Charlie telling his story in public for the first time, 1986. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Charlie's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Charlie, now 63, in a plain dark suit and tie, stands at a simple wooden lectern.\nAction: he grips the lectern with both hands and looks out over the audience, about to speak, moved and serious.\nLocation: a dim hall; the audience of veteran pilots is a row of dark heads and shoulders in the foreground.\nComposition: medium shot from behind the audience, Charlie in the upper half of the vertical frame.\nLighting: a single spotlight on Charlie, the hall in deep ink-black shadow.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 29,
+   "key": "S29",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "8f1f8717-f7a5-4b1e-b515-a3fbcdf1cc36",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Charlie on the telephone in his kitchen, January 1990. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Charlie's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Charlie, 67, in a plain cardigan, sits at a small kitchen table holding the receiver of a wall telephone to his ear; its cord hangs down.\nAction: he listens intently, his free hand pressed to his mouth, eyes wide and wet.\nLocation: a quiet kitchen, window blinds, morning light; an opened envelope on the table.\nComposition: medium close-up, Charlie in the centre of the vertical frame.\nLighting: soft morning light through the blinds, chiaroscuro.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 30,
+   "key": "S31",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "c7740093-6e6d-4bfd-863b-8721cef1caf9",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz in 1990, an old man remembering. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 74, in a plain dark jacket, sits by a window in half-darkness.\nAction: he looks down at his own open hands resting on his knees, lost in memory, calm and grave.\nLocation: a quiet living room, dusk.\nComposition: medium close-up, Franz in the centre of the vertical frame, half of his face in shadow.\nLighting: the last light of dusk from the window, chiaroscuro with harsh, high contrast.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 31,
+   "key": "S32",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "8f1f8717-f7a5-4b1e-b515-a3fbcdf1cc36",
+      "role": "image_references"
+     },
+     {
+      "value": "c7740093-6e6d-4bfd-863b-8721cef1caf9",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw two old men embracing for the first time in a hotel lobby, 1990. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Use Image 2 only for Charlie's face and Image 3 only for Franz's face, keeping both men's features exactly the same. Charlie, 67, in a plain cardigan, and Franz, 74, in a dark jacket and tie, hold each other in a strong bear hug.\nAction: Franz grips Charlie tightly, eyes closed; Charlie's face, over Franz's shoulder, is overcome with emotion.\nLocation: a modest hotel lobby, a few armchairs, a reception desk in the background, people as soft shapes.\nComposition: medium shot, the two men in the centre of the vertical frame.\nLighting: warm interior light, chiaroscuro.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 32,
+   "key": "S34",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "c7740093-6e6d-4bfd-863b-8721cef1caf9",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz writing a dedication in a book, 1990s. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 74, in a plain dark jacket, sits at a wooden table, an open hardback book in front of him, a fountain pen in his hand.\nAction: he writes slowly on the first page, his head bowed; the writing is only faint illegible lines.\nLocation: a quiet room, a desk lamp.\nComposition: medium close-up from the side, Franz and the book in the centre of the vertical frame.\nLighting: warm desk-lamp light, deep shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 33,
+   "key": "S06b",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a formation of bombers flying through anti-aircraft fire over a German city, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a formation of four-engine B-17 bombers, every one of them bare polished aluminium from nose to tail, the wings and fuselage plain bare metal with only rivet lines on them; on the nearest one, the inner left engine trails thick black smoke.\nAction: black bursts of anti-aircraft fire explode all around them; one burst flashes close to the nearest bomber.\nLocation: high above a snow-covered city of roofs, river and smoke far below.\nComposition: medium-wide shot from slightly behind and above the nearest bomber, vertical frame, the formation stretching away to the top.\nLighting: hard winter sunlight above the clouds, deep black flak bursts and smoke.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 34,
+   "key": "S27b",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw an airmail envelope lying on a kitchen table, January 1990. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a single plain white envelope lying face down on a small kitchen table, its flap closed; its only decoration is a border of short diagonal stripes running all around its edge. A cup of coffee beside it.\nLocation: a quiet kitchen in morning light, window blinds casting stripes of light across the table.\nComposition: close-up from slightly above, the envelope in the centre of the vertical frame.\nLighting: soft morning light through the blinds, chiaroscuro.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 35,
+   "key": "S30b",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a military archive. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: long rows of tall metal shelves stacked with plain grey cardboard boxes and plain unlabelled folders, receding into darkness; on a small table in the foreground lies a single open folder with blank empty pages.\nLocation: a dim archive basement.\nComposition: low wide shot down the aisle, the empty folder in the foreground at the bottom of the vertical frame.\nLighting: a single dim hanging lamp, the aisle fading into ink-black darkness.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 40,
+   "key": "S01c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz alone in his fighter cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 28, a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. A dark knitted scarf is wrapped over his nose and mouth, covering the lower half of his face; his goggles are pushed up on his leather helmet, so his eyes are clearly visible.\nAction: one gloved hand rests on the control stick; he turns his head and looks sideways, out of the canopy, at something beside him.\nLocation: seen from just outside the framed canopy; winter sky and grey cloud behind him.\nComposition: close-up at eye level, his head and shoulders in the upper half of the vertical frame, the canopy frame crossing the lower part.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light, deep ink-black shadow inside the cockpit.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 41,
+   "key": "S02c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz saluting from his fighter cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 28, a German fighter pilot in a leather flying helmet and a plain dark leather flying jacket, in the narrow cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. A dark knitted scarf is wrapped over his nose and mouth, covering the lower half of his face; his goggles are pushed up on his leather helmet, so his eyes are clearly visible.\nAction: he raises his right hand to the edge of his helmet in a slow, formal military salute: an open flat hand, five fingers together. His eyes are calm and solemn.\nLocation: seen through the open side of his framed canopy; behind him only open winter sky and soft grey clouds.\nComposition: close-up at eye level, the saluting hand and his eyes in the upper two thirds of the vertical frame; the metal canopy frame crosses the lower third.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 42,
+   "key": "S16c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz holding his fire beside the crippled bomber, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 28, a German fighter pilot in the cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. A dark knitted scarf is wrapped over his nose and mouth, covering the lower half of his face; his goggles are pushed up on his leather helmet, so his eyes are clearly visible.\nAction: his gloved right hand has moved away from the trigger on the control stick and rests open on his knee; he stares out of the side of the canopy.\nLocation: through the side of the canopy, very close, the long bare aluminium wing and two engines of the B-17 bomber flying beside him, one propeller stopped, ragged holes in the metal.\nComposition: medium close-up from inside the cockpit behind his shoulder, his open hand in the lower part and the bomber's wing filling the canopy glass above.\nLighting: chiaroscuro with harsh, high contrast.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 43,
+   "key": "S17c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "dae64f9e-6a1b-4bc0-be4b-914cf5b6ef5d",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw Franz signalling with his hand from his cockpit, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Franz's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Franz, 28, a German fighter pilot in the cockpit of a single-engine Messerschmitt Bf 109 fighter with a long narrow nose, mottled grey with plain unmarked surfaces. A dark knitted scarf is wrapped over his nose and mouth, covering the lower half of his face; his goggles are pushed up on his leather helmet, so his eyes are clearly visible.\nAction: he points firmly downward with his gloved hand, signalling to someone flying beside him; his eyes are urgent.\nLocation: seen through the open side of the framed canopy, winter sky behind him.\nComposition: close-up at eye level, the pointing hand and his eyes in the upper half of the vertical frame.\nLighting: chiaroscuro with harsh, high contrast; flat grey winter light.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 44,
+   "key": "S12c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a crippled bomber turned completely upside down above the clouds, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a four-engine B-17 bomber of bare polished aluminium, flipped fully onto its back: its belly and wheel wells face the sky and its cockpit points down towards the clouds. One propeller is stopped; a thin ribbon of grey smoke trails from that engine.\nAction: it hangs inverted for a moment before falling.\nLocation: high above a white floor of clouds, a pale winter sky.\nComposition: medium-wide shot, the inverted bomber in the centre of the vertical frame, the horizon tilted.\nLighting: hard cold light, deep blacks.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 45,
+   "key": "S05c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a bomber crew of exactly ten men standing in front of their aircraft, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: exactly ten young airmen, no more and no fewer, in sheepskin flight jackets and flying helmets, standing in one single neat row with a clear gap between each man, seen as dark silhouettes, in front of the nose of a four-engine B-17 bomber of bare polished aluminium.\nAction: they stand waiting in the cold.\nLocation: a frosty airfield at dawn.\nComposition: wide shot from low behind the row of men, the bomber filling the upper part of the vertical frame, the ten figures spread evenly across the bottom.\nLighting: pale dawn backlight, the men and the aircraft as dark ink shapes against a light sky.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  },
+  {
+   "index": 46,
+   "key": "S04c",
+   "params": {
+    "model": "nano_banana_3",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "medias": [
+     {
+      "value": "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+      "role": "image_references"
+     },
+     {
+      "value": "2e1c5a71-731e-4c7c-8eef-a34a55875bd8",
+      "role": "image_references"
+     }
+    ],
+    "prompt": "Draw a portrait of Charlie, a young American bomber pilot, December 1943. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it. Use Image 2 only for Charlie's face and hair: keep his facial features exactly the same as in Image 2.\n\nSubject: Charlie, 21, a West Virginia farm boy turned pilot, in a worn leather flight jacket with a sheepskin collar turned up over a plain khaki shirt and tie, standing in front of a blurred dark bomber on a frosty airfield.\nAction: he looks out of the frame to the left, earnest and slightly tense.\nComposition: head-and-shoulders portrait, eyes at the upper third of the vertical frame.\nLighting: chiaroscuro, a single hard light from the upper left, deep ink-black shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, deep solid ink blacks, completely monochrome. The drawing runs edge to edge with no frame line."
+   }
+  }
+ ]
+}
