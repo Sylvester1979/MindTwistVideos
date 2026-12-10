@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from eng import ROOT, W, H, font
 
 CREAM = np.array([206, 228, 238], np.float32)       # BGR
-REDT = np.array([40, 46, 196], np.float32)          # BGR, a clear red that reads on the grey sky
+REDT = np.array([44, 52, 222], np.float32)          # BGR, a brighter red that reads on the grey sky (user 10/12)
 NAME_W = 900                                         # widest name, px
 TOP = 120                                            # first line top, px
 
@@ -52,7 +52,7 @@ n1, n2 = fit('ΜΠΡΑΟΥΝ', NAME_W), fit('ΣΤΙΓΚΛΕΡ', NAME_W)
 s = min(n1.shape[0], n2.shape[0])                     # same cap height for both names
 n1 = cv2.resize(n1, (int(n1.shape[1] * s / n1.shape[0]), s), interpolation=cv2.INTER_AREA)
 n2 = cv2.resize(n2, (int(n2.shape[1] * s / n2.shape[0]), s), interpolation=cv2.INTER_AREA)
-vs = alpha_text('εναντίον', 'serif', int(s * 0.62), 600, 2)
+vs = alpha_text('εναντίον', 'serif', int(s * 0.80), 700, 3)        # bigger and bolder (user 10/12)
 
 y1 = TOP; y2 = y1 + s + int(s * 0.30); y3 = y2 + vs.shape[0] + int(s * 0.30)
 lines = [(n1, y1, CREAM), (vs, y2, REDT), (n2, y3, CREAM)]
