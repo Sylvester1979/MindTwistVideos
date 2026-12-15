@@ -55,6 +55,56 @@ march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, upbeat
 [End]
 ```
 
+## v3 (15/12, 20:23): «το κλαρίνο που κυριαρχεί με ενοχλεί»
+Βάση το v2 (κινηματογραφικό). Το κλαρινέτο φεύγει εντελώς (και μπαίνει στο Exclude). Το θέμα το κρατούν βιόλες/τσέλα και χαμηλά κόρνα. Το γαλλικό χρώμα μένει μόνο ως άρπα και μια μακρινή κορνέτα με σουρντίνα, χαμηλά, στη σιωπή μετά την κορύφωση.
+
+**Title:** Mind Twist GR 09 - Garbo (Cinematic, no clarinet)
+
+**Style of Music:**
+Cinematic espionage thriller film score, modern blockbuster orchestral production of a 1940s World War II spy story, fully instrumental. Relentless string ostinato, deep low brass swells, huge cinematic timpani and orchestral percussion hits, a ticking clock pulse, tense col legno and tremolo textures, sudden stops and held-breath silences, long rising crescendos. The main theme is carried by violas and cellos, answered by low French horns. British restraint in the brass; a faint 1940s French noir colour only from harp and a distant muted cornet, low in the mix. D minor, 118 BPM, dark, cunning, dangerous, mounting suspense. Wide stereo, deep low end, rich concert hall reverb, polished cinematic mix.
+
+**Exclude Styles:**
+clarinet, woodwind solo, march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, upbeat, comedy, cartoon, playful, sugary, waltz, accordion, musette, French cafe, swing jazz, piano ballad, vocals, choir, synth, EDM, dubstep, trap beats, trailer braams
+
+**Lyrics (μόνο ετικέτες δομής):**
+```
+[Intro: ticking clock pulse, low drone, a dark theme on solo cello, mystery]
+[Verse: string ostinato begins, pizzicato basses, low horns answer the theme, cunning and secret]
+[Build: the ostinato intensifies, low brass swells, timpani rolls, the deception grows]
+[Climax: full cinematic orchestra, huge percussion hits, racing strings, stabbing horns, the night before the invasion]
+[Break: sudden stop, silence, high string tremolo, a distant muted cornet, held breath]
+[Interlude: cold suspense, low drones, the ticking pulse returns, harp shimmer]
+[Build: long crescendo, strings and horns rise, dark and urgent]
+[Climax: massive grave orchestra, the theme played by all the strings and horns, dark and aching, never sweet]
+[Outro: the theme on solo cello over a low string pulse, the ticking stops, fade to silence]
+[End]
+```
+
+## v4 (15/12, 21:10): «μου αρέσει το στυλ, αλλά το θέλω πιο μελωδικό»
+Βάση το v3 (χωρίς κλαρινέτο). Η μελωδία γίνεται ο πρωταγωνιστής: ένα καθαρό, αξέχαστο θέμα (leitmotif) που ακούγεται σε κάθε ενότητα, πάνω από το ostinato. «Lyrical» και «soaring» μόνο δεμένα με «dark», «tense», «never sweet» (παγίδα από το 08: η μελωδία γλιστράει εύκολα σε γλυκιά ανάμνηση).
+
+**Title:** Mind Twist GR 09 - Garbo (Melodic)
+
+**Style of Music:**
+Cinematic espionage thriller film score, modern blockbuster orchestral production of a 1940s World War II spy story, fully instrumental. Built around one strong, memorable minor-key melody, a dark lyrical leitmotif stated clearly and developed through the whole piece, always singing on top of a relentless string ostinato. Violas and cellos carry the melody, low French horns answer it, and in the climaxes the full strings and horns soar with it. Deep low brass swells, big cinematic timpani, a ticking clock pulse, tremolo textures, sudden held-breath silences, long rising crescendos. A faint 1940s French noir colour only from harp and a distant muted cornet, low in the mix. D minor, 116 BPM, tense, cunning, dangerous, emotional but never sweet. Wide stereo, deep low end, rich concert hall reverb, polished cinematic mix.
+
+**Exclude Styles:**
+clarinet, woodwind solo, march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, upbeat, comedy, cartoon, playful, sugary, sentimental, waltz, accordion, musette, French cafe, swing jazz, piano ballad, vocals, choir, synth, EDM, dubstep, trap beats, trailer braams
+
+**Lyrics (μόνο ετικέτες δομής):**
+```
+[Intro: ticking clock pulse, low drone, solo cello states the main melody, dark and mysterious]
+[Verse: string ostinato begins, violas take the melody, low horns answer, cunning and secret]
+[Build: the ostinato intensifies, the melody climbs higher in the strings, timpani rolls, the deception grows]
+[Climax: full cinematic orchestra, the melody soars in strings and horns over racing ostinato and huge percussion, the night before the invasion]
+[Break: sudden stop, silence, high string tremolo, a distant muted cornet echoes the melody, held breath]
+[Interlude: cold suspense, low drones, the ticking pulse returns, harp, fragments of the melody in the cellos]
+[Build: long crescendo, the melody returns in full, strings and horns rise, dark and urgent]
+[Climax: massive grave orchestra, the main melody in its broadest form, dark and aching, never sweet]
+[Outro: solo cello plays the melody one last time over a low string pulse, the ticking stops, fade to silence]
+[End]
+```
+
 **Χάρτης βίντεο (για την επιλογή εκδοχής και τη μίξη):**
 | Χρόνος | Στιγμή | Μουσική |
 |---|---|---|
