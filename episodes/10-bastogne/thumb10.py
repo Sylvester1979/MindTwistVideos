@@ -33,7 +33,7 @@ def letters(img, box, text='BASTOGNE'):
     clean = cv2.GaussianBlur(clean, (0, 0), 1.0)
     rng = np.random.default_rng(10)
     n = cv2.GaussianBlur(rng.random(a.shape).astype(np.float32), (0, 0), 2.2); n = (n - n.min()) / np.ptp(n)
-    wear = np.clip(1.9 - 1.75 * n, 0.55, 1)                                 # old paint: a little worn, still read at 120 px
+    wear = np.clip(1.9 - 1.45 * n, 0.70, 1)                                 # old paint: a little worn, still read at 120 px
     k = (a * clean * wear * 0.96)[..., None]
     return img * (1 - k) + np.array([28, 26, 26], np.float32) * k
 
@@ -79,15 +79,14 @@ def paste_print(bg, key, cx, cy, hpx, rot, crop=None):
 
 
 A = fx10.table_bg(0.34, 71).copy()
-A = paste_print(A, 'A38', 735, 640, 1010, 4.5)
-A = paste_print(A, 'A03', 370, 760, 980, -4.0)
+A = paste_print(A, 'A03', 372, 560, 900, -3.5)                      # both faces whole: he behind on the left, she in front on the right
+A = paste_print(A, 'A38', 760, 800, 880, 3.5, crop=(0.0, 0.0, 1.0, 0.92))
 x0, y0, x1, y1 = SIGN
 s = 1010 / (x1 - x0)
-cut = T[y0 - 10:y1, x0:x1]; hsv = cv2.cvtColor(np.clip(cut, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
-m = np.zeros(cut.shape[:2], np.uint8)                 # the plate itself, without the posts and the snow around it
-c = cv2.findContours(cv2.morphologyEx(((hsv[..., 1] > 95) & (hsv[..., 2] > 60)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-bx, by, bw, bh = cv2.boundingRect(max(c, key=cv2.contourArea))
-cv2.drawContours(m, [max(c, key=cv2.contourArea)], -1, 255, -1)
+PL = (92, 1868, 1440, 2338)                           # the plate alone, no posts, no snow
+cut = T[PL[1]:PL[3], PL[0]:PL[2]]; bh, bw = cut.shape[:2]; bx = by = 0; R = 34
+m = np.zeros((bh, bw), np.uint8); cv2.rectangle(m, (R, 0), (bw - R, bh), 255, -1); cv2.rectangle(m, (0, R), (bw, bh - R), 255, -1)
+for cx_, cy_ in ((R, R), (bw - R, R), (R, bh - R), (bw - R, bh - R)): cv2.circle(m, (cx_, cy_), R, 255, -1)
 M = cv2.getRotationMatrix2D((bx + bw / 2, by + bh / 2), 1.2, s); M[0, 2] += W / 2 - bx - bw / 2; M[1, 2] += 1430 - by - bh / 2
 im = cv2.warpAffine(cut, M, (W, H), flags=cv2.INTER_AREA); al = cv2.GaussianBlur(cv2.warpAffine(m.astype(np.float32) / 255, M, (W, H)), (0, 0), 0.8)
 sh = cv2.GaussianBlur(cv2.warpAffine(al, np.float32([[1, 0, 10], [0, 1, 20]]), (W, H)), (0, 0), 18)
