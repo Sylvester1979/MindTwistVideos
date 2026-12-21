@@ -17,10 +17,11 @@ Dark minimalist war documentary score, cinematic hybrid of orchestra and deep an
 ## Exclude Styles (και για τα δύο)
 march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, heroic anthem, upbeat, comedy, playful, sugary, sentimental, waltz, Christmas music, sleigh bells, church bells, carol, music box, celesta, clarinet, flute, high screeching violins, piano ballad, vocals, choir, EDM, dubstep, trap beats, trailer braams
 
-## Lyrics, μόνο ετικέτες δομής (και για τα δύο)
+## Lyrics v2 (22/12): η μουσική μπαίνει στο 0:19,3, μόλις τελειώσει το rewind (ιδέα χρήστη, 00:19)
+Το άνοιγμα (0:00–0:19) μένει χωρίς μουσική. Άρα το κομμάτι ξεκινά **αμέσως**, χωρίς σιγανή εισαγωγή, και χρειάζεται ≥ 2:45 (2:39 ως το τέλος του βίντεο). Τα Style A/B και τα Exclude δεν αλλάζουν.
 ```
-[Intro: low frozen drone, solo cello states the theme, a quiet standoff in the snow]
-[Verse: muted low strings pulse like a heartbeat, the ring closes, cold and tense]
+[Intro: starts at once on a deep low string hit, the heartbeat pulse and drone already moving, no fade in]
+[Verse: muted low strings, cellos state the theme, the ring closes, cold and tense]
 [Build: tremolo strings, low horns, pressure rises and is held back, an ultimatum]
 [Break: sudden stop, a beat of silence]
 [Verse: the theme returns, stubborn and defiant, plucked basses, dry and steady]
@@ -32,6 +33,7 @@ march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, heroic
 [Outro: solo cello, one last statement of the theme, fade to silence]
 [End]
 ```
+Στον χρόνο του **κομματιού** (= βίντεο − 0:19): τελεσίγραφο 0:35–0:49 · «Nuts!» 0:49–1:29 · αναμονή 1:29–1:45 · βόμβα 1:45–1:51 · Ρενέ (ησυχία) 1:51–2:04 · τανκς 2:04–2:17 · φινάλε 2:17–2:34 · τέλος 2:39.
 
 ## Χάρτης βίντεο (από το timeline)
 | Χρόνος | Στιγμή | Μουσική |
