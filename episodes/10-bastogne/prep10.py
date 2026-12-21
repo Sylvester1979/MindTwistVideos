@@ -32,7 +32,10 @@ def fix_s33(img):
     a = cv2.GaussianBlur(m, (0, 0), 2)[..., None].astype(np.float32) / 255
     src = img[440:468, 1163:1200].astype(np.float32); g = src - cv2.GaussianBlur(src, (0, 0), 3)
     grain = np.zeros(img.shape, np.float32); grain[476:504, 1163:1200] = g
-    return np.clip(img * (1 - a) + (out + grain) * a, 0, 255).astype(np.uint8)
+    img = np.clip(img * (1 - a) + (out + grain) * a, 0, 255).astype(np.uint8)
+    h, w = img.shape[:2]                      # NB3 also drew a black frame line ~54 px inside: keep only what is inside it
+    x0 = 74; cw = w - 2 * x0; ch = int(cw * h / w); y0 = (h - ch) // 2
+    return cv2.resize(img[y0:y0 + ch, x0:x0 + cw], (w, h), interpolation=cv2.INTER_LANCZOS4)
 
 
 FIX = {'S33': fix_s33}
