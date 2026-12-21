@@ -261,16 +261,28 @@ def sub_alpha(text):
         size -= 2
 
 
-def subtitles(img, t):
+@functools.lru_cache(None)
+def sub_windows():
+    """per line: text (in, out) and the dark band's runs. A line fades in over [t0-0.05, t0+0.05] and out over 0.1 s; when the
+    next one follows at once it is gone before the next starts to show (user 21/12: never two lines on top of each other).
+    The band behind them stays steady through such a change instead of blinking."""
+    txt, bands = [], []
     for i, s in enumerate(SUBS):
-        # each line fades in over [t0-0.05, t0+0.05] and out over 0.1 s; when the next one follows at once, it is gone
-        # before the next starts to show (user 21/12: no two subtitles on top of each other)
-        out = s['t1'] + 0.1
-        if i + 1 < len(SUBS): out = min(out, SUBS[i + 1]['t0'] - 0.05)
-        if s['t0'] - 0.05 <= t <= out:
-            a = clamp01((t - s['t0'] + 0.05) / 0.1) * clamp01((out - t) / 0.1)
-            img = band(img, SUBY - 48, SUBY + 48, 0.62 * a, 70)
-            img = paste_alpha(img, sub_alpha(s['text']), W / 2, SUBY, WHITE, a, shadow=1.0, rough=False)
+        a, b = s['t0'] - 0.05, s['t1'] + 0.1
+        if i + 1 < len(SUBS): b = min(b, SUBS[i + 1]['t0'] - 0.05)
+        txt.append((a, b, s['text']))
+        if bands and a - bands[-1][1] < 0.25: bands[-1][1] = b
+        else: bands.append([a, b])
+    return txt, bands
+
+
+def subtitles(img, t):
+    txt, bands = sub_windows()
+    env = lambda a, b: clamp01((t - a) / 0.1) * clamp01((b - t) / 0.1)
+    for a, b in bands:
+        if a <= t <= b: img = band(img, SUBY - 48, SUBY + 48, 0.62 * env(a, b), 70)
+    for a, b, text in txt:
+        if a <= t <= b: img = paste_alpha(img, sub_alpha(text), W / 2, SUBY, WHITE, env(a, b), shadow=1.0, rough=False)
     return img
 
 
