@@ -20,6 +20,8 @@ G=https://raw.githubusercontent.com/google/fonts/main
 get fonts/EBGaramond.ttf - "$G/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"
 get fonts/SpecialElite.ttf - "$G/apache/specialelite/SpecialElite-Regular.ttf"
 get fonts/Caveat.ttf - "$G/ofl/caveat/Caveat%5Bwght%5D.ttf"
+get fonts/SignDIN.ttf - "$G/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf"
+mkdir -p thumb; get thumb/T1.jpg - "https://cdn.leonardo.ai/users/923390d1-fd63-4fc4-b201-420dad137743/generations/1f1fd8cb-1746-64c0-ac3f-23983ba2fef2/google/gemini-nano-banana-3_Draw_a_vertical_graphic-novel_cover_about_the_siege_of_Bastogne_December_1944_wi-0.jpg"
 get archive/a03.jpg - "https://catalog.archives.gov/medialz/presidential-libraries/truman/photographs/63/63-518.jpg"
 W=https://commons.wikimedia.org/wiki/Special:FilePath
 get archive/a38.jpg - "$W/Ren%C3%A9e%20Lemaire%20%281914-1944%29.jpg"
