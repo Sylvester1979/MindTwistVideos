@@ -13,6 +13,8 @@ get() { # file md5-prefix url
 get voice/voice_v12_raw.mp3 58baa4fd $B/99f29579-8a7d-4630-a7bc-3897d29b4022.mp3
 get sfx/vinyl_rewind_eba6dbf8.mp3 8162ce3a $B/1d6ace4f-b9fa-40f8-89b2-081c6a4e57fd.mp3
 get sfx/typewriter_a3694023.mp3 e54ee97b $B/ed944951-a203-4891-be83-ab696178a7f9.mp3
+get sfx/wind_189cbb4b.mp3 e2e3a658 $B/37bf896e-1475-4811-a487-985bc0b7bf50.mp3
+get sfx/war_0dd8d7a6.mp3 d6ad6b91 $B/ebd0ac70-c8a9-4cc3-9fc0-4f51dc10e5b0.mp3
 get clips/clip1_s04_wan3_720p.mp4 2b939d19 $B/1889cd74-6be3-41ab-ba65-a67ed2af6179.mp4
 get clips/clip2_s35_renee.mp4 47f20f66 $B/cceba9ff-b6c7-442b-8782-4863e7ebe1a6.mp4
 get clips/clip3_s41_sherman.mp4 e246d051 $B/97260ff0-993c-424a-8ff3-2adf193ff556.mp4

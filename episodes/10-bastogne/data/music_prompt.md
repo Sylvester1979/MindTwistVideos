@@ -53,6 +53,23 @@ march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, heroic
 [End]
 ```
 
+## Lyrics v4 (22/12, 00:57): με χρόνους, για δοκιμή (ζητήθηκε από τον χρήστη)
+Ίδιες ενότητες με το v3· οι χρόνοι είναι του **κομματιού** (0:00 = 0:19,3 του βίντεο). 96 BPM.
+```
+[Intro | 0:00 - 0:05 | low string hit, pulse already moving]
+[Verse | 0:05 - 0:35 | muted low strings, cellos state the theme, cold]
+[Build | 0:35 - 0:50 | tremolo strings, low horns, rising pressure]
+[Break | 0:50 - 0:52 | sudden silence]
+[Verse | 0:52 - 1:30 | the theme returns, stubborn, plucked basses]
+[Interlude | 1:30 - 1:45 | waiting, empty space, distant percussion]
+[Climax | 1:45 - 1:50 | short full orchestra burst, cut off]
+[Break | 1:50 - 2:05 | almost silence, lone cello]
+[Build | 2:05 - 2:17 | low strings and timpani return]
+[Finale | 2:17 - 2:35 | the theme, broad, restrained, unbroken]
+[Outro | 2:35 - 2:45 | solo cello, fade to silence]
+[End]
+```
+
 ## Χάρτης βίντεο (από το timeline)
 | Χρόνος | Στιγμή | Μουσική |
 |---|---|---|

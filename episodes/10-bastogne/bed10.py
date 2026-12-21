@@ -9,6 +9,7 @@ import numpy as np
 from mixdraft10 import lufs, fade, SR, ROOT, TL, FX, v, Lv
 WAR_EQ = 'highpass=f=70:poles=2,lowshelf=f=160:g=-14:t=q:w=0.7,equalizer=f=420:t=q:w=0.8:g=7,equalizer=f=1500:t=q:w=0.8:g=8,lowpass=f=5000'
 WIND_EQ = 'highpass=f=80:poles=2,equalizer=f=2500:t=q:w=0.8:g=-4'          # out of the voice's way
+LEVELS = (-19.0, -20.0)                    # wind, war: between take 1 (-20, -22) and take 2 (-16, -16), nearer 1 (user 22/12, 00:57)
 R1 = FX['rewind'][1]; R0 = FX['rewind'][0]
 
 
