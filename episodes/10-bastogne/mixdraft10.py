@@ -9,7 +9,7 @@ import subprocess, json, os, sys
 import numpy as np
 ROOT = os.environ.get('MT_ROOT', '/home/user/ep10')
 SR = 48000
-REW_DB = float(os.environ.get('REW_DB', -20.0))
+REW_DB = float(os.environ.get('REW_DB', -10.0))         # was -20; raised for the hook without music (user 22/12, 00:36)
 TYPE_DB = float(os.environ.get('TYPE_DB', -24.0))
 REW_SRC = 0.15                                     # s into the rewind file
 KEYS = [0.10, 0.35, 0.94, 1.23, 1.94, 2.25, 2.83, 3.56, 4.96, 5.14]     # onsets in the typewriter file (4.11 = the bell: left out)
