@@ -3,7 +3,7 @@
   (bed10.py, levels a third of the way from take 1 to take 2 of the listening test: user 00:57), the vinyl rewind (-10 dB)
 - the music starts exactly on the cut after the rewind (R1) and ends with the picture; MSKIP = seconds skipped at its head
 - typewriter keys under 23 (-24 dB)
-- voice EQ, music level, music EQ, ducking: as approved for ep08/09. VEQ=0 leaves the voice as it was in the drafts.
+- voice EQ and ducking as approved for ep08/09 (user 22/12, 01:28: yes); music level and EQ: see below. VEQ=0: the voice of the drafts.
 usage: MT_ROOT=/home/user/ep10 python3 mix10.py [MSKIP] [GAP]     (needs music/music.wav; without it: everything but the music)"""
 import json, subprocess, numpy as np, os, sys
 ROOT = os.environ.get('MT_ROOT', '/home/user/ep10')
@@ -72,15 +72,40 @@ out += fx[:, None]
 LOG.append(f'bed wind/war {bed10.LEVELS} dB, war from {info["war_from"]} s; rewind {md.REW_DB} dB; keys {md.TYPE_DB} dB')
 
 # ---------------- music: from the cut after the rewind to the end of the picture
-MSKIP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
-MUS_REL = -12.0              # music (unducked, active RMS) this many dB under the voice (ep08/09)
+# «Winter Siege», Suno f85a463f-fa8f-4ed1-913a-db549f6f6acd, 159.80 s, the user's pick (22/12, 01:27; made and downloaded by him),
+# md5 412ba4cf…. 158.94 s are needed. It opens with a hit at 0.10 s (MSKIP 0.08: the hit lands on the cut) and its last hit
+# (154.3 s) lands on A46, «που δεν παραδόθηκε ποτέ»; its own decay runs to the last picture.
+# Level: the balance the user approved in ep09 = the EQ'd music 14 LU under the voice before ducking. Matched in LUFS and not in
+# RMS as in ep08/09: this track is much heavier under 60 Hz and an RMS match would leave it 2 dB too quiet on a phone.
+# EQ for THIS track (user 22/12, 01:28: use your judgement): no +6 dB sub boost (it has its own), room for the voice at 180/320 Hz,
+# none of the ep09 cuts on top (they were for that track's violins; this one is already dark up there).
+MSKIP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.08
+MUS_LU = -14.0
+MEQ = 'highpass=f=30:poles=2,equalizer=f=180:t=q:w=0.9:g=-3,equalizer=f=320:t=q:w=1.0:g=-1.5'
 MF = f'{ROOT}/music/music.wav'
+# the scenes: (video s, dB). The track does not hush by itself for Renée, so the mix does it: down 8 dB and darker, never silent
+SCENE = [(R1, 1.5), (30, 1.5), (36, 0), (108, 0), (109, -1.5), (122.5, -1.5),        # cold start · the two hours pass, Christmas Eve
+         (124.2, 1.0), (127.8, 1.0),                                                   # the bomb
+         (130.6, -8.0), (142.4, -8.0), (145.0, 0),                                     # Renée -> the tanks at dawn
+         (156.0, 0), (158.0, -1.5), (170.0, -1.5), (172.5, 0), (T, 0)]                 # the track's peak lies under McAuliffe's answer
+DARK = [(129.0, 0), (131.0, 1), (142.0, 1), (144.5, 0)]                               # share of the low-passed (1.1 kHz) music
+
+
+def lufs2(x):
+    t = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'],
+                       input=x.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
+    return float([l for l in t.splitlines() if l.strip().startswith('I:')][-1].split()[1])
+
+
 m = np.zeros((N, 2), np.float32); g = 1.0; mlen = 0.0
 if os.path.exists(MF):
-    mus = load(MF); mlen = len(mus) / SR - MSKIP
-    g = db(MUS_REL) * v_rms / active_rms(mus)
-    mus = load(MF, 2, MUSIC_EQ)[int(MSKIP * SR):]
-    i0 = int(R1 * SR); n = min(N - i0, len(mus)); m[i0:i0 + n] = mus[:n]
+    k0 = int(MSKIP * SR); mus = load(MF, 2, MEQ); mlen = len(mus) / SR - MSKIP
+    g = db(lufs2(np.repeat(voice[:, None], 2, 1)) + MUS_LU - lufs2(mus))
+    low = load(MF, 2, MEQ + ',lowpass=f=1100:poles=2')
+    i0 = int(R1 * SR); n = min(N - i0, len(mus) - k0)
+    dk = env([(0, 0)] + DARK + [(N / SR, 0)])[i0:i0 + n, None]
+    m[i0:i0 + n] = mus[k0:k0 + n] * (1 - dk) + low[k0:k0 + n] * dk
+    m *= db(env([(0, SCENE[0][1])] + SCENE + [(N / SR, 0)]))[:, None]
 va = np.convolve(np.abs(vo), np.ones(SR // 20) / (SR // 20), 'same')
 act = (va > 0.01).astype(np.float32)
 # the music comes back up only in pauses of at least GAP s: shorter breaths between phrases stay ducked
@@ -96,7 +121,7 @@ act[:nf * fr] = np.repeat(af, fr).astype(np.float32)
 n_up = int(np.sum(np.diff(af.astype(np.int8)) == -1))
 k = int(0.35 * SR); act = np.convolve(act, np.ones(k) / k, 'same')
 duck = 1 - 0.5 * np.clip(act * 1.6, 0, 1)
-auto = env([(0, 0.0), (R1 - 0.001, 0.0), (R1 + 0.01, 1.0), (T - 2.6, 1.0), (T, 0.0), (N / SR, 0.0)])   # in on the cut; out with the last picture (FADE_OUT 2.6)
+auto = env([(0, 0.0), (R1 - 0.001, 0.0), (R1 + 0.01, 1.0), (T - 0.9, 1.0), (T, 0.0), (N / SR, 0.0)])   # in on the cut; out: the track's own decay, a short fade only at the very end
 m *= (duck * auto)[:, None] * g
 out += m
 print(f'music: {"from " + str(round(R1, 2)) + " s, skip " + str(MSKIP) if mlen else "NONE"}, gain {20 * np.log10(g):.1f} dB (voice active RMS {20 * np.log10(v_rms):.1f} dBFS);'
