@@ -24,11 +24,25 @@ def tone_archive(img):
     return np.clip(0.75 * mono + 0.25 * img.astype(np.float32), 0, 255).astype(np.uint8)
 
 
+def fix_s33(img):
+    """the church spire: NB3 drew a crescent above the cross. Painted out with the sky around it (+ its grain)."""
+    m = np.zeros(img.shape[:2], np.uint8)
+    cv2.rectangle(m, (1163, 476), (1199, 504), 255, -1)
+    out = cv2.inpaint(img, m, 5, cv2.INPAINT_TELEA)
+    a = cv2.GaussianBlur(m, (0, 0), 2)[..., None].astype(np.float32) / 255
+    src = img[440:468, 1163:1200].astype(np.float32); g = src - cv2.GaussianBlur(src, (0, 0), 3)
+    grain = np.zeros(img.shape, np.float32); grain[476:504, 1163:1200] = g
+    return np.clip(img * (1 - a) + (out + grain) * a, 0, 255).astype(np.uint8)
+
+
+FIX = {'S33': fix_s33}
+
 if __name__ == '__main__':
     keys = sys.argv[1:] or sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{ROOT}/src/*.png'))
     os.makedirs(f'{ROOT}/plates', exist_ok=True)
     for k in keys:
         img = cv2.imread(f'{ROOT}/src/{k}.png')
+        if k in FIX: img = FIX[k](img)
         if k.startswith('A'):
             cv2.imwrite(f'{ROOT}/plates/{k}.png', tone_archive(img))
         else:
