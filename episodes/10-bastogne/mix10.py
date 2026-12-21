@@ -124,6 +124,8 @@ duck = 1 - 0.5 * np.clip(act * 1.6, 0, 1)
 auto = env([(0, 0.0), (R1 - 0.001, 0.0), (R1 + 0.01, 1.0), (T - 0.9, 1.0), (T, 0.0), (N / SR, 0.0)])   # in on the cut; out: the track's own decay, a short fade only at the very end
 m *= (duck * auto)[:, None] * g
 out += m
+if os.environ.get('STEMS'):
+    np.savez(f'{ROOT}/audio/stems.npz', voice=vo, music=m.mean(1), fx=fx)
 print(f'music: {"from " + str(round(R1, 2)) + " s, skip " + str(MSKIP) if mlen else "NONE"}, gain {20 * np.log10(g):.1f} dB (voice active RMS {20 * np.log10(v_rms):.1f} dBFS);'
       f' it lasts to {R1 + mlen:.2f} s of the video, video T {T}; music rises in {n_up} pauses >= {GAP}s')
 
