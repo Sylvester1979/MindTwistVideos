@@ -1,0 +1,49 @@
+# Επ. 10: prompts μουσικής Suno (21/12)
+
+Κατεύθυνση (χρήστης «συμφωνώ», 21/12, 23:39): παγωμένη, χαμηλή ένταση στην πολιορκία, σχεδόν σιωπή στη Ρενέ, συγκρατημένη άνοδος στο τέλος, χωρίς εμβατήρια.
+Instrumental: ON. Διάρκεια στόχος ≥ 3:05 (βίντεο 2:58,3 από το timeline).
+
+Παγίδες (LESSONS): «march», «snare», «noble», «trumpet theme» → παρέλαση· «mournful», «bittersweet», «piano», «slow» → γλυκιά ανάμνηση· κλαρινέτο που κυριαρχεί και ψηλά βιολιά κούρασαν τον χρήστη στο 09.
+Νέα παγίδα εδώ: «Christmas», «bells» → γιορτινό. Δεν γράφονται πουθενά στο Style/Lyrics, και εξαιρούνται ρητά.
+
+**Title:** Mind Twist GR 10 - Bastogne
+
+## A: κινηματογραφικό, με θέμα (συνέχεια του v4 του 09) — Style of Music
+Cinematic World War II siege thriller score, modern film orchestral production, fully instrumental. Frozen, cold, low tension: a deep string drone like winter fog, muted low strings pulsing like a distant heartbeat, sparse timpani, icy tremolo textures, long held-breath silences. One simple, memorable minor-key theme in cellos and violas, stated early, returning changed each time, answered by dark low French horns. Pressure builds under the surface and is mostly held back; only one short burst of full orchestra. Near the end almost complete silence: a lone cello, barely moving, intimate and human. Then a restrained rise, grave and unbroken, warm low strings and horns, dignified, never triumphant, never sweet. C minor, 92 BPM, stubborn, tense, austere. Wide stereo, deep low end, soft dark high end, concert hall reverb, polished cinematic mix.
+
+## B: πιο λιτό και πιο κρύο, υβριδικό — Style of Music
+Dark minimalist war documentary score, cinematic hybrid of orchestra and deep analog textures, fully instrumental. Bleak winter atmosphere: low sub drone, wind-like bowed strings, a muffled ticking pulse, a slow two-note cello motif that keeps returning, deep soft percussion hits far away, dark low brass swells that rise and stop short. Suspense by restraint, a lot of empty space, sudden drops to near silence. In the last third a lone cello over almost nothing, fragile and human, then the motif grows into a grave, steady swell of low strings and horns, defiant but restrained, never triumphant, never sweet. D minor, 84 BPM, cold, tense, stubborn. Wide stereo, deep low end, dark soft high end, intimate and cinematic mix.
+
+## Exclude Styles (και για τα δύο)
+march, parade, snare cadence, fanfare, triumphant, patriotic, propaganda, heroic anthem, upbeat, comedy, playful, sugary, sentimental, waltz, Christmas music, sleigh bells, church bells, carol, music box, celesta, clarinet, flute, high screeching violins, piano ballad, vocals, choir, EDM, dubstep, trap beats, trailer braams
+
+## Lyrics, μόνο ετικέτες δομής (και για τα δύο)
+```
+[Intro: low frozen drone, solo cello states the theme, a quiet standoff in the snow]
+[Verse: muted low strings pulse like a heartbeat, the ring closes, cold and tense]
+[Build: tremolo strings, low horns, pressure rises and is held back, an ultimatum]
+[Break: sudden stop, a beat of silence]
+[Verse: the theme returns, stubborn and defiant, plucked basses, dry and steady]
+[Interlude: waiting, empty space, distant low percussion, a long cold night]
+[Climax: one short burst of full orchestra, dark, then cut off]
+[Break: almost silence, lone cello, barely moving, intimate, human]
+[Build: low strings and timpani return, urgent, dawn]
+[Finale: the theme in its broadest form, grave low strings and horns, restrained, unbroken]
+[Outro: solo cello, one last statement of the theme, fade to silence]
+[End]
+```
+
+## Χάρτης βίντεο (από το timeline)
+| Χρόνος | Στιγμή | Μουσική |
+|---|---|---|
+| 0:00–0:18 | περικύκλωση, η μία λέξη, ο ταγματάρχης | Intro: πάγος, το θέμα |
+| 0:18–0:19 | rewind (ήχος πικάπ) | η μουσική βουτάει, δεν σβήνει |
+| 0:19–0:54 | Αρδέννες, επτά δρόμοι, κλοιός, φάρμακα, Μακόλιφ | Verse: χαμηλός παλμός |
+| 0:54–1:08 | λευκή σημαία, τελεσίγραφο | Build |
+| 1:08–1:48 | «Aw, nuts!», δακτυλογράφηση, Χάρπερ | Break → Verse, πείσμα |
+| 1:48–2:04 | οι δύο ώρες περνούν, το μήνυμα της Παραμονής | Interlude: αναμονή |
+| 2:04–2:10 | η βόμβα | μία σύντομη έκρηξη, κόβεται |
+| 2:10–2:23 | η Ρενέ | σχεδόν σιωπή, ένα τσέλο |
+| 2:23–2:36 | τανκς, Πάτον | Build |
+| 2:36–2:53 | η απάντηση του Μακόλιφ, ναι ή όχι | Finale, συγκρατημένο |
+| 2:53–2:58 | «που δεν παραδόθηκε ποτέ.» | Outro, σβήσιμο |

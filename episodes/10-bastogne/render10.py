@@ -262,9 +262,13 @@ def sub_alpha(text):
 
 
 def subtitles(img, t):
-    for s in SUBS:
-        if s['t0'] - 0.05 <= t <= s['t1'] + 0.1:
-            a = clamp01((t - s['t0'] + 0.05) / 0.1) * clamp01((s['t1'] + 0.1 - t) / 0.1)
+    for i, s in enumerate(SUBS):
+        # each line fades in over [t0-0.05, t0+0.05] and out over 0.1 s; when the next one follows at once, it is gone
+        # before the next starts to show (user 21/12: no two subtitles on top of each other)
+        out = s['t1'] + 0.1
+        if i + 1 < len(SUBS): out = min(out, SUBS[i + 1]['t0'] - 0.05)
+        if s['t0'] - 0.05 <= t <= out:
+            a = clamp01((t - s['t0'] + 0.05) / 0.1) * clamp01((out - t) / 0.1)
             img = band(img, SUBY - 48, SUBY + 48, 0.62 * a, 70)
             img = paste_alpha(img, sub_alpha(s['text']), W / 2, SUBY, WHITE, a, shadow=1.0, rough=False)
     return img
