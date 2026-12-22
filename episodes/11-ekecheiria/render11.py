@@ -223,7 +223,7 @@ def cloth(k):
 def banner(k):
     def f(t):
         img, m, pole, amp = cloth(k); sc = scene(k); cam = cam_of(k, t); mx, my = sc.maps(cam); w = rm(m, mx, my); x = mx / sc.w
-        fr = np.clip((x - pole) / .70, 0, 1) ** 1.2 if pole is not None else np.sin(np.clip((x - .1) / .8, 0, 1) * np.pi) ** .8
+        fr = np.clip((x - pole) / .70, 0, 1) ** 1.2 if pole is not None else np.clip(np.sin(np.clip((x - .1) / .8, 0, 1) * np.pi), 0, 1) ** .8
         g = 1 + .5 * vnoise(t, 61, .9); ph = x * 9.0 - t * 5.2 + my / sc.h * 3
         dx, dy = amp * .55 * np.sin(ph * 1.3 + 1) * fr * w * g, amp * np.sin(ph) * fr * w * g
         return rm(img, mx + dx, my + dy) * (1 + .055 * np.cos(ph) * fr * w * g)[..., None]
