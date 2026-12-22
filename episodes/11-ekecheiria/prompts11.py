@@ -90,5 +90,7 @@ P['10b']=new('Draw riflemen on watch at the parapet of a trench, seen from behin
 for k in ('20','25','26'):
     P[k]['refs'].append(COAT); P[k]['prompt']=P[k]['prompt'].replace('\nComposition:','\n'+COATP.format(n=len(P[k]['refs']))+'\nComposition:')
 P['25']['prompt']=P['25']['prompt'].replace("Clifton's long goatskin coat is","The coat is")
+d=coat('bee85dc8-66a3-4d4e-8da8-08afc0b22808'); d['prompt']=d['prompt'].replace("Change only the British captain\'s coat: make it","Change only what the British captain on the left wears over his uniform: replace his short sleeveless fur vest with")
+d['prompt']=d['prompt'].replace('instead of smooth leather.','. The coat has full-length sleeves down to the wrists and reaches below his knees.').replace('goat hair . ','goat hair. '); P['16b']=d
 json.dump(P,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data/prompts.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),'prompts',list(P))

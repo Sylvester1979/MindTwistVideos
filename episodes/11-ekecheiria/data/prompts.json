@@ -170,5 +170,13 @@
    "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
   ],
   "prompt": "Draw riflemen on watch at the parapet of a trench, seen from behind. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: four British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees, seen from behind, standing side by side at the front wall of their trench. Each man rests one short Lee-Enfield rifle flat on top of the sandbags in front of him; the rifles lie level, parallel to each other, and point straight away from us into the mist, so that only the butts and the backs of the rifles are visible. Each man has two arms and one rifle, plain webbing straps on his back.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist. In front of the sandbags only white mist and a few wire stakes.\nComposition: tall vertical view from directly behind the men, slightly above; caps and shoulders cross the lower half, the empty mist fills the upper half.\nLighting: diffuse grey light coming from the mist.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "16b": {
+  "refs": [
+   "bee85dc8-66a3-4d4e-8da8-08afc0b22808",
+   "ebde476e-9bbc-4e80-8dec-85ce8cbdc47d"
+  ],
+  "use_case": "edit",
+  "prompt": "Edit Image 1. Change only what the British captain on the left wears over his uniform: replace his short sleeveless fur vest with the long goatskin coat of Image 2, its whole outside, sleeves included, covered with thick, long, shaggy pale goat hair. The coat has full-length sleeves down to the wrists and reaches below his knees. Keep his face, cap, pose, hands, uniform and belt, and keep the camera, the other figures and the background.\n\nEverything else stays identical to Image 1. Hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, completely monochrome, edge to edge, every surface free of writing."
  }
 }
