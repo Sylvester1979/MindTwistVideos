@@ -10,6 +10,5 @@ X=(-c:v libx264 -preset medium -tune grain -b:v 8M -maxrate 12M -bufsize 16M -pi
 LOG=$(mktemp -d)/x264pass
 ffmpeg -v error -y -i "$IN" -t $T "${VF[@]}" "${X[@]}" -pass 1 -passlogfile $LOG -an -f mp4 /dev/null
 ffmpeg -v error -y -i "$IN" -i "$AUD" -map 0:v -map 1:a -t $T "${VF[@]}" "${X[@]}" -pass 2 -passlogfile $LOG -c:a aac -b:a 320k -ar 48000 -movflags +faststart "$OUT"
-ffprobe -v error -count_frames -show_entries format=duration,bit_rate:stream=codec_name,width,height,r_frame_rate,nb_read_frames,color_space -of compact "$OUT"
-ffmpeg -hide_banner -nostats -i "$OUT" -vn -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):"
-echo FINAL_DONE
+# the checks run by themselves: a file that fails them is not delivered (exit 1). NOTL=1: an excerpt, do not compare with timeline.json
+if python3 "$(cd "$(dirname "$0")" && pwd)/qc.py" video "$OUT" ${NOTL:+--no-timeline}; then echo FINAL_DONE; else echo FINAL_FAILED_QC; exit 1; fi
