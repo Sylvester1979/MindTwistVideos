@@ -9,7 +9,7 @@ import subprocess, json, os, sys
 import numpy as np
 ROOT = os.environ.get('MT_ROOT', '/home/user/ep10')
 SR = 48000
-REW_DB = float(os.environ.get('REW_DB', -20.0))
+REW_DB = float(os.environ.get('REW_DB', -10.0))         # was -20; raised for the hook without music (user 22/12, 00:36)
 TYPE_DB = float(os.environ.get('TYPE_DB', -24.0))
 REW_SRC = 0.15                                     # s into the rewind file
 KEYS = [0.10, 0.35, 0.94, 1.23, 1.94, 2.25, 2.83, 3.56, 4.96, 5.14]     # onsets in the typewriter file (4.11 = the bell: left out)
@@ -50,14 +50,22 @@ out[int(r0 * SR):int(r0 * SR) + len(seg)] += seg
 tw = load(f'{ROOT}/sfx/typewriter_a3694023.mp3')
 grains = [fade(tw[int((k - 0.01) * SR):int((k - 0.01 + GRAIN) * SR)], 0.003, 0.04) for k in KEYS]
 gk = 10 ** ((Lv + TYPE_DB - lufs(np.concatenate(grains))) / 20)
-rng = np.random.default_rng(23)
-for t in FX['type']:
-    g = grains[rng.integers(len(grains))] * gk * 10 ** (rng.uniform(-2, 2) / 20)
-    a = int(t * SR); out[a:a + len(g)] += g[:N - a]
 
-gain = 10 ** ((-17.0 - Lv) / 20)          # mono -17 LUFS -> the same signal on both channels reads -14 LUFS
-st = np.repeat((out * gain)[:, None], 2, 1)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af',
-                'alimiter=limit=0.84:attack=1:release=60:level=disabled', '-c:a', 'pcm_s16le', f'{ROOT}/audio/mix_draft.wav'],
-               input=st.astype(np.float32).tobytes(), check=True)
-print(json.dumps(dict(voice_lufs=Lv, rew_db=REW_DB, type_db=TYPE_DB, keys=len(FX['type']), rewind=FX['rewind'])))
+
+def keys_track(n):
+    k = np.zeros(n, np.float32); rng = np.random.default_rng(23)
+    for t in FX['type']:
+        g = grains[rng.integers(len(grains))] * gk * 10 ** (rng.uniform(-2, 2) / 20)
+        a = int(t * SR); k[a:a + len(g)] += g[:n - a]
+    return k
+
+
+MAIN = __name__ == '__main__'
+if MAIN: out += keys_track(N)
+if MAIN:
+    gain = 10 ** ((-17.0 - Lv) / 20)          # mono -17 LUFS -> the same signal on both channels reads -14 LUFS
+    st = np.repeat((out * gain)[:, None], 2, 1)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af',
+                    'alimiter=limit=0.84:attack=1:release=60:level=disabled', '-c:a', 'pcm_s16le', f'{ROOT}/audio/mix_draft.wav'],
+                   input=st.astype(np.float32).tobytes(), check=True)
+    print(json.dumps(dict(voice_lufs=Lv, rew_db=REW_DB, type_db=TYPE_DB, keys=len(FX['type']), rewind=FX['rewind'])))

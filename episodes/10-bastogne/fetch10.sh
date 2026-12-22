@@ -4,7 +4,7 @@
 #   bash fetch10.sh          every input, md5 checked (images: Leonardo CDN; voice, clips, sfx: Higgsfield library)
 # then: prep10.py -> edit_voice10.py (needs the two whisper files, see the end) -> timeline10.py -> fx10/maps10 -> render10.py
 ROOT=${MT_ROOT:-/home/user/ep10}; HERE=$(cd "$(dirname "$0")" && pwd)
-mkdir -p $ROOT/{voice,audio,sfx,clips,src,plates,map,fonts,archive,chunks,test,img}; cd $ROOT
+mkdir -p $ROOT/{voice,audio,sfx,music,clips,src,plates,map,fonts,archive,chunks,test,img}; cd $ROOT
 B=https://d2ol7oe51mr4n9.cloudfront.net/user_3L2lvQVLX6rgy8yPCpaPMg1GJlx
 UA="MindTwistGR/1.0 (documentary production)"
 get() { # file md5-prefix url
@@ -13,6 +13,9 @@ get() { # file md5-prefix url
 get voice/voice_v12_raw.mp3 58baa4fd $B/99f29579-8a7d-4630-a7bc-3897d29b4022.mp3
 get sfx/vinyl_rewind_eba6dbf8.mp3 8162ce3a $B/1d6ace4f-b9fa-40f8-89b2-081c6a4e57fd.mp3
 get sfx/typewriter_a3694023.mp3 e54ee97b $B/ed944951-a203-4891-be83-ab696178a7f9.mp3
+get sfx/wind_189cbb4b.mp3 e2e3a658 $B/37bf896e-1475-4811-a487-985bc0b7bf50.mp3
+get sfx/war_0dd8d7a6.mp3 d6ad6b91 $B/ebd0ac70-c8a9-4cc3-9fc0-4f51dc10e5b0.mp3
+get music/music.wav 412ba4cf $B/d1d61594-5673-42d3-b50c-a20336a3e0a9.mp3   # Suno «Winter Siege» (a WAV, whatever the extension says)
 get clips/clip1_s04_wan3_720p.mp4 2b939d19 $B/1889cd74-6be3-41ab-ba65-a67ed2af6179.mp4
 get clips/clip2_s35_renee.mp4 47f20f66 $B/cceba9ff-b6c7-442b-8782-4863e7ebe1a6.mp4
 get clips/clip3_s41_sherman.mp4 e246d051 $B/97260ff0-993c-424a-8ff3-2adf193ff556.mp4
@@ -20,6 +23,8 @@ G=https://raw.githubusercontent.com/google/fonts/main
 get fonts/EBGaramond.ttf - "$G/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"
 get fonts/SpecialElite.ttf - "$G/apache/specialelite/SpecialElite-Regular.ttf"
 get fonts/Caveat.ttf - "$G/ofl/caveat/Caveat%5Bwght%5D.ttf"
+get fonts/SignDIN.ttf - "$G/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf"
+mkdir -p thumb; get thumb/T1.jpg - "https://cdn.leonardo.ai/users/923390d1-fd63-4fc4-b201-420dad137743/generations/1f1fd8cb-1746-64c0-ac3f-23983ba2fef2/google/gemini-nano-banana-3_Draw_a_vertical_graphic-novel_cover_about_the_siege_of_Bastogne_December_1944_wi-0.jpg"
 get archive/a03.jpg - "https://catalog.archives.gov/medialz/presidential-libraries/truman/photographs/63/63-518.jpg"
 W=https://commons.wikimedia.org/wiki/Special:FilePath
 get archive/a38.jpg - "$W/Ren%C3%A9e%20Lemaire%20%281914-1944%29.jpg"
