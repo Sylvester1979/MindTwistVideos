@@ -1,0 +1,149 @@
+{
+ "04": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b",
+   "179b1f58-812e-493f-bbf3-024584adf37c"
+  ],
+  "prompt": "Draw two enemy captains facing each other in the open between their trenches. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: on the left Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2); on the right Maximilian (a German captain, exactly the lean clean-shaven face, peaked officer's cap and long grey double-breasted greatcoat of the man in Image 3). They are the only two people in the picture.\nAction: both stand upright and still, about three metres apart, full-length, in exact profile, looking at each other, arms straight down at their sides, hands empty.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist. Bare frosty ground, far behind them the broken brewery with one tall chimney.\nComposition: tall vertical view at eye level, both men the same height, heads at the middle of the frame, a clear gap of empty ground between them, much pale sky above.\nLighting: pale low dawn light from behind, soft long shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "05": {
+  "refs": [
+   "36bad598-0e8d-480f-a9e5-45ed016361ee"
+  ],
+  "use_case": "edit",
+  "prompt": "Edit Image 1. Remove both men and their shadows completely, so that the strip of ground between the two trenches is empty, with the same frosty earth continuing where they stood. Keep the same drawing, camera, trenches, ground, buildings and sky.\n\nEverything else stays identical to Image 1. Hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, completely monochrome, edge to edge, every surface free of writing."
+ },
+ "07": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw a ruined French village at daybreak in thick winter fog. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Frelinghien on Christmas morning 1914: a narrow, slow river in the foreground with bare willows on its bank, a small footbridge of planks, behind it a ruined brick brewery with one tall chimney and a terrace of low brick workers' houses, and the stump of a shell-broken church tower. The place is empty and silent.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist.\nComposition: tall vertical wide view, water in the lower third, buildings in layers that fade one behind the other into the fog, large pale sky.\nLighting: first grey light, the fog swallows the distance.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "08": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw British soldiers standing in a flooded front-line trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: three British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees, separate complete figures with correct anatomy, tired and cold, standing in dark still water up to their knees between walls of wet earth held by a few planks. One carries a bucket, one leans on the trench wall with his hands under his armpits, one looks towards us.\nLocation: a simple, narrow early-war trench, a plank floating on the water, ice at the edges.\nComposition: tall vertical view along the trench from inside it, slightly low, the water fills the lower third and reflects the sky.\nLighting: flat cold winter daylight from above.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "09": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b"
+  ],
+  "prompt": "Draw a British captain walking his line inside the trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2), seen from the waist up, standing inside a trench, looking along the row of his men with a serious face, one hand resting on the earth wall. Behind him, smaller and softer, four British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees stand in a row against the trench wall.\nLocation: a simple early-war trench of wet earth and a few planks, December 1914.\nComposition: tall vertical medium shot, Clifton in the right half, the trench runs away to the left with the men.\nLighting: cold side light from the upper left, deep ink shadows in the trench.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "10": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw a row of riflemen waiting at the parapet, seen from behind. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: five British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees, seen from behind, standing side by side in a trench, leaning on the earth parapet, each holding one short Lee-Enfield rifle that points forward over the parapet into the mist. Each man has two arms and one rifle.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist. In front of the parapet only white mist and a few wire stakes.\nComposition: tall vertical view from behind and slightly above, the row of caps and shoulders crosses the lower half, the empty mist fills the upper half.\nLighting: diffuse grey light coming from the mist.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "12": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw unarmed German soldiers rolling a barrel of beer across open ground. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: three German soldiers of December 1914 in round, soft, peakless field-grey cloth caps, field-grey tunics and tall boots, unarmed, friendly, bending down to roll one large wooden beer barrel on its side towards us with their hands. Two more unarmed soldiers stand behind them on the bank of earth in front of their trench, one of them calling out with a hand beside his mouth. Separate complete figures with correct anatomy, each with two arms and two legs.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist. Behind them, close, the ruined brick brewery with its tall chimney.\nComposition: tall vertical view at eye level, the barrel in the lower centre is the largest object, the brewery rises behind.\nLighting: pale midday winter light through lifting fog.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "13": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b"
+  ],
+  "prompt": "Draw a British captain climbing out of his trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2), climbing up over the earth parapet of his trench: his left foot is already on top of the bank, his left hand pushes down on his left knee, his right hand presses on the earth beside him, his body leans forward, his face is determined and looks ahead over us. Below and behind him, in the trench, three British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees look up at him in surprise, holding their rifles.\nLocation: a simple early-war trench, a few wire stakes, December 1914.\nComposition: tall vertical low-angle view from the ground in front of the trench, Clifton large against the pale sky.\nLighting: cold bright sky behind him, his face still clearly visible.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "14": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b"
+  ],
+  "prompt": "Draw a British captain alone in no man's land, calling to the enemy line. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2), seen from behind, full-length, standing alone on open ground, his right hand raised beside his mouth as he calls out, his left arm hanging at his side. Far in front of him, small, a line of about eight unarmed German soldiers of December 1914 in round, soft, peakless field-grey cloth caps, field-grey tunics and tall boots stand on the bank of their trench and look at him.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist, the ruined brewery with one chimney behind the German line.\nComposition: tall vertical wide view from behind him, he stands in the lower centre, a wide empty stretch of frosty ground lies between him and the others.\nLighting: pale midday winter light, light mist.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "15": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "179b1f58-812e-493f-bbf3-024584adf37c"
+  ],
+  "prompt": "Draw a German captain walking out to meet his enemy. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Maximilian (a German captain, exactly the lean clean-shaven face, peaked officer's cap and long grey double-breasted greatcoat of the man in Image 2), walking calmly towards us across open ground, upright, arms at his sides, hands empty, gloved. Several steps behind him, smaller and softer, five German officers in peaked caps and long grey greatcoats follow in a loose group. All are separate complete figures.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist. Behind them the low bank of the German trench and mist.\nComposition: tall vertical full-length view at eye level, Maximilian in the centre, sharp and dark, the five others pale in the mist.\nLighting: soft light from behind, mist glowing around the figures.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "16": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b",
+   "179b1f58-812e-493f-bbf3-024584adf37c"
+  ],
+  "prompt": "Draw two enemy captains saluting each other. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: on the left Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2); on the right Maximilian (a German captain, exactly the lean clean-shaven face, peaked officer's cap and long grey double-breasted greatcoat of the man in Image 3). A wooden beer barrel stands on the ground between and a little behind them.\nAction: both stand upright, about two metres apart, turned towards each other. Each man salutes with his own right hand: the upper arm level, the elbow bent, the flat hand touching the edge of his cap peak. The left arm of each hangs straight down.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist.\nComposition: tall vertical view at eye level, both men visible from the knees up, three-quarter profile, faces clear.\nLighting: cold clear winter light from the upper left.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "17": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b"
+  ],
+  "prompt": "Draw a close-up of a British captain speaking to a German officer. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2), close-up, speaking calmly, his mouth slightly open, his eyes on the man in front of him: he is embarrassed and honest. In the near foreground at the right edge, out of focus and dark, the shoulder and the back of the cap of a German officer.\nLocation: open frosty ground, soft mist.\nComposition: tall vertical over-the-shoulder close-up, Clifton's eyes at the upper third.\nLighting: cold soft light from the left, clear modelling of the face.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "18": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "179b1f58-812e-493f-bbf3-024584adf37c"
+  ],
+  "prompt": "Draw a close-up of a German captain answering a British officer. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Maximilian (a German captain, exactly the lean clean-shaven face, peaked officer's cap and long grey double-breasted greatcoat of the man in Image 2), close-up, speaking quietly with a faint, courteous smile, his eyes on the man in front of him. In the near foreground at the left edge, out of focus and dark, the shoulder of a man in a long shaggy goatskin coat, and the back of his soft cap.\nLocation: open frosty ground, soft mist, the faint outline of a ruined brewery.\nComposition: tall vertical over-the-shoulder close-up, Maximilian's eyes at the upper third.\nLighting: cold soft light from the right, clear modelling of the face.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "20": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b"
+  ],
+  "prompt": "Draw a British captain glancing back at his own trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2), seen from the chest up, his body turned towards us and his head turned to look back over his left shoulder, thoughtful, torn between duty and good sense. Behind him in the distance, small, the British parapet with a row of soft caps and rifle barrels above it.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist.\nComposition: tall vertical medium close-up, Clifton in the left half, the distant parapet in the right half.\nLighting: cold low light from the side.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "21": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw German soldiers walking back to their trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: seven unarmed German soldiers of December 1914 in round, soft, peakless field-grey cloth caps, field-grey tunics and tall boots, seen from behind, walking away from us in a loose, relaxed group towards the low bank of their own trench. One looks back over his shoulder with a smile. Separate complete figures, each with two arms and two legs.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist, the ruined brewery with one chimney ahead of them in the mist.\nComposition: tall vertical view from behind at eye level, the group in the middle of the frame, frosty ground with footprints in the foreground.\nLighting: pale afternoon winter light, long faint shadows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "22": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw rifles left to rest in a quiet trench. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: four short Lee-Enfield rifles leaning side by side against the earth wall of a trench, butts on a plank, muzzles up, covered with a thin layer of hoar frost. A tin mug stands on a ledge cut in the earth. The place is still.\nLocation: a simple early-war British trench, December 1914.\nComposition: tall vertical still life, the rifles in the centre, a strip of pale sky at the top.\nLighting: cold soft light from above, sparkling frost.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "23": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "36bad598-0e8d-480f-a9e5-45ed016361ee"
+  ],
+  "prompt": "Draw a small group of enemy officers talking in the middle of no man's land, seen from far away. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nUse Image 2 only for the place: the same strip of frozen ground between two trenches, the same ruined brewery and terrace of houses.\nSubject: seven small figures stand together in the middle of the open ground: one British captain in a shaggy goatskin coat and six German officers in long grey greatcoats, with one wooden barrel beside them. Along the left trench a row of soft peaked caps looks on, along the right trench a row of round peakless caps looks on.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist.\nComposition: tall vertical wide view from a raised point, the group small in the centre, the two trenches like two lines on either side.\nLighting: pale afternoon winter light, much empty sky.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "24": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw a tray of beer being offered in no man's land. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a German soldier's two hands in field-grey sleeves hold a simple wooden tray at chest height. On the tray stand exactly six small plain beer glasses and exactly two dark, plain, unlabelled beer bottles. Behind the tray, out of focus, a wooden barrel on the frosty ground and the lower half of a long grey officer's greatcoat.\nLocation: open frozen field, December 1914.\nComposition: tall vertical close view, the tray fills the middle of the frame, both hands complete with five fingers each.\nLighting: cold clear light from the upper left, bright highlights on the glass.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "25": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw a Christmas pudding offered with both hands. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a round, dark, steaming English plum pudding sits on a dented tin plate, held out towards us by two bare hands, one on each side of the plate, complete with five fingers each. The sleeves are the shaggy long-haired goatskin of a British officer's coat. Steam rises from the pudding into the cold air.\nLocation: open frozen field, December 1914, soft mist behind.\nComposition: tall vertical close view, the pudding exactly in the centre of the frame, the arms come in from the lower left and lower right corners.\nLighting: cold light from the upper left, the steam glows.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "26": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392",
+   "f223905d-c8cd-4b30-b444-1b2e9d214d2b",
+   "179b1f58-812e-493f-bbf3-024584adf37c"
+  ],
+  "prompt": "Draw enemy officers drinking together while both armies cheer. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: in the foreground Clifton (a British captain, exactly the face, moustache, soft peaked cap and long shaggy goatskin coat of the man in Image 2) and Maximilian (a German captain, exactly the lean clean-shaven face, peaked officer's cap and long grey double-breasted greatcoat of the man in Image 3) each raise one small beer glass in the right hand and look at each other; two other German officers in peaked caps stand beside Maximilian with raised glasses. Far behind them, small dark silhouettes of soldiers standing on the banks of the trenches wave their caps in the air.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist.\nComposition: tall vertical view at eye level, the officers from the waist up in the lower two thirds, the cheering silhouettes along the horizon.\nLighting: pale bright winter light, cheerful and clear.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "27": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw British soldiers watching from their trench, seen from behind. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: a row of eight British soldiers of December 1914 in soft cloth peaked caps, khaki greatcoats and puttees, seen from behind, crowded shoulder to shoulder in their trench, looking over the parapet. Far away in the middle of the open field, tiny, a small group of officers stands around a barrel.\nLocation: Flat frozen fields at Frelinghien, northern France, December 1914, hoar frost, thin winter mist, the ruined brewery with one chimney on the horizon.\nComposition: tall vertical view from behind and slightly above the trench: the trench and the row of backs fill the lower third, the open field the middle, the pale sky the top.\nLighting: pale winter daylight.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ },
+ "28": {
+  "refs": [
+   "cff7e6ba-efc5-497b-a3ec-fb832bb6a392"
+  ],
+  "prompt": "Draw a portrait of Frank, a British private soldier in the trenches. Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.\n\nSubject: Frank is 31, a former coal miner from Wales, wiry, clean-shaven, with a thin lively face, prominent ears, a slightly crooked nose and bright, mocking eyes: he smiles with one corner of his mouth as if he knows a better version of the story. He wears a soft cloth peaked cap pushed a little back, a muddy khaki greatcoat with the collar up and a knitted scarf. An ordinary face, not a film-star face.\nLocation: a trench wall of wet earth behind him.\nComposition: tall vertical chest-up portrait, turned slightly to the left, eyes at the upper third.\nLighting: cold light from the upper right, clear modelling of the face.\nStyle: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. The drawing runs edge to edge, and every surface is free of writing."
+ }
+}
