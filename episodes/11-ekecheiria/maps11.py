@@ -162,7 +162,7 @@ def g06(u, lab=.62):
     o = text(o, M, (2.8846, 50.8522), 'Υπρ', 52, far, dy=-44); o = text(o, M, (3.0635, 50.6366), 'Λιλ', 60, far, dy=-50)
     o = text(o, M, (2.8822, 50.6867), 'Αρμαντιέρ', 46, max(far, .0), dy=44)
     for p in ((2.8846, 50.8522), (3.0635, 50.6366), (2.8822, 50.6867)): o = dot(o, M, p, 9, far, False)
-    big = int(lerp(62, 74, z)); o = text(o, M, (2.967, 50.6835), 'ΓΑΛΛΙΑ', big, .9, track=16); o = text(o, M, (2.884, 50.7475), 'ΒΕΛΓΙΟ', big, .9, track=16)
+    big = int(lerp(62, 74, z)); o = text(o, M, (lerp(3.005, 2.968, z ** 4), 50.676), 'ΓΑΛΛΙΑ', big, .9, track=16); o = text(o, M, (2.936, 50.7655), 'ΒΕΛΓΙΟ', big, .9, track=16)
     near = ease(clamp01((z - .55) / .35))
     o = text(o, M, (2.8935, 50.7215), 'Βρετανοί', 58, near, wght=520); o = text(o, M, (2.9665, 50.7215), 'Γερμανοί', 58, near, wght=520)
     a = ease(clamp01((u - lab + .04) / .14)); o = dot(o, M, FREL, lerp(6, 17, z), clamp01(u / .2)); o = text(o, M, FREL, 'Φρελινγκιέν', 88, a, dy=6, dx=292, wght=680)
