@@ -1,6 +1,8 @@
 """Prompts εικόνων του επ. 11 (NB3, 9:16, 2k) → data/prompts.json. Κανόνες: docs/PROMPTS.md."""
 import json, os
 STYLE='cff7e6ba-efc5-497b-a3ec-fb832bb6a392'; P1='f223905d-c8cd-4b30-b444-1b2e9d214d2b'; P2='179b1f58-812e-493f-bbf3-024584adf37c'; FIELD='36bad598-0e8d-480f-a9e5-45ed016361ee'
+COAT='ebde476e-9bbc-4e80-8dec-85ce8cbdc47d'  # πλάνο 09: το παλτό κατσίκας όπως το κλειδώσαμε (μαλλί απ' έξω)
+COATP='Clifton\'s long goatskin coat is covered on the outside, sleeves included, with thick, long, shaggy pale goat hair, exactly like the coat in Image {n}.'
 TECH='Use Image 1 only for the drawing technique (black ink linework, charcoal shading, cross-hatching, warm cream paper) and take nothing else from it.'
 END=('Style: a hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, bold confident ink lines, dense cross-hatching, completely monochrome. '
      'The drawing runs edge to edge, and every surface is free of writing.')
@@ -77,5 +79,16 @@ P['27']=new('Draw British soldiers watching from their trench, seen from behind.
 P['28']=new('Draw a portrait of Frank, a British private soldier in the trenches.',
  'Subject: Frank is 31, a former coal miner from Wales, wiry, clean-shaven, with a thin lively face, prominent ears, a slightly crooked nose and bright, mocking eyes: he smiles with one corner of his mouth as if he knows a better version of the story. He wears a soft cloth peaked cap pushed a little back, a muddy khaki greatcoat with the collar up and a knitted scarf. An ordinary face, not a film-star face.\nLocation: a trench wall of wet earth behind him.',
  'tall vertical chest-up portrait, turned slightly to the left, eyes at the upper third.','cold light from the upper right, clear modelling of the face.')
+COATE=('Edit Image 1. Change only the British captain\'s coat: make it the long goatskin coat of Image 2, its whole outside, sleeves included, covered with thick, long, shaggy pale goat hair instead of smooth leather. '
+       'Keep his face, cap, pose, hands, uniform and belt, and keep the camera, the other figures and the background.')
+def coat(src): d=edit(src,COATE); d['refs']=[src,COAT]; return d
+P['4b']=coat('3481511b-9459-4b45-bbbb-08538f0a1934')
+P['13b']=coat('c6bcf6f4-06a3-4608-8c64-adb06937e943')
+P['10b']=new('Draw riflemen on watch at the parapet of a trench, seen from behind.',
+ f'Subject: four {BR}, seen from behind, standing side by side at the front wall of their trench. Each man rests one short Lee-Enfield rifle flat on top of the sandbags in front of him; the rifles lie level, parallel to each other, and point straight away from us into the mist, so that only the butts and the backs of the rifles are visible. Each man has two arms and one rifle, plain webbing straps on his back.\nLocation: {PLACE}. In front of the sandbags only white mist and a few wire stakes.',
+ 'tall vertical view from directly behind the men, slightly above; caps and shoulders cross the lower half, the empty mist fills the upper half.','diffuse grey light coming from the mist.')
+for k in ('20','25','26'):
+    P[k]['refs'].append(COAT); P[k]['prompt']=P[k]['prompt'].replace('\nComposition:','\n'+COATP.format(n=len(P[k]['refs']))+'\nComposition:')
+P['25']['prompt']=P['25']['prompt'].replace("Clifton's long goatskin coat is","The coat is")
 json.dump(P,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data/prompts.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),'prompts',list(P))
