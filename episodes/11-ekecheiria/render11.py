@@ -118,21 +118,21 @@ def page(n):
     return INK * 1.4 * (1 - g[..., None]) + pap * g[..., None]
 
 
-def doc(t, n, pts, sy=850, zoom=2.7):
+def doc(t, n, pts, sy=850, zoom=2.7, x0=None):
     """pts = [(time, x, y, half width)] in px of the 760-px preview of the page: the light goes from one to the next"""
-    p = page(n); q = p.shape[1] / 760; c = pts[-1]; cx = (pts[0][1] + c[1]) / 2 * q; cy = pts[0][2] * q; k = q / zoom
+    p = page(n); q = p.shape[1] / 760; c = pts[-1]; cx = ((pts[0][1] + c[1]) / 2 if x0 is None else x0) * q; cy = pts[0][2] * q; k = q / zoom
     mx, my = (XS - W / 2) * k + cx, (YS - sy) * k + cy; o = rm(p, mx, my)
-    ins = (ss(mx, 0, 90) * ss(p.shape[1] - mx, 0, 90))[..., None]; o = o * ins + INK * 1.6 * (1 - ins)
+    ins = (ss(mx, -2, 2) * ss(p.shape[1] - mx, -2, 2) * ss(my, -2, 2))[..., None]; sh = np.exp(-np.maximum(-my, 0) / 60)[..., None]; o = o * ins + INK * (2.6 - 1.5 * sh) * (1 - ins)
     ts = [a[0] for a in pts]; f = lambda i: float(np.interp(t, ts, [a[i] for a in pts])); hx, hy, sx = f(1) * q, f(2) * q, f(3) * q
     on = soft((t - pts[0][0] + .25) / .5); hl = np.exp(-np.maximum(np.abs(mx - hx) - sx, 0) ** 2 / (2 * 30 ** 2) - np.maximum(np.abs(my - hy) - 16, 0) ** 2 / (2 * 20 ** 2))[..., None]
     pool = np.exp(-(((XS - W / 2) / 760) ** 2 + ((YS - sy) / 720) ** 2))[..., None]
-    return o * lerp(.42 + .36 * pool, .30 + .18 * pool + .58 * hl, on) * (1 + .03 * vnoise(t, 21, 5))
+    return o * lerp(.46 + .42 * pool, .33 + .22 * pool + .55 * hl, on) * (1 + .03 * vnoise(t, 21, 5))
 
 
 def s19(t):
     a, b = word_t('19', 'Εμείς'), word_t('19', 'Εσείς'); return doc(t, 137, [(a, 470, 527, 92), (b - .35, 470, 527, 92), (b, 512, 527, 134)])
 def s42(t):
-    a, b = word_t('42', 'Και'), word_t('42', 'πόλεμος', True); return doc(t, 138, [(a, 598, 111, 80), (b, 598, 111, 80), (b + .35, 598, 111, 80)] if False else [(a, 560, 111, 40), (b, 640, 111, 38), (b + .30, 148, 131, 26)], zoom=2.0)
+    a, b = word_t('42', 'Και'), word_t('42', 'πόλεμος', True); return doc(t, 138, [(a, 560, 111, 40), (b, 640, 111, 38), (b + .30, 148, 131, 26)], sy=760, zoom=1.8, x0=400)
 
 
 # ---------------------------------------------------------------- 35: small lights in both trenches
