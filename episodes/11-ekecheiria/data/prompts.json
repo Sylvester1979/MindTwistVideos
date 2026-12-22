@@ -178,5 +178,19 @@
   ],
   "use_case": "edit",
   "prompt": "Edit Image 1. Change only what the British captain on the left wears over his uniform: replace his short sleeveless fur vest with the long goatskin coat of Image 2, its whole outside, sleeves included, covered with thick, long, shaggy pale goat hair. The coat has full-length sleeves down to the wrists and reaches below his knees. Keep his face, cap, pose, hands, uniform and belt, and keep the camera, the other figures and the background.\n\nEverything else stays identical to Image 1. Hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, completely monochrome, edge to edge, every surface free of writing."
+ },
+ "23b": {
+  "refs": [
+   "e31b25bb-62f3-46cd-a174-674607315332"
+  ],
+  "use_case": "edit",
+  "prompt": "Edit Image 1. In the group standing around the barrel, remove only the man at the far left, the one in the pale fur coat who stands sideways with his arms down. Where he stood there is now empty frosty ground. The other man in the shaggy fur coat, seen from behind with his hand out, stays, and so do the officers in long grey greatcoats, the barrel, the trenches, the buildings and the sky.\n\nEverything else stays identical to Image 1. Hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, completely monochrome, edge to edge, every surface free of writing."
+ },
+ "26b": {
+  "refs": [
+   "41aee02b-83af-4ead-8c12-c4c5f43e8bf1"
+  ],
+  "use_case": "edit",
+  "prompt": "Edit Image 1. Change only the small cheering soldiers in the distance along the horizon. Every one of them wears a soft cloth cap or is bareheaded while waving his cloth cap in the air: the soldiers on the left wear soft peaked cloth caps, the soldiers on the right wear round, soft, peakless cloth caps. Their hands hold only caps; none of them carries a rifle. The four officers in front, their glasses, the ground and the sky stay exactly as they are.\n\nEverything else stays identical to Image 1. Hand-drawn graphic-novel illustration in pure black ink and charcoal on warm cream paper, completely monochrome, edge to edge, every surface free of writing."
  }
 }
