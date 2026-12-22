@@ -13,6 +13,7 @@ import numpy as np, cv2
 from eng import *
 
 YS, XS = np.mgrid[0:H, 0:W].astype(np.float32)
+QC = [] if os.environ.get('CINE_QC') else None        # tools/qc.py camera: what every camera move really reads from its plate
 
 
 # ---------------------------------------------------------------- small tools
@@ -58,7 +59,7 @@ class Scene:
     def __init__(s, key, img=None, depth=None):
         clean = f'{ROOT}/plates/{key}_c.png'                      # a prepared plate (deflake etc.) wins over the plain one
         s.img = img if img is not None else cv2.imread(clean if os.path.exists(clean) else f'{ROOT}/plates/{key}.png').astype(np.float32)
-        s.h, s.w = s.img.shape[:2]
+        s.key = key; s.h, s.w = s.img.shape[:2]
         d = np.load(f'{ROOT}/depth_hd/{key}.npy').astype(np.float32) if depth is None else depth
         s.set_depth(cv2.resize(d, (s.w, s.h), interpolation=cv2.INTER_LINEAR))
 
@@ -82,6 +83,9 @@ class Scene:
             for _ in range(4):
                 e = rm(s.d, mx, my) - pivot
                 mx = mx0 - e * (px + pz * (mx0 - cx) / s.w); my = my0 - e * (py + pz * (my0 - cy) / s.w)
+        if QC is not None:
+            out = np.maximum(np.maximum(-mx, mx - (s.w - 1)), np.maximum(-my, my - (s.h - 1)))
+            QC.append(dict(key=s.key, scale=1 / k, out=float(out.max()), share=float((out > 0).mean())))
         return mx.astype(np.float32), my.astype(np.float32)
 
     def screen(s, cam, x, y):
