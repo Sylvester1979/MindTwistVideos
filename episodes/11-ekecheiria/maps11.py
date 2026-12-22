@@ -156,31 +156,31 @@ def dot(img, M, lonlat, r, a=1.0, ring=True):
 
 def g06(u, lab=.62):
     """«Μία μέρα νωρίτερα, στο γαλλικό χωριό Φρελινγκιέν,» lab: when «Φρελινγκιέν» is said (0..1 of the shot)."""
-    z = ease(clamp01(u / .86)); km = 26 * (8.6 / 26) ** z
-    M = cam(lerp(2.915, FREL[0] - .002, z), lerp(50.722, FREL[1] - .004, z), km); o = trenches(base(M), M, ease(clamp01((u - .05) / .3)), w=int(lerp(7, 11, z)))
+    z = ease(clamp01(u / .86)); km = 22 * (8.6 / 22) ** z
+    M = cam(lerp(2.95, FREL[0], z), lerp(50.715, FREL[1] - .002, z), km); o = trenches(base(M), M, ease(clamp01((u - .05) / .3)), w=int(lerp(7, 11, z)))
     far = 1 - ease(clamp01((z - .35) / .4))
     o = text(o, M, (2.8846, 50.8522), 'Υπρ', 52, far, dy=-44); o = text(o, M, (3.0635, 50.6366), 'Λιλ', 60, far, dy=-50)
     o = text(o, M, (2.8822, 50.6867), 'Αρμαντιέρ', 46, max(far, .0), dy=44)
     for p in ((2.8846, 50.8522), (3.0635, 50.6366), (2.8822, 50.6867)): o = dot(o, M, p, 9, far, False)
-    o = text(o, M, (2.985, 50.688), 'ΓΑΛΛΙΑ', int(lerp(66, 74, z)), .9, wght=600, track=16); o = text(o, M, (2.985, 50.7415), 'ΒΕΛΓΙΟ', int(lerp(66, 74, z)), .9, wght=600, track=16) if z < .5 else o
+    big = int(lerp(62, 74, z)); o = text(o, M, (2.967, 50.6835), 'ΓΑΛΛΙΑ', big, .9, track=16); o = text(o, M, (2.884, 50.7475), 'ΒΕΛΓΙΟ', big, .9, track=16)
     near = ease(clamp01((z - .55) / .35))
-    o = text(o, M, (2.9005, 50.7015), 'Βρετανοί', 58, near, wght=520); o = text(o, M, (2.957, 50.7015), 'Γερμανοί', 58, near, wght=520)
-    a = ease(clamp01((u - lab + .04) / .14)); o = dot(o, M, FREL, lerp(6, 17, z), clamp01(u / .2)); o = text(o, M, FREL, 'Φρελινγκιέν', 92, a, dy=-98, dx=60, wght=680)
+    o = text(o, M, (2.8935, 50.7215), 'Βρετανοί', 58, near, wght=520); o = text(o, M, (2.9665, 50.7215), 'Γερμανοί', 58, near, wght=520)
+    a = ease(clamp01((u - lab + .04) / .14)); o = dot(o, M, FREL, lerp(6, 17, z), clamp01(u / .2)); o = text(o, M, FREL, 'Φρελινγκιέν', 88, a, dy=6, dx=292, wght=680)
     return o * vignette()
 
 
 def g30(u, t=0.0, at=None):
     """«…εκεχειρίες γίνονται σε πολλά σημεία του βρετανικού μετώπου.» The lights come on one by one, north to south. at: u of each light."""
     at = at or [.16 + .066 * i for i in range(len(TRUCES))]
-    M = cam(lerp(2.893, 2.862, ease(u)), lerp(50.690, 50.662, ease(u)), lerp(17.5, 16.0, ease(u))); o = trenches(base(M, True), M, .95, CREAM, 6)
+    M = cam(lerp(2.890, 2.868, ease(u)), lerp(50.690, 50.662, ease(u)), lerp(17.5, 16.8, ease(u))); o = trenches(base(M, True), M, .95, CREAM, 6)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     for i, (_, lon, lat) in enumerate(TRUCES):
         a = ease(clamp01((u - at[i]) / .05))
         if a <= 0: continue
         x, y = to(M, np.stack(proj(lon, lat))); r2 = (xx - x) ** 2 + (yy - y) ** 2; fl = 1 + .07 * math.sin(t * 9 + i * 2.1) + .04 * math.sin(t * 23 + i); burst = 1 + .9 * math.exp(-((u - at[i]) / .035) ** 2)
-        g = (np.exp(-r2 / (2 * 74 ** 2)) * .42 * burst + np.exp(-r2 / (2 * 26 ** 2)) * .65) * a * fl; c = np.clip(1.6 - np.sqrt(r2) / 9, 0, 1) * a
+        g = (np.exp(-r2 / (2 * 52 ** 2)) * .30 * burst + np.exp(-r2 / (2 * 19 ** 2)) * .70) * a * fl; c = np.clip(1.6 - np.sqrt(r2) / 9, 0, 1) * a
         o = o + (GLOW - o * .35) * np.clip(g, 0, 1)[..., None]; o = o * (1 - c[..., None]) + np.array([232, 246, 254], np.float32) * c[..., None]
-    o = text(o, M, FREL, 'Φρελινγκιέν', 56, 1, CREAM * 1.1, dx=205, dy=2, halo=NIGHT); o = text(o, M, (2.955, 50.6366), 'Λιλ →', 50, .55, CREAM, halo=NIGHT)
+    o = text(o, M, FREL, 'Φρελινγκιέν', 56, 1, CREAM * 1.1, dx=-215, dy=-6, halo=NIGHT); o = text(o, M, (2.955, 50.6366), 'Λιλ →', 50, .55, CREAM, halo=NIGHT)
     return np.clip(o, 0, 255) * vignette()
 
 
