@@ -157,7 +157,7 @@ def shot(n, s, d, t):
         if s < 4.5: return dust(T21((1510, 1270, 1780), (1510, 1255, 1700), (s - 2.98) / 1.5, par=(14, 26), lin=True), t), 'full'
         if s < 8.25: return recorder((2480, 1270, 1650), (2250, 1140, 2050), (s - 4.5) / 3.75, t * .85, par=(-40, 40), piv=.5), 'full'
         if s < 10.5: return tone(cam('mic43', (3170, 3350, 3150), (3200, 2900, 2250), (s - 8.25) / 2.25, par=(-50, 40), piv=.6, focus=.75, blur=5), 18, 225, .95), 'full'
-        return film(('ru_greece', 148.0, 2.6, 100, 20, 440), s - 10.5), 'film'
+        return film(('ru_red', 25.0, 2.9, 140, 20, 440), s - 10.5), 'film'
     if n == 'tanks':
         if s < 407.35: return dust(T21((1420, 1600, 3150), (1470, 1400, 2350), (s - a) / 8.3, par=(-70, 45), dolly=(0, 60)), t), 'tape'
         if s < 408.7: return dust(T21((3790, 1420, 2400), (3830, 1400, 2300), (s - 407.35) / 1.35, par=(-20, 20), piv=.75, lin=True), t), 'tape'
