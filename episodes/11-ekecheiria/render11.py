@@ -168,14 +168,20 @@ def s35(t):
 
 
 # ---------------------------------------------------------------- 36: the brazier lights the faces
+# only the flames, traced in plate px: the first mask also caught the fingers on the mug and the trousers behind (found while fixing the holly, 23/12)
+FLAMES = [(638, 2012), (650, 1968), (645, 1918), (668, 1878), (682, 1906), (702, 1918), (738, 1892), (746, 1850), (767, 1790), (777, 1850), (792, 1902), (812, 1926), (828, 1902), (838, 1846), (849, 1884), (862, 1914), (874, 1890), (880, 1940), (892, 1966), (898, 2012)]
+
+
 @functools.lru_cache(None)
-def fl36(): return region(scene('36'), [(238, 780), (240, 720), (262, 660), (300, 640), (345, 668), (365, 730), (365, 780)], 10)
+def fl36():
+    h, w = scene('36').img.shape[:2]; m = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(FLAMES)], 1); d = cv2.distanceTransform(m, cv2.DIST_L2, 5)
+    return (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 3) * ss(d, 1, 24)).astype(np.float32), fill_solid(scene('36').img, 1 - m)
 EMB = Embers([(540, 1400, 170)], 60, 9, 300)
 
 
 def s36(t):
     s = SH['36']; sc = scene('36'); v = clamp01((t - s['t0']) / (s['t1'] - s['t0'] + .1)); cam = mix(*SPEC['36']['cam'], soft(v)); mx, my = sc.maps(cam, (0, 0, 70 * v), .6)
-    o = flow_sample(sc.img, mx, my, t, [(fl36(), 3, -170, .5, 12, 63)])
+    fw, fs = fl36(); o = flow_sample(sc.img, mx, my, t, [(fw, 3, -170, .5, 12, 63)], fs)
     o = lamp(o, mx, my, t, 765, 1960, r=820, base=.62, gain=.46, flick=1.7, core=120, glow=(.10, .7), f=((.10, 5.5), (.05, 13)), seed=3)
     X, Y, z = sc.screen(cam, 765, 1985); e = EMB; e.at = [(X / z, Y / z, 150)]; return e.apply(o, t, z)
 
