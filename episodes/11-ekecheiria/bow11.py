@@ -71,7 +71,7 @@ def data():
         dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(1); f1, f2 = dis.calc(y(B), y(Aw), None), dis.calc(y(Aw), y(B), None)
         h, w = f1.shape[:2]; X = np.stack(np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)), 2); back = cv2.remap(f2, X + f1, None, cv2.INTER_LINEAR)
         ok = ((np.linalg.norm(f1 + back, axis=2) < 2) & (np.linalg.norm(f1, axis=2) < 14)).astype(np.float32)                 # only where both directions agree
-        bl = lambda I: cv2.GaussianBlur(I, (0, 0), 7); R = bl(f1 * ok[..., None]) / (bl(ok)[..., None] + .15); R = cv2.resize(R, (W, H)) * 2; out.append((P, Q, *m2, R))
+        bl = lambda I: cv2.GaussianBlur(I, (0, 0), 7); R = bl(f1 * ok[..., None]) / (bl(ok)[..., None] + .15); R = full + cv2.resize(R, (W, H)) * 2; out.append((P, Q, *m2, R.astype(np.float32)))   # R: place in B -> place in A
     mA = np.maximum(out[0][2], out[1][2]); mB = np.maximum(out[0][3], out[1][3]); k = np.ones((29, 29), np.uint8); f = lambda m: cv2.GaussianBlur(cv2.dilate(m, k), (0, 0), 5)[..., None]
     a_, b_ = f(mA), f(mB); both = ((a_ > .02) & (b_ > .02)).astype(np.uint8)[..., 0]; C = A * (1 - a_) + B * a_                    # the field without them: A's where he is not, else B's ..
     q = cv2.inpaint(cv2.resize(np.uint8(C), (W // 4, H // 4), interpolation=cv2.INTER_AREA), cv2.dilate(cv2.resize(both, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST), np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA)
@@ -96,7 +96,8 @@ def bow(u, settle=0.):
         lag = LAG * np.clip((P[:, 1] - 800) / 1300, 0, 1); tt = (u * (1 + LATE) - LATE * n); w = soft((tt - lag) / HEAD); top = float(soft(tt / HEAD)); d = Q - P
         X = P + d * w[:, None]; X[:, 1] -= .05 * np.linalg.norm(d, axis=1) * 4 * w * (1 - w)                     # an arc around the hips, not a straight line
         X = X + d * .018 * soft(settle) * np.clip((1500 - P[:, 1]) / 700, 0, 1)[:, None]
-        s = float(soft((top - .40) / .20)); fa, fb = tps(X, P), tps(X, Q); r = cv2.remap(R, fb.astype(np.float32), None, cv2.INTER_LINEAR); fa = fa + r * top; fb = fb - r * (1 - top)
+        s = float(soft((top - .34) / .30)); fa, fb = tps(X, P), tps(X, Q); c = float(soft(top / .34))
+        fa = fa * (1 - c) + cv2.remap(R, fb, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * c                # by the handover drawing A follows drawing B exactly, line on line
         g = lambda I, f: cv2.remap(I, f.astype(np.float32), None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         ka = g(ma, fa) if s < 1 else 0; kb = g(mb, fb) if s > 0 else 0; al = np.clip(ka * (1 - s) + kb * s, 0, 1)[..., None]
         o = o * (1 - al) + ((g(A, fa) * (1 - s) if s < 1 else 0) + (g(B, fb) * s if s > 0 else 0)) * al
