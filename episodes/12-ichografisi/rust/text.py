@@ -29,7 +29,7 @@ def counter(n):
     return dig[n]
 r = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', inp, '-vf', 'scale=in_color_matrix=bt709', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', '/home/user/ep12/audio/mix12.wav',
-    '-filter_complex', f'[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]atrim=0:{secs},afade=t=out:st={secs-.35}:d=.35[a]', '-map', '[v]', '-map', '[a]',
+    '-filter_complex', f'[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]atrim=0:{secs},afade=t=out:st={secs-.35}:d=0.35[a]', '-map', '[v]', '-map', '[a]',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-maxrate', '24M', '-bufsize', '30M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', str(secs), out], stdin=subprocess.PIPE)
 def put(f, L, k, c):
