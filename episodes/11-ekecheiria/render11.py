@@ -69,7 +69,6 @@ SPEC = {
 }
 
 
-@functools.lru_cache(None)
 # the steam of 25 and 47 (the same drawing in both). User 23/12, 23:15: the holly was steaming too, the old mask was a rough polygon over it.
 # STEAM = the outline of the steam, SOLID = holly and pudding, both traced in plate px. The steam moves only outside SOLID, comes to life with
 # the distance from it, and is taken from a picture where holly and pudding do not exist (fill_solid), so no ink of theirs can travel
