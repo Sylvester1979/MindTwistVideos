@@ -14,6 +14,8 @@
 Χρειάζονται: `audio/{tape_b,sport,narr,patch,music,btn}.mp3`, `film/ru_{speech,greece,red}.mp4`, `orig/*.jpg`, `depth/*.npy`, `fonts/EBGaramond.ttf`.
 Πηγές ήχου: archive.org `hitler-and-mannerheim-secret-audio-recording-from-1942` (η κόπια της Yle, 26 dB δυναμική) και `19411003AdolfHitlerRedeImSportpalast…` (φράση στο 28:26). Φιλμ: `BattleOfRussiaI`.
 
+**v3 (24/12):** 2:30,5, βιβλιοθήκη Higgsfield `0fc453f4-62f1-438e-a301-8b030325416a`. Μουσική: ElevenLabs Music (100″). Στο Suno υπάρχει εναλλακτική «The Carriage (beatless)» `2daf06f4-cb9d-45a6-85d8-fbc0fcfa8710`, δεν κατέβηκε (θέλει 1 download credit και έγκριση). Στο `qc.py` τα τρία ✘ (μαύρο, πάγωμα, σιωπή) είναι σκόπιμα: κόψιμο της ταινίας, κουτί που κλείνει, αρχή φασματογραφήματος.
+
 ## Μαθήματα
 - **«Ειδικοί της…» ακούγεται «οι δικοί της…»**: το έδειξε το whisper πάνω στη φωνή. Ομόηχα με άρθρο ελέγχονται πριν από τη λήψη.
 - **Λάθος στρατός:** στο «για τους Σοβιετικούς» είχα βάλει γερμανική παρέλαση. Σε κάθε πλάνο φιλμ: ποιοι είναι, από τα κράνη και τη στολή, πριν μπει.
