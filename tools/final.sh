@@ -4,7 +4,7 @@
 # One final encode at a time; run it in the background (~9 min on XL for 3 min of video).
 set -e
 IN=$1; AUD=$2; OUT=$3; T=${4:-$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")}
-VF=(); [ -n "$SRC601" ] && VF=(-vf "scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv")
+VF=(-vf "setpts=N/30/TB${SRC601:+,scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv}")      # setpts: a splice inside a chunk leaves tiny timing gaps (ep11)
 X=(-c:v libx264 -preset medium -tune grain -b:v 8M -maxrate 12M -bufsize 16M -pix_fmt yuv420p -r 30 -g 60 -profile:v high
    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv)
 LOG=$(mktemp -d)/x264pass

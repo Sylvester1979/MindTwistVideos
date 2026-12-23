@@ -43,7 +43,10 @@ MEQ = 'highpass=f=30:poles=2,equalizer=f=180:t=q:w=0.9:g=-3,equalizer=f=320:t=q:
 if has:
     m0 = load(MF, MEQ, 2); m = np.zeros((N, 2), np.float32); k = min(N, len(m0)); m[:k] = m0[:k]
     g = db((float(sys.argv[1]) if len(sys.argv) > 1 else -14) + lufs(wide(vo)) - lufs(m))
-    m = make_room(m * g, speaking(vo)) * db(curve(SCENE + [(N / SR, -60)], N))[:, None] * hush(X['s37'][0], N, depth=-6, swell=2)
+    act = speaking(vo); m = m * g
+    # tools/specheck.py, 23/12: the voice is thinnest at 800-1000 Hz and the violas sit there (17 dB apart, elsewhere 21-41): 3.5 dB more room, only while he speaks
+    X_ = np.fft.rfft(m, axis=0); f_ = np.fft.rfftfreq(len(m), 1 / SR); bell = np.exp(-(np.log2(np.maximum(f_, 1) / 900) / .55) ** 2); part = np.fft.irfft(X_ * bell[:, None], len(m), axis=0)
+    m = (m + part * (db(-3.5 * np.clip(act * 1.6, 0, 1)) - 1)[:, None]).astype(np.float32); m = make_room(m, act) * db(curve(SCENE + [(N / SR, -60)], N))[:, None] * hush(X['s37'][0], N, depth=-6, swell=2)
     fr = SR; q = lambda x, t: 20 * np.log10(rms(x[int(t * SR):int((t + 2) * SR)]))
     print('music', len(m0) / SR, 's, gain', round(20 * np.log10(g), 1), '| 2 s levels, music - voice:', ' '.join(f'{t}:{q(m, t):.0f}/{q(vo, t):.0f}' for t in range(0, int(T) - 2, 6)))
     mix = mix + m
