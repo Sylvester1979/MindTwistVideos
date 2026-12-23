@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 from eng import ROOT, W, H, font
-D = f'{ROOT}/thumb'; CREAM = np.array([212, 234, 244], np.float32); RED = np.array([40, 48, 226], np.float32)
-VAR = {'A': ('ΧΡΙΣΤΟΥΓΕΝΝΑ', 'ανάμεσα σε', 'ΕΧΘΡΟΥΣ', 950, 830), 'B': ('ΣΤΗΝ ΥΓΕΙΑ', 'του', 'ΕΧΘΡΟΥ', 900, 760)}
+D = f'{ROOT}/thumb'; CREAM = np.array([212, 234, 244], np.float32); RED = np.array([48, 56, 240], np.float32)
+VAR = {'A': ('ΧΡΙΣΤΟΥΓΕΝΝΑ', 'ανάμεσα σε', 'ΕΧΘΡΟΥΣ', 950, 830), 'B': ('ΣΤΗΝ ΥΓΕΙΑ', '', 'ΤΟΥ ΕΧΘΡΟΥ', 940, 940)}
 
 
 def word(txt, size, wght=800, track=0):
@@ -28,16 +28,15 @@ def base():
     print('cockade px', int(red.sum()))
     el = lambda cx, cy, rx, ry: np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) * 1.6)
     f = np.maximum(el(400, 1260, 260, 300), el(1180, 1250, 260, 300))[..., None]; x = I / 255; x = x * (1 - f) + (x ** .80) * f                                                          # light on the faces, so the eyes read when small
-    g = el(770, 1700, 420, 420)[..., None]; x = x * (1 + g * np.array([.02, .09, .16], np.float32))                                                                                # the glow around the glasses
-    m = x.mean(2, keepdims=True); x = m + (x - m) * (1.08 + .22 * g); x = np.clip(x, 0, 1); x = x + .10 * (x - .5) * 4 * x * (1 - x)                                                  # colour, then a mild S curve
+    g = el(770, 1700, 420, 420)[..., None]; x = x * (1 + g * np.array([.01, .07, .10], np.float32))                                                                                # the glow around the glasses
+    m = x.mean(2, keepdims=True); x = m + (x - m) * (1.08 + .08 * g); x = np.clip(x, 0, 1); x = x + .10 * (x - .5) * 4 * x * (1 - x)                                                  # colour, then a mild S curve
     x *= (1 - .50 * np.clip(1 - yy / 1010, 0, 1) ** 1.2)[..., None]; x *= (1 - .34 * np.clip((yy - 2150) / 570, 0, 1) ** 1.2)[..., None]                                                # sky for the words, quieter bottom
     o = cv2.resize(np.clip(x, 0, 1) * 255, (W, H), interpolation=cv2.INTER_AREA); return o + .45 * (o - cv2.GaussianBlur(o, (0, 0), 1.6))
 
 
 def thumb(k, bg):
-    a, b, c, wa, wc = VAR[k]; n1, n3 = wide(a, wa), wide(c, wc); n2 = word(b, 118, 800, 3); img = bg.copy(); y1 = 92; y2 = y1 + n1.shape[0] + 30; y3 = y2 + n2.shape[0] + 30
-    if k == 'B': y2 = y1 + n1.shape[0] + 26; y3 = y2 + n2.shape[0] + 26
-    L = [(n1, y1, CREAM), (n2, y2, RED), (n3, y3, CREAM)]; sh = np.zeros((H, W), np.float32)
+    a, b, c, wa, wc = VAR[k]; n1, n3 = wide(a, wa), wide(c, wc); n2 = word(b, 146, 800, 3) if b else None; img = bg.copy(); y1 = 84; y2 = y1 + n1.shape[0] + 22; y3 = y2 + (n2.shape[0] + 20 if b else 14)
+    L = [(n1, y1, CREAM), (n2, y2, RED), (n3, y3, CREAM)] if b else [(n1, y1 + 20, CREAM), (n3, y3 + 20, RED)]; sh = np.zeros((H, W), np.float32)
     for t, y, _ in L: x = (W - t.shape[1]) // 2; sh[y + 7:y + 7 + t.shape[0], x + 5:x + 5 + t.shape[1]] = np.maximum(sh[y + 7:y + 7 + t.shape[0], x + 5:x + 5 + t.shape[1]], t)
     img *= (1 - np.clip(.55 * cv2.GaussianBlur(sh, (0, 0), 22) + .60 * cv2.GaussianBlur(sh, (0, 0), 6), 0, .85))[..., None]
     for t, y, col in L: x = (W - t.shape[1]) // 2; m = t[..., None]; img[y:y + t.shape[0], x:x + t.shape[1]] = img[y:y + t.shape[0], x:x + t.shape[1]] * (1 - m) + col * m
