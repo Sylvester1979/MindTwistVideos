@@ -97,7 +97,7 @@ def prints(): return stft('audio/sport.mp3', 1705.95, 4.2), stft('audio/tape_b.m
 def voiceprint(u, t):
     o = np.zeros((H_, W), np.uint8)
     for i, p in enumerate(prints()):
-        y0 = 275 + i * 520; x = int(900 * cl(u * 1.0)); on = p.astype(np.float32) * np.where(np.arange(900) < x, 1, .10); d = np.arange(900) - x; on += p * .9 * np.exp(-(d / 16.) ** 2)
+        y0 = 275 + i * 520; x = int(900 * cl(u * 1.0)); on = p.astype(np.float32) * np.where(np.arange(900) < x, 1, .20); d = np.arange(900) - x; on += p * .9 * np.exp(-(d / 16.) ** 2)
         on = np.clip(on, 0, 255); o[y0:y0 + 430, 90:990] = on.astype(np.uint8)
         if 0 < x < 899: o[y0 - 8:y0 + 438, 89 + x:91 + x] = 235
         o[y0 + 436:y0 + 437, 90:990] = 90
@@ -176,9 +176,10 @@ def shot(n, s, d, t):
     if n == 'n4': return (dust(T21((1545, 1130, 1050), (1545, 1130, 1010), (t - START['n4'] + .4) / 2.8, par=(-10, 10), lin=True), t) * lerp(.62, .10, soft((t - START['n4'] + .3) / 2.2))).astype(np.uint8), 'dark'
     if n == 'greece':
         if s < 665.3: return dust(T21((1420, 1480, 2650), (1470, 1380, 2250), (s - a) / 4.5, par=(-45, 35)), t), 'tape'
-        if s < 666.9: return film(('ru_greece', 28.0, 1.7, 60, 20, 440), s - 665.3), 'film'
-        if s < 668.9: return film(('ru_greece', 31.55, 2.0, 140, 20, 440), s - 666.9), 'film'
-        if s < 670.95: return film(('ru_greece', 33.65, 1.75, 100, 20, 440), s - 668.9), 'film'
+        if s < 666.85: return film(('ru_greece', 28.0, 1.6, 60, 20, 440), s - 665.3), 'film'
+        if s < 668.25: return film(('ru_greece', 30.0, 1.42, 100, 20, 440), s - 666.85), 'film'
+        if s < 670.0: return film(('ru_greece', 31.6, 1.77, 140, 20, 440), s - 668.25), 'film'
+        if s < 670.95: return film(('ru_greece', 33.85, 1.0, 100, 20, 440), s - 670.0), 'film'
         if s < 673.62: return film(('ru_greece', 17.6, 2.9, 150, 20, 440), s - 670.95), 'film'
         if s < 676.45: return film(('ru_greece', 43.6, 3.2, 150, 20, 440), s - 673.62), 'film'
         if s < 678.2: return film(('ru_greece', 35.62, 1.8, 120, 20, 440), s - 676.45), 'greece'
@@ -198,7 +199,7 @@ def shot(n, s, d, t):
         return (g * (1 - .97 * np.clip((e - np.arange(H_)[:, None]) / 240, 0, 1))).astype(np.uint8), 'full'
     if n == 'n7b':
         if ts < 3.55: return recorder((2650, 1330, 1900), (2500, 1080, 1250), (t - START['n7b'] + .4) / 3.95, t * .85, par=(30, -40), piv=.5), 'full'
-        if ts < 9.55: return voiceprint((ts - 3.75) / 5.3, t), 'print'
+        if ts < 9.55: return voiceprint(.03 + (ts - 3.55) / 5.7, t), 'print'
         return dust(T21((1500, 1290, 1950), (1520, 1230, 1600), (ts - 9.55) / 2.4, par=(-18, 18), lin=True), t), 'full'
     if n == 'n8':
         if s < 74.62: k = max(0, s - 70.65); return film(('ru_speech', 19.10, 1.5, 75, 20, 440), k) if k < 1.45 else film(('ru_speech', 14.40, 1.2, 95, 30, 380), k - 1.45) if k < 2.5 else film(('ru_speech', 20.68, 1.5, 95, 20, 440), k - 2.5), 'film'
