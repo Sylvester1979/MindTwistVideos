@@ -38,17 +38,17 @@ def tps(P, Q, lam=60.):
     f = cv2.remap(d, X / G, Y / G, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); f[..., 0] += X; f[..., 1] += Y; return f
 
 
-def outline(P, Q, ma, mb, step=45, reach=60):
+def outline(P, Q, ma, mb, step=38, reach=60):
     """more points: along the outline of B, the place on the outline of A (seen through the warp so far) that belongs to it"""
     full = tps(Q, P); cnt = lambda m: np.concatenate([c[:, 0] for c in cv2.findContours((m > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0] if len(c) > 400]).astype(np.float32)
     sm = lambda c: np.stack([np.convolve(np.r_[c[-9:, i], c[:, i], c[:9, i]], np.ones(19) / 19, 'valid') for i in (0, 1)], 1)
     cb, ca = sm(cnt(mb)), sm(cnt(cv2.remap(ma, full, None, cv2.INTER_LINEAR))); nrm = lambda c: (lambda t: np.stack([-t[:, 1], t[:, 0]], 1) / (np.linalg.norm(t, axis=1, keepdims=True) + 1e-6))(np.roll(c, -12, 0) - np.roll(c, 12, 0))
-    nb, na = nrm(cb), nrm(ca); p2, q2 = [], []
+    nb, na = nrm(cb), nrm(ca); p2, q2 = [], []; keep = (np.linalg.norm(Q[:, None] - cb[None, ::4], axis=2).min(1) > 26) | (Q[:, 1] > 2150); P, Q = P[keep], Q[keep]   # points read by eye on the outline give way to measured ones
     for i in range(0, len(cb), step):
         d = ca - cb[i]; r = np.linalg.norm(d, axis=1) + 40 * (1 - (na @ nb[i])); k = int(np.argmin(r))
         if r[k] < reach and cb[i, 1] < 2150: p2.append(full[int(np.clip(ca[k, 1], 0, H - 1)), int(np.clip(ca[k, 0], 0, W - 1))]); q2.append(cb[i])
     if not p2: return P, Q
-    p2, q2 = np.float64(p2), np.float64(q2); far = np.linalg.norm(q2[:, None] - Q[None], axis=2).min(1) > 14
+    p2, q2 = np.float64(p2), np.float64(q2); far = np.linalg.norm(q2[:, None] - Q[None], axis=2).min(1) > 10
     return np.vstack([P, p2[far]]), np.vstack([Q, q2[far]])
 
 
@@ -66,12 +66,13 @@ def data():
             cv2.grabCut(cv2.resize(I, (w, h), interpolation=cv2.INTER_AREA), g, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK)
             m = ((g == 1) | (g == 3)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(m); m = (lab == 1 + np.argmax(st[1:, 4])).astype(np.float32)
             m2.append(np.clip((cv2.GaussianBlur(cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 3) - .28) / .3, 0, 1))
-        P, Q = outline(P, Q, *m2); P, Q = outline(P, Q, *m2)                                                          # the two outlines on each other: no double line
+        for _ in range(4): P, Q = outline(P, Q, *m2)
+                                                                 # the two outlines on each other: no double line
         full = tps(Q, P); Aw = cv2.remap(A, full, None, cv2.INTER_LINEAR); y = lambda I: cv2.GaussianBlur(cv2.cvtColor(I, cv2.COLOR_BGR2GRAY), (0, 0), 2)[::2, ::2]   # what the points missed
         dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(1); f1, f2 = dis.calc(y(B), y(Aw), None), dis.calc(y(Aw), y(B), None)
         h, w = f1.shape[:2]; X = np.stack(np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)), 2); back = cv2.remap(f2, X + f1, None, cv2.INTER_LINEAR)
         ok = ((np.linalg.norm(f1 + back, axis=2) < 2) & (np.linalg.norm(f1, axis=2) < 14)).astype(np.float32)                 # only where both directions agree
-        bl = lambda I: cv2.GaussianBlur(I, (0, 0), 7); R = bl(f1 * ok[..., None]) / (bl(ok)[..., None] + .15); R = full + cv2.resize(R, (W, H)) * 2; out.append((P, Q, *m2, R.astype(np.float32)))   # R: place in B -> place in A
+        bl = lambda I: cv2.GaussianBlur(I, (0, 0), 7); R = bl(f1 * ok[..., None]) / (bl(ok)[..., None] + .15); R *= np.minimum(1, 5 / (np.linalg.norm(R, axis=2, keepdims=True) + 1e-3)) * np.clip((np.arange(h, dtype=np.float32) - 475) / 30, 0, 1)[:, None, None]; R = full + cv2.resize(R, (W, H)) * 2; out.append((P, Q, *m2, R.astype(np.float32)))   # R: place in B -> place in A
     mA = np.maximum(out[0][2], out[1][2]); mB = np.maximum(out[0][3], out[1][3]); k = np.ones((29, 29), np.uint8); f = lambda m: cv2.GaussianBlur(cv2.dilate(m, k), (0, 0), 5)[..., None]
     a_, b_ = f(mA), f(mB); both = ((a_ > .02) & (b_ > .02)).astype(np.uint8)[..., 0]; C = A * (1 - a_) + B * a_                    # the field without them: A's where he is not, else B's ..
     q = cv2.inpaint(cv2.resize(np.uint8(C), (W // 4, H // 4), interpolation=cv2.INTER_AREA), cv2.dilate(cv2.resize(both, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST), np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA)
