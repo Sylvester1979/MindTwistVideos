@@ -107,8 +107,9 @@ def photo(): return cv2.imread(f'{ROOT}/plates/11.png').astype(np.float32)
 
 
 def s11(t):
+    # starts at 1.15, from the bottom: the FRELINGHIEN written by hand on the print stays whole and out of frame, not cut to «EN»
     s = SH['11']; u = soft((t - s['t0'] - .15) / (s['t1'] - s['t0'] - .5)); p = photo(); h, w = p.shape[:2]
-    z = lerp(1.0, 1.42, u); k = (h - 6) / H / z; cx, cy = lerp(1010, 420, u), lerp(h / 2, 930, u); hw, hh = W / 2 * k, H / 2 * k
+    z = lerp(1.15, 1.45, u); k = (h - 6) / H / z; cx, cy = lerp(1010, 420, u), lerp(h, 930, u); hw, hh = W / 2 * k, H / 2 * k
     cx, cy = min(max(cx, hw + 3), w - hw - 3), min(max(cy, hh + 3), h - hh - 3)
     return rm(p, (XS - W / 2) * k + cx, (YS - H / 2) * k + cy) * (1 - .55 * ss(YS, 1240, 1480))[..., None]
 
