@@ -37,8 +37,8 @@ def lufs(x):
 # «The Final thaw», Suno 88189afa-d3b7-48cf-8410-37400bed1342 (the user's pick, 23/12), 180.00 s, D minor -> D, played whole from 0:00,
 # uncut: its own shape lands on ours (hush 0:54-1:00 under «Εσείς θέλετε;», entry 1:00.1, theme 1:14 on the beer, hush 1:46, peak
 # 2:22 on «ο πόλεμος ξανάρχισε», D major 2:48, last chord 2:53.6). The mix only leans on two places where it is fuller than the picture
-SCENE = [(0, 3), (5.2, 3), (6.2, 0), (98.6, 0), (100.4, -5), (105.5, -5), (107.5, 0), (143.6, 0), (145.4, -4.5), (153.0, -4.5), (156.0, 0),   # start · burial · «κι όμως»
-         (177.2, 0), (T - .05, -60)]                                                # the track is 1 s longer than the picture
+SCENE = [(0, 3), (5.2, 3), (6.2, 0), (98.6, 0), (100.4, -5), (105.5, -5), (107.5, 0), (143.6, 0), (145.4, -4.5), (153.0, -4.5), (156.0, 0),   # start · burial · «κι όμως» · the last sentence (mixcheck 23/12: the voice stood only 4-9 LU above the last chord)
+         (173.0, 0), (173.7, -4.5), (176.0, -4.5), (177.0, 0), (177.6, 0), (T - .05, -60)]                                                # the track is 1 s longer than the picture
 MEQ = 'highpass=f=30:poles=2,equalizer=f=180:t=q:w=0.9:g=-3,equalizer=f=320:t=q:w=1.0:g=-1.5'   # as for ep10
 if has:
     m0 = load(MF, MEQ, 2); m = np.zeros((N, 2), np.float32); k = min(N, len(m0)); m[:k] = m0[:k]
