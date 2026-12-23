@@ -4,7 +4,7 @@ Effects (user 23/12, 00:39: yes, low): wind in the opening and over the empty fi
 publishing): rev 9c1ae9de «Revolver, Shot, Long Tail» · far f4864378 «Long Distance Pistol, Single Fire, Reverberant» ·
 wind 40ec4d06 «Open Field, Distant Trees, Quiet Howling 02» · fire 951f2f06 «Campfire, Close, Moderate Size»
 usage: MT_ROOT=/home/user/ep11 python3 mix11.py [music dB under the voice, default -14]"""
-import os, sys, json
+import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', '..', 'engine'), HERE]
 from sound import *
 ROOT = os.environ.setdefault('MT_ROOT', '/home/user/ep11'); TL = json.load(open(f'{ROOT}/timeline.json')); T = TL['T']; N = int(T * SR); X = json.load(open(f'{ROOT}/audio/sfx_times.json'))
@@ -29,8 +29,22 @@ def shots(x, starts, times, rel, tail):
 
 F = F + shots(rev, (0.05, 3.0, 6.05), X['s37'], -11, 2.0) + shots(far, (4.1, 4.1), X['s41'], -13, 2.2)
 mix = wide(vo) + wide(np.asarray(F, np.float32))
+def lufs(x):
+    t = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
+    return float([l for l in t.splitlines() if l.strip().startswith('I:')][-1].split()[1])
+
+
+# «The Final thaw», Suno 88189afa-d3b7-48cf-8410-37400bed1342 (the user's pick, 23/12), 180.00 s, D minor -> D, played whole from 0:00,
+# uncut: its own shape lands on ours (hush 0:54-1:00 under «Εσείς θέλετε;», entry 1:00.1, theme 1:14 on the beer, hush 1:46, peak
+# 2:22 on «ο πόλεμος ξανάρχισε», D major 2:48, last chord 2:53.6). The mix only leans on two places where it is fuller than the picture
+SCENE = [(0, 3), (5.2, 3), (6.2, 0), (98.6, 0), (100.4, -5), (105.5, -5), (107.5, 0), (143.6, 0), (145.4, -4.5), (153.0, -4.5), (156.0, 0),   # start · burial · «κι όμως»
+         (177.2, 0), (T - .05, -60)]                                                # the track is 1 s longer than the picture
+MEQ = 'highpass=f=30:poles=2,equalizer=f=180:t=q:w=0.9:g=-3,equalizer=f=320:t=q:w=1.0:g=-1.5'   # as for ep10
 if has:
-    m0 = load(MF, 'highpass=f=30:poles=2', 2); m = np.zeros((N, 2), np.float32); k = min(N, len(m0)); m[:k] = m0[:k]
-    g = db((float(sys.argv[1]) if len(sys.argv) > 1 else -14)) * V / active_rms(m); mix = mix + make_room(m * g, speaking(vo)) * hush(X['s37'][0], N)
-    print('music', len(m0) / SR, 's, gain', round(20 * np.log10(g), 1))
+    m0 = load(MF, MEQ, 2); m = np.zeros((N, 2), np.float32); k = min(N, len(m0)); m[:k] = m0[:k]
+    g = db((float(sys.argv[1]) if len(sys.argv) > 1 else -14) + lufs(wide(vo)) - lufs(m))
+    m = make_room(m * g, speaking(vo)) * db(curve(SCENE + [(N / SR, -60)], N))[:, None] * hush(X['s37'][0], N, depth=-6, swell=2)
+    fr = SR; q = lambda x, t: 20 * np.log10(rms(x[int(t * SR):int((t + 2) * SR)]))
+    print('music', len(m0) / SR, 's, gain', round(20 * np.log10(g), 1), '| 2 s levels, music - voice:', ' '.join(f'{t}:{q(m, t):.0f}/{q(vo, t):.0f}' for t in range(0, int(T) - 2, 6)))
+    mix = mix + m
 master(mix, f'{ROOT}/audio/mix.wav'); print('mix ok', T, 'music' if has else 'no music')
