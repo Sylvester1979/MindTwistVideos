@@ -78,19 +78,27 @@ def hush(at, n, depth=-9, swell=3):
     return db(curve([(0, 0), (at - .95, 0), (at - .18, depth), (at, depth), (at + .10, swell), (at + 1.3, swell * 2 / 3), (at + 2.3, 0), (n / SR, 0)], n))[:, None]
 
 
-def outdoors(x, far=.5, seed=11):
-    """mono speech -> stereo, as if called across an open field (ep11, idea of the user 23/12: «Μην πυροβολείτε!»). far 0..1.
-    Distance takes the body away first, then the air takes the top; the throat pushes (a little saturation); a row of houses answers
-    in separate echoes, and only a thin tail follows: outdoors there is no room. Level: set it afterwards against the narrator."""
-    n = len(x) + int(1.6 * SR); f = np.fft.rfftfreq(n, 1 / SR); X = np.fft.rfft(np.r_[x, np.zeros(n - len(x), np.float32)]); g = np.maximum(f, 1)
-    H = 1 / np.sqrt(1 + ((260 + 200 * far) / g) ** 5) / np.sqrt(1 + (g / (5200 - 2000 * far)) ** 4) * (1 + .5 * np.exp(-(np.log2(g / 1700) / .7) ** 2)); d = np.fft.irfft(X * H, n)
-    d = d / (np.abs(d).max() + 1e-9); d = np.tanh(d * (1.5 + far)) / np.tanh(1.5 + far); D = np.fft.rfft(d); rng = np.random.default_rng(seed); out = []
-    for c in (0, 1):
-        ir = np.zeros(n)
-        for t, a in ((.043, .16), (.109, .26), (.176, .20), (.263, .15), (.392, .09)): ir[int((t + .004 * c * (1 if a > .17 else -1)) * SR)] += a * (.55 + .9 * far)
-        t = np.arange(n) / SR; ir += rng.normal(0, 1, n) * np.exp(-6.9 * t / (.8 + .5 * far)) * (t > .06) * (.0026 + .0042 * far)
-        E = np.fft.rfft(ir) / np.sqrt(1 + (g / 2400) ** 4) / np.sqrt(1 + (380 / g) ** 4); out.append(d + np.fft.irfft(D * E, n))
-    return np.stack(out, 1).astype(np.float32)
+def outdoors(x, dist=40., hs=1.6, hr=1.2, sigma=2e5, diffuse=-15., seed=11):
+    """mono speech -> stereo, as heard `dist` metres away over open ground. Physics, no reverb (user 23/12, 23:30: the first version had echoes
+    and a tail, «σε ένα ανοιχτό πεδίο δεν θα υπήρχαν»: nothing comes back from an open field).
+      voice      a raised voice loses its chest and pushes 1-3 kHz
+      ground     direct sound + the bounce off soft earth (Delany-Bazley impedance, spherical wave): this is what eats the low middle outdoors
+      air        absorption at 0 C, humid: only the very top, a few dB
+      diffusion  uneven ground and moving air smear the sound over ~25 ms, `diffuse` dB under the direct sound; plus a slow, slight waver"""
+    from scipy.special import wofz
+    n = len(x) + SR // 4; nf = n + n % 2; f = np.maximum(np.fft.rfftfreq(nf, 1 / SR), 20.); c = 331.; k = 2 * np.pi * f / c
+    r1, r2 = np.hypot(dist, hs - hr), np.hypot(dist, hs + hr); sn = (hs + hr) / r2; b = 1 / (1 + 9.08 * (1000 * f / sigma) ** -.75 + 1j * 11.9 * (1000 * f / sigma) ** -.73)
+    Rp = (sn - b) / (sn + b); w = (1 + 1j) / 2 * np.sqrt(k * r2) * (sn + b); Fw = 1 + 1j * np.sqrt(np.pi) * w * wofz(w); Q = Rp + (1 - Rp) * Fw                       # Chien & Soroka
+    co = np.exp(-(f / 2600.) ** 2 * dist / 60.); g = np.abs(Q); ground = np.sqrt(np.maximum(1 + g ** 2 + 2 * g * co * np.cos(k * (r2 - r1) + np.angle(Q)), .02)) / 2          # moving air blurs the comb
+    voice = 10 ** (np.interp(np.log2(f), np.log2([60, 125, 250, 500, 1000, 2000, 4000, 8000, 20000]), [-30, -20, -11, -3, 2, 4, 1, -3, -8]) / 20)
+    air = 10 ** (-np.interp(f, [0, 500, 1000, 2000, 4000, 8000, 16000, 24000], [0, .002, .004, .011, .037, .125, .36, .6]) * dist / 20)
+    H = np.maximum(voice * ground * air, 1e-4); H = H / H[(f > 900) & (f < 2500)].mean()
+    L = np.fft.irfft(np.log(H), nf); m = np.zeros(nf); m[0] = 1; m[1:nf // 2] = 2; m[nf // 2] = 1; Hm = np.exp(np.fft.rfft(L * m, nf))                                      # minimum phase: no pre-ringing
+    d = np.fft.irfft(np.fft.rfft(np.r_[x, np.zeros(nf - len(x))]) * Hm, nf); rng = np.random.default_rng(seed); t = np.arange(nf) / SR; out = []
+    for _ in (0, 1):
+        ir = rng.normal(0, 1, nf) * (t > .0015) * np.exp(-t / .0065) * (t < .045); ir *= 10 ** (diffuse / 20) / np.sqrt((ir ** 2).sum()); out.append(d + np.fft.irfft(np.fft.rfft(d) * np.fft.rfft(ir), nf))
+    kn = rng.normal(0, 1, int(nf / SR * 5) + 4); wav = 10 ** (np.interp(t * 5, np.arange(len(kn)), kn) * .7 / 20)
+    return (np.stack(out, 1) * wav[:, None]).astype(np.float32)
 
 
 def master(x, out, I=-14, TP=-1.5):

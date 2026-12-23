@@ -29,11 +29,11 @@ def shots(x, starts, times, rel, tail):
 
 F = F + shots(rev, (0.05, 3.0, 6.05), X['s37'], -11, 2.0) + shots(far, (4.1, 4.1), X['s41'], -13, 2.2)
 voc = wide(vo)
-# «Μην πυροβολείτε! Θα σας στείλουμε μπίρα!» comes from the field (user 23/12, 23:15). FIELD=A near · B farther · 0 off
+# «Μην πυροβολείτε! Θα σας στείλουμε μπίρα!» comes from the field (user 23/12, 23:15). FIELD=A 30 m · B 70 m · 0 off; no echo, no tail (23:30)
 FIELD = os.environ.get('FIELD', 'A')
 if FIELD != '0':
-    a, b = 37.02, 39.50; i, k = int(a * SR), int(b * SR); far, rel = {'A': (.35, -1.5), 'B': (.85, -3.0)}[FIELD]; e = int(.03 * SR); seg = vo[i:k].copy(); seg[:e] *= np.linspace(0, 1, e); seg[-e:] *= np.linspace(1, 0, e)
-    y = outdoors(seg, far); kw = lambda x: float(np.sqrt(np.mean(np.fft.irfft(np.fft.rfft(x) * (1 / np.sqrt(1 + (300 / np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 1)) ** 4)), len(x)) ** 2)))        # loudness by ear: without the lows
+    a, b = 37.02, 39.50; i, k = int(a * SR), int(b * SR); dist, rel = {'A': (30., -2.0), 'B': (70., -3.5)}[FIELD]; e = int(.03 * SR); seg = vo[i:k].copy(); seg[:e] *= np.linspace(0, 1, e); seg[-e:] *= np.linspace(1, 0, e)
+    y = outdoors(seg, dist, diffuse={'A': -17, 'B': -13}[FIELD]); kw = lambda x: float(np.sqrt(np.mean(np.fft.irfft(np.fft.rfft(x) * (1 / np.sqrt(1 + (300 / np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 1)) ** 4)), len(x)) ** 2)))        # loudness by ear: without the lows
     y *= db(rel) * kw(seg) / kw(y[:len(seg)].mean(1)); gate = np.ones(N, np.float32); gate[i:k] = 0; voc = voc * gate[:, None]; m_ = min(len(y), N - i); voc[i:i + m_] += y[:m_]
     F = F + place(wind[80 * SR:], a - .5, [(a - .5, -90), (a, 0), (b - .2, 0), (b + .7, -90)], lw - 1, V, N)                                       # the open air around it
 mix = voc + wide(np.asarray(F, np.float32))
