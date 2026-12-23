@@ -78,6 +78,21 @@ def hush(at, n, depth=-9, swell=3):
     return db(curve([(0, 0), (at - .95, 0), (at - .18, depth), (at, depth), (at + .10, swell), (at + 1.3, swell * 2 / 3), (at + 2.3, 0), (n / SR, 0)], n))[:, None]
 
 
+def outdoors(x, far=.5, seed=11):
+    """mono speech -> stereo, as if called across an open field (ep11, idea of the user 23/12: «Μην πυροβολείτε!»). far 0..1.
+    Distance takes the body away first, then the air takes the top; the throat pushes (a little saturation); a row of houses answers
+    in separate echoes, and only a thin tail follows: outdoors there is no room. Level: set it afterwards against the narrator."""
+    n = len(x) + int(1.6 * SR); f = np.fft.rfftfreq(n, 1 / SR); X = np.fft.rfft(np.r_[x, np.zeros(n - len(x), np.float32)]); g = np.maximum(f, 1)
+    H = 1 / np.sqrt(1 + ((260 + 200 * far) / g) ** 5) / np.sqrt(1 + (g / (5200 - 2000 * far)) ** 4) * (1 + .5 * np.exp(-(np.log2(g / 1700) / .7) ** 2)); d = np.fft.irfft(X * H, n)
+    d = d / (np.abs(d).max() + 1e-9); d = np.tanh(d * (1.5 + far)) / np.tanh(1.5 + far); D = np.fft.rfft(d); rng = np.random.default_rng(seed); out = []
+    for c in (0, 1):
+        ir = np.zeros(n)
+        for t, a in ((.043, .16), (.109, .26), (.176, .20), (.263, .15), (.392, .09)): ir[int((t + .004 * c * (1 if a > .17 else -1)) * SR)] += a * (.55 + .9 * far)
+        t = np.arange(n) / SR; ir += rng.normal(0, 1, n) * np.exp(-6.9 * t / (.8 + .5 * far)) * (t > .06) * (.0026 + .0042 * far)
+        E = np.fft.rfft(ir) / np.sqrt(1 + (g / 2400) ** 4) / np.sqrt(1 + (380 / g) ** 4); out.append(d + np.fft.irfft(D * E, n))
+    return np.stack(out, 1).astype(np.float32)
+
+
 def master(x, out, I=-14, TP=-1.5):
     """two-pass linear loudnorm + limiter (as in mix08-mix10)"""
     raw = tempfile.mktemp(suffix='.f32'); np.clip(x, -1, 1).astype(np.float32).tofile(raw)

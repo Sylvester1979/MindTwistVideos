@@ -70,7 +70,20 @@ SPEC = {
 
 
 @functools.lru_cache(None)
-def steam(k): return region(scene(k), [(230, 385), (255, 330), (290, 250), (290, 190), (330, 60), (400, -10), (610, -10), (610, 200), (520, 260), (440, 300), (400, 385)], 22)
+# the steam of 25 and 47 (the same drawing in both). User 23/12, 23:15: the holly was steaming too, the old mask was a rough polygon over it.
+# STEAM = the outline of the steam, SOLID = holly and pudding, both traced in plate px. The steam moves only outside SOLID, comes to life with
+# the distance from it, and is taken from a picture where holly and pudding do not exist (fill_solid), so no ink of theirs can travel
+STEAM = [(480, 1110), (560, 1005), (535, 960), (555, 912), (620, 890), (690, 876), (714, 848), (708, 808), (634, 762), (612, 710), (634, 648), (660, 622), (674, 578), (738, 538), (792, 540), (802, 564), (848, 554), (878, 508), (864, 480), (800, 476), (764, 452), (768, 424), (728, 392), (724, 348), (754, 298), (788, 268), (784, 218), (836, 158), (890, 144), (932, 174),
+         (985, 170), (1024, 160), (1038, 126), (1004, 102), (994, 60), (1014, 26), (1050, -10), (1540, -10), (1540, 366), (1480, 430), (1420, 470), (1382, 482), (1350, 456), (1292, 424), (1248, 442), (1240, 482), (1262, 528), (1294, 560), (1276, 610), (1282, 660), (1256, 724), (1192, 776), (1138, 786), (1108, 756), (1064, 766), (1030, 812), (1036, 848), (1066, 878), (1080, 930), (1056, 962), (1030, 1000), (1056, 1060), (1056, 1110)]
+SOLID = [(560 + x / 1.9, 900 + y / 1.9) for x, y in ((-90, 480), (0, 372), (30, 333), (60, 305), (130, 283), (192, 266), (138, 248), (170, 238), (167, 205), (155, 170), (130, 142), (160, 152), (200, 172), (240, 170), (250, 150), (256, 135), (270, 170), (292, 197), (318, 217), (340, 196), (340, 235), (360, 258), (378, 245), (443, 247), (455, 230),
+         (443, 197), (480, 208), (505, 172), (508, 127), (545, 153), (582, 133), (596, 102), (612, 128), (660, 130), (707, 112), (672, 150), (652, 180), (662, 212), (679, 229), (632, 232), (598, 248), (588, 268), (650, 275), (715, 297), (765, 322), (836, 372), (930, 480), (930, 800), (-90, 800))]
+
+
+@functools.lru_cache(None)
+def steam(k):
+    h, w = scene(k).img.shape[:2]; f = lambda P: cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.round(P))], 1, cv2.LINE_8)
+    so = cv2.dilate(f(SOLID), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))); away = cv2.distanceTransform(1 - so, cv2.DIST_L2, 5)
+    return (cv2.GaussianBlur(f(STEAM).astype(np.float32), (0, 0), 12) * ss(away, 2, 95)).astype(np.float32), fill_solid(scene(k).img, so)
 @functools.lru_cache(None)
 def smoke34(): return region(scene('34'), [(400, 262), (415, 190), (470, 140), (560, 90), (560, 150), (500, 200), (470, 262)], 12) + region(scene('34'), [(160, 262), (175, 215), (245, 170), (245, 205), (200, 262)], 10)
 
@@ -89,7 +102,7 @@ def plain(k, t, s=None):
     d = dict(key=key, span=(t0, t1 + .05), cam=sp['cam'], ease=sp.get('ease', 'soft'), par=sp.get('par', P0), dolly=sp.get('dolly', (0, 0)), pivot=sp.get('pivot', .5))
     if 'focus' in sp: d.update(focus=sp['focus'], blur=sp['blur'], dead=sp['dead'], focus_at=(t0 + .35 * (t1 - t0), t0 + .8 * (t1 - t0)))
     if brs: d['breath'] = [dict(x=x, y=y, t0=t0 + b, dur=1.6, dx=dx, dy=-26, size=74, amt=.36, seed=5 + i) for i, (x, y, b, dx) in enumerate(brs)]
-    if sp.get('steam'): d['flows'] = [(steam(key), 6, -46, 1.9, 9, 71)]
+    if sp.get('steam'): w_, d['src'] = steam(key); d['flows'] = [(w_, 6, -46, 1.9, 9, 71)]
     if sp.get('smoke'): d['flows'] = [(smoke34(), 10, -34, 2.0, 8, 43)]
     o = play(d, t)
     if 'fog' in sp:

@@ -28,7 +28,15 @@ def shots(x, starts, times, rel, tail):
 
 
 F = F + shots(rev, (0.05, 3.0, 6.05), X['s37'], -11, 2.0) + shots(far, (4.1, 4.1), X['s41'], -13, 2.2)
-mix = wide(vo) + wide(np.asarray(F, np.float32))
+voc = wide(vo)
+# «Μην πυροβολείτε! Θα σας στείλουμε μπίρα!» comes from the field (user 23/12, 23:15). FIELD=A near · B farther · 0 off
+FIELD = os.environ.get('FIELD', 'A')
+if FIELD != '0':
+    a, b = 37.02, 39.50; i, k = int(a * SR), int(b * SR); far, rel = {'A': (.35, -1.5), 'B': (.85, -3.0)}[FIELD]; e = int(.03 * SR); seg = vo[i:k].copy(); seg[:e] *= np.linspace(0, 1, e); seg[-e:] *= np.linspace(1, 0, e)
+    y = outdoors(seg, far); kw = lambda x: float(np.sqrt(np.mean(np.fft.irfft(np.fft.rfft(x) * (1 / np.sqrt(1 + (300 / np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 1)) ** 4)), len(x)) ** 2)))        # loudness by ear: without the lows
+    y *= db(rel) * kw(seg) / kw(y[:len(seg)].mean(1)); gate = np.ones(N, np.float32); gate[i:k] = 0; voc = voc * gate[:, None]; m_ = min(len(y), N - i); voc[i:i + m_] += y[:m_]
+    F = F + place(wind[80 * SR:], a - .5, [(a - .5, -90), (a, 0), (b - .2, 0), (b + .7, -90)], lw - 1, V, N)                                       # the open air around it
+mix = voc + wide(np.asarray(F, np.float32))
 def lufs(x):
     t = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
     return float([l for l in t.splitlines() if l.strip().startswith('I:')][-1].split()[1])
@@ -50,5 +58,5 @@ if has:
     fr = SR; q = lambda x, t: 20 * np.log10(rms(x[int(t * SR):int((t + 2) * SR)]))
     print('music', len(m0) / SR, 's, gain', round(20 * np.log10(g), 1), '| 2 s levels, music - voice:', ' '.join(f'{t}:{q(m, t):.0f}/{q(vo, t):.0f}' for t in range(0, int(T) - 2, 6)))
     mix = mix + m
-    if os.environ.get('STEMS'): np.savez(f'{ROOT}/audio/stems.npz', voice=vo, music=m.astype(np.float32), fx=np.asarray(F, np.float32)); sys.exit()
+    if os.environ.get('STEMS'): np.savez(f'{ROOT}/audio/stems.npz', voice=voc.mean(1), music=m.astype(np.float32), fx=np.asarray(F, np.float32)); sys.exit()
 master(mix, f'{ROOT}/audio/mix.wav'); print('mix ok', T, 'music' if has else 'no music')
