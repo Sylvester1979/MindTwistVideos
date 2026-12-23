@@ -34,10 +34,12 @@ hiss *= db(curve([(0, -120), (START['n1'] - .55, -120), (START['n1'] - .4, 0), (
 # music: source second 70 (its swell) on the word Griechenland
 tg = at('greece', 676.7); mu = load('audio/music.mp3', ch=2); mu = mu / active_rms(mu.mean(1)) * db(-17.5)
 M1 = np.zeros((n, 2), np.float32); o = int((tg - 70) * SR); s0 = max(0, -o); L = min(len(mu) - s0, n - max(0, o)); M1[max(0, o):max(0, o) + L] = mu[s0:s0 + L]
+o0 = int((START['n2'] - .6) * SR); k0 = o - o0 + int(6 * SR); f0 = np.linspace(0, np.pi / 2, int(6 * SR))[:, None]      # an earlier stretch of the same drone leads into it
+if k0 > 0: A0 = mu[int(8 * SR):int(8 * SR) + k0].copy(); A0[-len(f0):] *= np.cos(f0); M1[o:o + len(f0)] *= np.sin(f0); M1[o0:o0 + k0] += A0
 S = START; dur = lambda x: SRC[x][2] - SRC[x][1]
-NARR, BARE = -9, -17                                                                   # before make_room
+NARR, BARE = -11, -17                                                                   # before make_room
 g1 = [(0, -120), (S['n2'] - .5, -120), (S['n2'] + 1.5, NARR - 2), (S['tanks'] - .6, NARR), (S['tanks'] + .6, BARE - 3), (S['n3'] - .8, BARE), (S['n3'] + .6, NARR), (S['fair'] - .6, NARR), (S['fair'] + .6, BARE - 2), (S['n4'] - .4, BARE),
-      (S['n4'] + .5, NARR), (S['greece'] + 1, BARE), (at('greece', 673.6), BARE + 1), (tg - .15, -10), (tg + .5, -4), (tg + 2, -7), (S['n5'] - .3, -8), (S['n5'] + 2, -4), (S['cut'] - 1, -2), (tcut - .001, -4), (tcut, -120), (TOTAL, -120)]
+      (S['n4'] + .5, NARR), (S['greece'] + 1, BARE), (at('greece', 673.6), BARE + 1), (tg - .15, -10), (tg + .5, -4), (tg + 2, -7), (S['n5'] - .3, -5), (S['n5'] + 2, 0), (S['n6'], 6), (S['cut'] - 1, 8), (tcut - .001, 4), (tcut, -120), (TOTAL, -120)]
 M2 = np.zeros((n, 2), np.float32); o = int((tn7 + .6) * SR); L = min(int(62 * SR), n - o); M2[o:o + L] = mu[int(6 * SR):int(6 * SR) + L]
 g2 = [(0, -120), (tn7 + .6, -120), (tn7 + 4, NARR - 1), (S['n7b'] + 5.5, NARR), (S['n7b'] + 9.4, NARR + 1), (S['n8'] - .2, NARR), (S['n8'] + 5, NARR + 3), (S['last'] - .5, NARR + 1), (S['last'] - .12, -40), (S['last'], -120), (TOTAL, -120)]
 music = M1 * db(curve(g1, n))[:, None] + M2 * db(curve(g2, n))[:, None]
@@ -55,4 +57,4 @@ master(out, 'audio/mix12.wav')
 nm = lambda x, t0, t1: round(20 * np.log10(rms(x[int(t0 * SR):int(t1 * SR)])), 1)
 for a in ('n2', 'tanks', 'n3', 'fair', 'greece', 'n5', 'n7', 'n8'): print(a, 'voice', nm(speech, S[a], S[a] + dur(a)), 'music', nm(music.mean(1), S[a], S[a] + dur(a)))
 print('swell', nm(music.mean(1), tg, tg + 1.5), '· dead silence', nm(out.mean(1), tcut + .05, tcut + .5))
-print(subprocess.run('ffmpeg -hide_banner -nostats -i audio/mix12.wav -af ebur128=peak=true -f null - 2>&1 | tail -9', shell=True, capture_output=True, text=True).stdout)
+print(subprocess.run('ffmpeg -hide_banner -nostats -i audio/mix12.wav -af ebur128=peak=true -f null - 2>&1 | tail -12', shell=True, capture_output=True, text=True).stdout)

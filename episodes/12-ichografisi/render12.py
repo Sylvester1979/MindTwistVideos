@@ -15,7 +15,6 @@ def soft(x): x = cl(x); return .5 - .5 * math.cos(math.pi * x)
 def lerp(a, b, u): return a + (b - a) * u
 
 # ------------------------------------------------------------------ photographs in depth
-SCALE = dict(x21=3840 / 4984 if False else 1.0)
 @functools.lru_cache(None)
 def pyr(k):
     g = cv2.imread(f'orig/{k}.jpg', 0); L = [g]
