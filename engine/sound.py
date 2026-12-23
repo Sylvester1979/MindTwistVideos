@@ -78,11 +78,11 @@ def hush(at, n, depth=-9, swell=3):
     return db(curve([(0, 0), (at - .95, 0), (at - .18, depth), (at, depth), (at + .10, swell), (at + 1.3, swell * 2 / 3), (at + 2.3, 0), (n / SR, 0)], n))[:, None]
 
 
-def outdoors(x, dist=40., hs=1.6, hr=1.2, sigma=2e5, diffuse=-15., seed=11):
+def outdoors(x, dist=40., hs=1.6, hr=1.2, sigma=8e5, diffuse=-15., seed=11):
     """mono speech -> stereo, as heard `dist` metres away over open ground. Physics, no reverb (user 23/12, 23:30: the first version had echoes
     and a tail, «σε ένα ανοιχτό πεδίο δεν θα υπήρχαν»: nothing comes back from an open field).
       voice      a raised voice loses its chest and pushes 1-3 kHz
-      ground     direct sound + the bounce off soft earth (Delany-Bazley impedance, spherical wave): this is what eats the low middle outdoors
+      ground     direct sound + the bounce off frozen earth (Delany-Bazley impedance, spherical wave): this is what eats the low middle outdoors
       air        absorption at 0 C, humid: only the very top, a few dB
       diffusion  uneven ground and moving air smear the sound over ~25 ms, `diffuse` dB under the direct sound; plus a slow, slight waver"""
     from scipy.special import wofz
@@ -96,7 +96,7 @@ def outdoors(x, dist=40., hs=1.6, hr=1.2, sigma=2e5, diffuse=-15., seed=11):
     L = np.fft.irfft(np.log(H), nf); m = np.zeros(nf); m[0] = 1; m[1:nf // 2] = 2; m[nf // 2] = 1; Hm = np.exp(np.fft.rfft(L * m, nf))                                      # minimum phase: no pre-ringing
     d = np.fft.irfft(np.fft.rfft(np.r_[x, np.zeros(nf - len(x))]) * Hm, nf); rng = np.random.default_rng(seed); t = np.arange(nf) / SR; out = []
     for _ in (0, 1):
-        ir = rng.normal(0, 1, nf) * (t > .0015) * np.exp(-t / .0065) * (t < .045); ir *= 10 ** (diffuse / 20) / np.sqrt((ir ** 2).sum()); out.append(d + np.fft.irfft(np.fft.rfft(d) * np.fft.rfft(ir), nf))
+        ir = rng.normal(0, 1, nf) * (t > .0015) * np.exp(-t / .010) * (t < .055); ir *= 10 ** (diffuse / 20) / np.sqrt((ir ** 2).sum()); out.append(d + np.fft.irfft(np.fft.rfft(d) * np.fft.rfft(ir), nf))
     kn = rng.normal(0, 1, int(nf / SR * 5) + 4); wav = 10 ** (np.interp(t * 5, np.arange(len(kn)), kn) * .7 / 20)
     return (np.stack(out, 1) * wav[:, None]).astype(np.float32)
 
