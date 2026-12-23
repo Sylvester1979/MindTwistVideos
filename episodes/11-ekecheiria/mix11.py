@@ -47,4 +47,5 @@ if has:
     fr = SR; q = lambda x, t: 20 * np.log10(rms(x[int(t * SR):int((t + 2) * SR)]))
     print('music', len(m0) / SR, 's, gain', round(20 * np.log10(g), 1), '| 2 s levels, music - voice:', ' '.join(f'{t}:{q(m, t):.0f}/{q(vo, t):.0f}' for t in range(0, int(T) - 2, 6)))
     mix = mix + m
+    if os.environ.get('STEMS'): np.savez(f'{ROOT}/audio/stems.npz', voice=vo, music=m.astype(np.float32), fx=np.asarray(F, np.float32)); sys.exit()
 master(mix, f'{ROOT}/audio/mix.wav'); print('mix ok', T, 'music' if has else 'no music')
