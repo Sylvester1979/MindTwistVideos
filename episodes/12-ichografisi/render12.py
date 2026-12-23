@@ -193,7 +193,7 @@ def shot(n, s, d, t):
     if n == 'n7':
         if s < 47.93 - .55: return np.zeros((H_, W), np.uint8), 'black'
         if s < 52.3: return tone(cam('car', (1900, 800, 1480), (1950, 640, 1050), (s - 47.4) / 4.9, lin=True), 15, 230), 'full'
-        if s < 56.65: return tone(cam('x20', (2900, 1900, 2350), (2900, 1650, 1700), (s - 52.3) / 4.35, par=(-50, 40), piv=.6, focus=.62, blur=5), 20, 235), 'full'
+        if s < 56.65: return tone(cam('x20', (2560, 1950, 2350), (2500, 1720, 1700), (s - 52.3) / 4.35, par=(-50, 40), piv=.6, focus=.62, blur=5), 20, 235), 'full'
         g = recorder((1950, 1330, 2560), (1980, 1180, 2050), (s - 56.65) / 3.6, tc * .85, False, par=(-30, 30), piv=.5).astype(np.float32); e = soft((s - 57.3) / 2.6) * 2400 - 240
         return (g * (1 - .97 * np.clip((e - np.arange(H_)[:, None]) / 240, 0, 1))).astype(np.uint8), 'full'
     if n == 'n7b':
@@ -230,7 +230,7 @@ def frame(i):
     if n == 'hook': tag(fr, 'ΒΕΡΟΛΙΝΟ 1941, ΓΙΑ ΤΟΥΣ ΣΟΒΙΕΤΙΚΟΥΣ', False, t)
     if src == 'b' and a <= s <= b: c = s - T0; tag(fr, f'ΑΥΘΕΝΤΙΚΗ ΗΧΟΓΡΑΦΗΣΗ  {int(c // 60):02d}:{int(c % 60):02d}', True, t); meter(fr, t)
     if kind == 'print':
-        put(fr, words('ΒΕΡΟΛΙΝΟ, 1941', 40), 230, 245); put(fr, words('ΣΤΟ ΒΑΓΟΝΙ, 1942', 40), 252, 765); put(fr, words('φασματογράφημα των δύο ηχογραφήσεων', 30, (170, 164, 150)), 540, 1246)
+        put(fr, words('ΒΕΡΟΛΙΝΟ, 1941', 40), 230, 245); put(fr, words('ΣΤΟ ΒΑΓΟΝΙ, 1942', 40), 252, 765); put(fr, words('φασματογράφημα των δύο ηχογραφήσεων', 36, (200, 193, 178)), 540, 1246)
     if kind == 'date': k = fade(s, 13.6, 15.9, .5, .3); put(fr, words('ΙΟΥΝΙΟΣ 1942', 104), 540, 520, k); put(fr, words('Φινλανδία', 64), 540, 620, k)
     if kind == 'greece': k = soft((s - 676.50) / .14); put(fr, words('και στην', 66), 540, 560, k); put(fr, words('ΕΛΛΑΔΑ', 236), 540, 740, k)
     for sg, x, y, who, txt in SUB:
