@@ -68,7 +68,7 @@ def bow(w):
     A, B, BA, BB, men = data()
     if w <= 0: return A
     if w >= 1: return B
-    o = BA * (1 - w) + BB * w; s = min(1., max(0., (w - .30) / .40)); s = s * s * (3 - 2 * s)                 # the ink changes hands in the middle
+    o = BA * (1 - w) + BB * w; s = min(1., max(0., (w - .37) / .24)); s = s * s * (3 - 2 * s)                 # the ink changes hands in the middle
     for P, Q, ma, mb, R in men:
         X = P + (Q - P) * w; fa, fb = tps(X, P), tps(X, Q); r = cv2.remap(R, fb, None, cv2.INTER_LINEAR); fa = fa + r * w; fb = fb - r * (1 - w)
         g = lambda I, f: cv2.remap(I, f.astype(np.float32), None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)

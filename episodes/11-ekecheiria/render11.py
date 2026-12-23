@@ -246,7 +246,29 @@ def g30(t):
     return maps11.g30(clamp01(u(t)), t, [u(lerp(a, b, i / (n - 1))) for i in range(n)])
 
 
-SPECIAL = {'06': g06, '11': s11, '19': s19, '30': g30, '35': s35, '36': s36, '37': s37, '38': banner('38'), '39': banner('39'), '41': s41, '42': s42, '45c': s45c}
+# ---------------------------------------------------------------- 04 + 04k (and 40b): the bow (user 23/12: the hard swap was too abrupt)
+# BOW=A one real movement (bow11.py) · BOW=B nobody moves: a soft dissolve to a closer view of the bowed men. Both: slow push, dissolve to 05
+import bow11
+BOW = os.environ.get('BOW', 'A'); DISS = {'05': .55}
+
+
+def view(img, cam): mx, my = scene('04').maps(cam); return rm(img, mx, my)
+
+
+def s04(t):
+    a, b = SH['04']['t0'], SH['04k']['t1'] + .55; v = clamp01((t - a) / (b - a)); cam = mix((.50, .52, 1.06), (.50, .47, 1.17), v)
+    if BOW == 'A': return view(bow11.bow(soft((t - 12.50) / .74)).astype(np.float32), cam)
+    m = soft((t - 12.50) / .45); o = view(scene('04').img, cam) if m < 1 else 0
+    return o * (1 - m) + (view(scene('04k').img, mix((.50, .41, 1.44), (.50, .41, 1.50), clamp01((t - 12.5) / 1.5))) * m if m > 0 else 0)
+
+
+def s40b(t):
+    v = clamp01((t - SH['40b']['t0']) / 1.1)
+    if BOW == 'A': return view(bow11.bow(soft((t - 133.50) / .66)).astype(np.float32), mix((.50, .50, 1.08), (.50, .49, 1.12), v))
+    return view(scene('04k').img, mix((.50, .41, 1.40), (.50, .41, 1.46), v))
+
+
+SPECIAL = {'04': s04, '04k': s04, '40b': s40b, '06': g06, '11': s11, '19': s19, '30': g30, '35': s35, '36': s36, '37': s37, '38': banner('38'), '39': banner('39'), '41': s41, '42': s42, '45c': s45c}
 shot = lambda k, t: SPECIAL[k](t) if k in SPECIAL else plain(k, t)
 
 # ---------------------------------------------------------------- text on screen: (lines, size, y, in, out from the end)
@@ -308,6 +330,7 @@ def subtitles(img, t):
 def comp(t):
     i = max(j for j, s in enumerate(SHOTS) if s['t0'] <= t + 1e-6); k = SHOTS[i]['k']; o = shot(k, t)
     if k in INKIN and t < SHOTS[i]['t0'] + INKT: o = ink_reveal(shot(SHOTS[i - 1]['k'], t), o, (t - SHOTS[i]['t0']) / INKT, INKIN[k])
+    if k in DISS and t < SHOTS[i]['t0'] + DISS[k]: q = soft((t - SHOTS[i]['t0']) / DISS[k]); o = shot(SHOTS[i - 1]['k'], t) * (1 - q) + o * q
     return card(o, k, t) if k in CARDS else o
 
 
