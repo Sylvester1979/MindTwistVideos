@@ -36,7 +36,7 @@ const K cx[]={{0,-1.2},{5.6,.8},{8,0},{11.2,-3.4},{14.4,.6},{18,1.5},{20.4,-2.3}
 const K cp[]={{0,.05},{5.6,.03},{7.6,-.17},{9.8,-.15},{11.6,0},{18,.0},{20.4,.06},{22.6,.03},{24.4,-.10},{27.2,-.17},{32,-.20},{34.6,-.02},{36.6,.12},{38.6,.08},{40.5,.0}};
 const K cw[]={{0,.02},{5.6,-.02},{8,0},{11.2,.30},{14.4,-.02},{18,-.10},{20.4,.24},{22.8,.27},{25,.05},{28,0},{40,0}};
 const K cf[]={{0,1500},{5.6,1600},{8,1750},{11.4,1844},{18,1844},{20.4,1500},{25,1420},{40,1420}};
-const K cfo[]={{0,24},{5.6,18},{7.8,5.5},{9.9,6},{11.5,11},{15.6,11.5},{16.9,5.6},{18.2,5.6},{19.6,9},{20.4,9.2},{22.8,11},{25,60},{27,300},{40,500}};
+const K cfo[]={{0,24},{5.6,18},{7.8,5.5},{9.9,6},{11.5,11},{15.5,11.5},{16.5,4.4},{17.2,4.35},{18.2,4.8},{19.6,9},{20.4,9.2},{22.8,11},{25,60},{27,300},{40,500}};
 const K cap[]={{0,.05},{5.6,.05},{7.8,.05},{11.5,.075},{18,.075},{20.4,.026},{23,.022},{25,.03},{40,.03}};
 // light: sun colour (r,g,b), sky strength, reel elevation, reel radius, sun height
 const K sr[]={{0,1.0},{6,1.0},{8.3,.74},{18,.74},{20.4,1.0},{33,1.0},{36,.78},{40,.70}},sg[]={{0,.20},{5.5,.22},{8.3,.72},{18,.72},{20.4,.40},{27,.45},{33,.50},{36,.74},{40,.76}},sb[]={{0,.035},{5.5,.04},{8.3,.80},{18,.80},{20.4,.13},{27,.16},{33,.22},{36,.76},{40,.88}};
@@ -164,8 +164,8 @@ void drawwagon(){if(T<9.7f||T>20.6f)return;float asp=PW/(float)PH;const float TN
 void makemic(){tris.clear();float s=.40f; // radius of the body in this giant scale; y=0 is the capsule centre, body goes up
   const int N=90;auto rev=[&](vector<pair<float,float>> pr,float al){for(size_t k=0;k+1<pr.size();k++)for(int i=0;i<N;i++){float a=2*PI*i/N,b=2*PI*(i+1)/N;V p{pr[k].first*cosf(a),pr[k].second,pr[k].first*sinf(a)},q{pr[k].first*cosf(b),pr[k].second,pr[k].first*sinf(b)},r{pr[k+1].first*cosf(b),pr[k+1].second,pr[k+1].first*sinf(b)},t{pr[k+1].first*cosf(a),pr[k+1].second,pr[k+1].first*sinf(a)};tris.push_back({p,r,q,al});tris.push_back({p,t,r,al});}};
   vector<pair<float,float>> head;for(int i=0;i<=24;i++){float a=-PI/2+PI*.86f*i/24;head.push_back({s*.60f*cosf(a)+.001f,s*.62f*sinf(a)});}rev(head,1);
-  float y=s*.58f;rev({{s*.30f,y},{s*.30f,y+s*.35f},{s*.55f,y+s*.42f},{s*.60f,y+s*.55f},{s*.60f,y+s*.72f},{s*.95f,y+s*1.05f},{s,y+s*1.15f},{s,y+s*1.35f},{s*.96f,y+s*1.37f},{s*.96f,y+s*1.42f},{s,y+s*1.44f},{s,y+s*7.2f},{s*.94f,y+s*7.25f},{s*.94f,y+s*7.4f},{s,y+s*7.45f},{s,y+s*7.9f},{s*.5f,y+s*8.2f},{s*.16f,y+s*8.3f},{s*.13f,y+s*16.f}},.8f);
-  sample(mic,2400000);for(auto&q:mic){if(q.p.y<s*.52f){float a=atan2f(q.p.z,q.p.x);float g1=sinf(a*22),g2=sinf(q.p.y/s*46);if(g1<-.1f&&g2<.35f){q.a=.08f;q.p=q.p*.93f;}}}}
+  float y=s*.58f;rev({{s*.30f,y},{s*.30f,y+s*.35f},{s*.55f,y+s*.42f},{s*.60f,y+s*.55f},{s*.60f,y+s*.72f},{s*.95f,y+s*1.05f},{s,y+s*1.15f},{s,y+s*1.35f},{s*.96f,y+s*1.37f},{s*.96f,y+s*1.42f},{s,y+s*1.44f},{s,y+s*7.2f},{s*.94f,y+s*7.25f},{s*.94f,y+s*7.4f},{s,y+s*7.45f},{s,y+s*7.9f},{s*.5f,y+s*8.2f},{s*.16f,y+s*8.3f},{s*.13f,y+s*16.f}},.5f);
+  sample(mic,2400000);for(auto&q:mic){if(q.p.y<s*.52f){float a=atan2f(q.p.z,q.p.x);float g1=sinf(a*20),g2=sinf(q.p.y/s*40);if(g1<.1f&&g2<.45f){q.a=.02f;q.p=q.p*.93f;}}}}
 // ---------- dust in the air ----------
 void drawdust(){for(int i=0;i<26000;i++){u32 h=hs(i*7+1);float bx=26,by=13,bz=34;float x=uf(h)*bx+T*.5f+.6f*sinf(T*.4f+i),y=uf(hs(h+3))*by+T*.10f+.4f*sinf(T*.33f+i*1.7f),z=uf(hs(h+5))*bz-T*.4f;x-=C.x;y-=C.y;z-=C.z;x-=floorf(x/bx)*bx;y-=floorf(y/by)*by;z-=floorf(z/bz)*bz;V p{C.x+x-bx/2,C.y+y-by/2,C.z+z};if(p.y<.02f)continue;float hi=1;if(C.y>16)hi=ss(70,16,C.y);
     ad(p,sun*(max(skyI,.30f)*.10f*hi*(.4f+uf(hs(h+9)))*ss(0,2.5f,z)),.0045f+.006f*uf(hs(h+11)),h,9);}
@@ -185,7 +185,7 @@ void blur(vector<V>&b,int w,int h,int r){vector<V> t(w*h);for(int k=0;k<3;k++){f
 vector<uint8_t> out(W*H*3);
 static inline float tm(float x){x*=.82f;return clamp((x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f));}
 void frame(float t){float sh=.5f/30;fill(acc.begin(),acc.end(),V{0,0,0});fill(add_.begin(),add_.end(),V{0,0,0});fill(cov.begin(),cov.end(),0);
-  setcam(t+sh*.5f);drawsky();makesmap();bool gr=!(t>11.6f&&t<18.0f);if(gr)buildground(t,t+sh);
+  setcam(t+sh*.5f);drawsky();makesmap();bool gr=true;if(gr)buildground(t,t+sh);
   for(SUB=0;SUB<NS;SUB++){setcam(t+sh*(SUB+.5f)/NS);fill(zb.begin(),zb.end(),1e9f);if(gr)drawground();drawtanks();drawwagon();drawghosts();drawdust();float q=1.f/NS;for(int i=0;i<W*H;i++)if(zb[i]<1e8f){acc[i]=acc[i]+col[i]*q;cov[i]+=q;}}
   setcam(t+sh*.5f);const int w=W/4,h=H/4;vector<V> bl(w*h,V{0,0,0});vector<float> m(w*h,0);float iq=1.f/NS;
   for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;acc[i]=acc[i]+sky[i]*(1-cov[i])+add_[i]*iq;int k=(y/4)*w+x/4;V c=acc[i];float L=max(c.x,max(c.y,c.z));float g=clamp((L-.55f)*.8f,0,1);if(L>6)c=c*(6/L);bl[k]=bl[k]+c*(g/16);m[k]+=reelm[i]*(1-cov[i])/16;}
