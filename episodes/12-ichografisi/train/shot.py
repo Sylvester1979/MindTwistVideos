@@ -10,7 +10,7 @@ if PEOPLE:
     folded = (((.21, -.27, .795), (.42, -.055, .806), (.7, .75, 0)), ((.22, .27, .795), (.45, .060, .822), (.55, -.85, -.05)))
     knees = (((.10, -.30, .78), (.33, -.16, .685), (1, .1, -.18)), ((.10, .30, .78), (.33, .16, .685), (1, -.1, -.18)))
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
-    if 'h' in who: seatman('h', *P(0), lean=.20, hyaw=.42, hpitch=.03, hands=talk, seed=1)
+    if 'h' in who: seatman('h', *P(0), lean=.20, hyaw=.20, hpitch=.02, hands=talk, seed=1)
     if 'm' in who: seatman('m', *P(1), lean=.02, hyaw=-.55, hpitch=.02, hands=folded, size=1.0, seed=2)
     if 'r' in who: seatman('r', *P(2), lean=.10, hyaw=.55, hpitch=.10, hands=folded, seed=3)
     if 'k' in who: seatman('k', *P(3), lean=.0, hyaw=.62, hpitch=.0, hands=knees, seed=4)

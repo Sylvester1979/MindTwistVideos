@@ -123,9 +123,9 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
         C.cone(H(.0905, q * .019, .1125), H(.0835, q * .046, .1105), .0048, .0038, .002); C.cone(H(.0870, q * .020, .0975), H(.0830, q * .044, .0975), .0036, .0030, .003); C.ell(H(.066, q * .046, .076), (.022, .018, .018), .018); C.cone(H(.092, q * .021, .076), H(.088, q * .031, .048), .0032, .0026, .005, op='-')
         C.ell(H(-.006, q * .079, .102), (.017, .0095, .031), .005); C.ell(H(-.002, q * .088, .104), (.0095, .0060, .019), .003, '-'); C.ell(H(-.004, q * .080, .076), (.009, .008, .010), .004)
         C.cone(H(.096, q * .010, .1385), H(.080, q * .046, .1370), .0050, .0036, .003)                                                                                               # eyebrow
-    nl, nw = {'h': (.121, .0125), 'm': (.124, .0105), 'r': (.117, .0125), 'k': (.120, .0130)}[who]; C.cone(H(.095, 0, .121), H(nl, 0, .086), .0085, nw, .008); [C.ell(H(nl - .011, q * .0125, .0805), (.0115, .0085, .0085), .004) for q in (-1, 1)]; [C.ell(H(nl - .006, q * .0070, .0725), (.0050, .0030, .0040), .002, '-') for q in (-1, 1)]
+    nl, nw = {'h': (.1165, .0108), 'm': (.1200, .0092), 'r': (.1140, .0105), 'k': (.1160, .0112)}[who]; C.cone(H(.094, 0, .122), H(nl, 0, .0885), .0075, nw, .007); [C.ell(H(nl - .013, q * .0115, .0830), (.0105, .0068, .0072), .003) for q in (-1, 1)]
     C.cone(H(.0975, -.017, .0485), H(.0975, .017, .0485), .0062, .0062, .004); C.cone(H(.0945, -.015, .0365), H(.0945, .015, .0365), .0074, .0074, .005); C.cone(H(.108, -.024, .0425), H(.108, .024, .0425), .0040, .0040, .002, op='-')
-    if who == 'h': C.slab(H(.1045, 0, .0610), (.0090, .0165, .0095), .003, .002)
+    if who == 'h': C.slab(H(.1040, 0, .0615), (.0085, .0170, .0085), .003, .002)
     if who == 'm': [C.cone(H(.1050, q * .003, .0615), H(.0925, q * .036, .0530), .0090, .0045, .003) for q in (-1, 1)]
     if who == 'k': [C.cone(H(.1050, q * .003, .0615), H(.0970, q * .026, .0570), .0082, .0055, .003) for q in (-1, 1)]
     # hair: a layer on the skull, combed
@@ -138,19 +138,26 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     if who == 'h':                                                       # parted on his right, the lock falls over the forehead to his left
         C.relief(lambda g: _line([(-.046, .150), (-.044, .235)], .0016, .002)(*(((g - o).T)[1:])) * (((g - o)[:, 0]) > -.03), -.006, deep=.05)
         for a, b, ra, rb in (((.030, -.030, .222), (.078, .012, .196), .013, .012), ((.078, .012, .196), (.082, .046, .160), .012, .0065), ((.040, .000, .224), (.076, .034, .192), .012, .010), ((.076, .034, .192), (.066, .060, .160), .010, .005)): C.cone(H(*a), H(*b), ra, rb, .007, (.8, 1, 1))
+    def dark(v):
+        g = (v - o) @ C_M; h = np.where(np.linalg.norm(g - (0, 0, .11), axis=1) < .16, hair(v2(g)), 0); x, y, z = g.T
+        ms = {'h': (.0185, .0110, 0), 'm': (.040, .0085, .22), 'k': (.030, .0090, .10), 'r': (0, 0, 0)}[who]; mu = (np.abs(y) < ms[0]) & (np.abs(z - .0615 + ms[2] * np.abs(y)) < ms[1]) & (x > .088) & (x < .13)
+        br = (np.abs(z - .138 + .02 * np.abs(y)) < .0050) & (np.abs(y) > .009) & (np.abs(y) < .049) & (x > .070); lock = (np.hypot(y - (.045 if who == 'h' else 9), (z - .170) * .7) < .028) & (x > .055) & (z > .150)
+        bt = (v[:, 2] < (.445 if uni else .075)) & (v[:, 0] > .33); bl = uni & (np.abs(v[:, 2] - .815) < .022) & (np.abs(v[:, 1]) < .235) & (v[:, 0] < .27)
+        return np.maximum.reduce([h, mu * 1., br * .8, lock * 1., bt * .75, bl * .75]).astype(np.float32)
+    C_M = C.M[0].copy(); v2 = lambda g: g + o
     C.frame()
     # cloth folds and the roughness of sand
     g = C.grid(); hd = np.linalg.norm(g - np.array(H(.02, 0, .11)), axis=-1); cl = np.clip((hd - .135) / .05, 0, 1); near = np.abs(C.D) < .03
     p = g[near]; f = np.maximum(0, _n3(p * np.array([1.0, 1.0, .55]), 34, seed)) ** 1.5 * .0085 * .45 + _n3(p, 90, seed + 3) * .0010; r = _n3(p, 420, seed + 5) * .0005; C.D[near] += (f * cl[near] + r).astype(np.float32)
-    v, q = C.mesh(); return v * size, q
+    v, q = C.mesh(); return v * size, q, dark(v)
 def sandmat(name='sand'):
     def f(N, K, b, m):
-        c = N.new('ShaderNodeTexCoord'); a = N.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value = 900; a.inputs['Detail'].default_value = 3; e = N.new('ShaderNodeTexNoise'); e.inputs['Scale'].default_value = 7; e.inputs['Detail'].default_value = 6
-        r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .30; r.color_ramp.elements[1].position = .72; r.color_ramp.elements[0].color = (.105, .040, .018, 1); r.color_ramp.elements[1].color = (.47, .235, .120, 1)
+        c = N.new('ShaderNodeTexCoord'); a = N.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value = 1300; a.inputs['Detail'].default_value = 3; e = N.new('ShaderNodeTexNoise'); e.inputs['Scale'].default_value = 7; e.inputs['Detail'].default_value = 6
+        r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .30; r.color_ramp.elements[1].position = .72; r.color_ramp.elements[0].color = (.19, .080, .038, 1); r.color_ramp.elements[1].color = (.43, .205, .102, 1)
         x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = .55; s = N.new('ShaderNodeValToRGB'); s.color_ramp.elements[0].position = .3; s.color_ramp.elements[1].position = .7; s.color_ramp.elements[0].color = (.42, .40, .40, 1); s.color_ramp.elements[1].color = (1, 1, 1, 1)
-        u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .9; u.inputs['Distance'].default_value = .0014
+        u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .7; u.inputs['Distance'].default_value = .0009
         for t in (a, e): K.new(c.outputs['Object'], t.inputs['Vector'])
-        K.new(a.outputs[0], r.inputs[0]); K.new(e.outputs[0], s.inputs[0]); K.new(r.outputs[0], x.inputs[6]); K.new(s.outputs[0], x.inputs[7]); K.new(x.outputs[2], b.inputs['Base Color']); K.new(a.outputs[0], u.inputs['Height']); K.new(u.outputs[0], b.inputs['Normal'])
+        K.new(a.outputs[0], r.inputs[0]); K.new(e.outputs[0], s.inputs[0]); K.new(r.outputs[0], x.inputs[6]); K.new(s.outputs[0], x.inputs[7]); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'dark'; z = N.new('ShaderNodeMix'); z.data_type = 'RGBA'; z.blend_type = 'MULTIPLY'; z.inputs[7].default_value = (.20, .17, .17, 1); K.new(at.outputs['Fac'], z.inputs[0]); K.new(x.outputs[2], z.inputs[6]); K.new(z.outputs[2], b.inputs['Base Color']); K.new(a.outputs[0], u.inputs['Height']); K.new(u.outputs[0], b.inputs['Normal'])
     return mat(name, (.3, .13, .06), .82, tex=f, spec=.35)
 def tomesh(v, q, m, name, smooth=True):
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.astype(np.int32).ravel()); k = q.shape[1]
@@ -161,11 +168,11 @@ def grains(pts, r, m, rng, name='grains'):                                 # lit
 def pile(cx, cy, z, rad, hgt, seed, n=70):                                 # a small heap, slope of dry sand, ragged edge
     a = np.linspace(-1.25, 1.25, n); X, Y = np.meshgrid(a, a, indexing='ij'); t = np.arctan2(Y, X); R = np.hypot(X, Y) / (1 + .16 * np.sin(3 * t + seed) + .10 * np.sin(7 * t + 2 * seed)); Z = hgt * np.clip(1 - R, 0, 1) ** 1.15 + .004 * np.sin(X * 19 + seed) * np.sin(Y * 23) * np.clip(1 - R, 0, 1) - .003
     v = np.stack([cx + X * rad, cy + Y * rad, z + Z], -1).reshape(-1, 3); i = np.arange((n - 1) * n).reshape(n - 1, n)[:, :-1].ravel(); return v, np.stack([i, i + n, i + n + 1, i + 1], 1)
-M['sand'] = sandmat(); CUR = 'men'
+M['sand'] = sandmat(); M['sandd'] = mat('sand_dark', (.060, .026, .015), .8); CUR = 'men'
 def seatman(who, x, y, r, **k):
-    v, q = man(who, **k); c, s = cos(r), sin(r); rng = np.random.default_rng(k.get('seed', 1)); a = v[q]; ar = np.linalg.norm(np.cross(a[:, 2] - a[:, 0], a[:, 3] - a[:, 1]), axis=1); i = rng.choice(len(q), GRAINS, p=ar / ar.sum()); u = rng.random((GRAINS, 2)); A = a[i]
+    v, q, dk = man(who, **k); c, s = cos(r), sin(r); rng = np.random.default_rng(k.get('seed', 1)); a = v[q]; ar = np.linalg.norm(np.cross(a[:, 2] - a[:, 0], a[:, 3] - a[:, 1]), axis=1); i = rng.choice(len(q), GRAINS, p=ar / ar.sum()); u = rng.random((GRAINS, 2)); A = a[i]
     pt = (A[:, 0] * ((1 - u[:, :1]) * (1 - u[:, 1:])) + A[:, 1] * (u[:, :1] * (1 - u[:, 1:])) + A[:, 2] * u + 0 * A[:, 3]) if False else A[:, 0] * (1 - u[:, :1]) * (1 - u[:, 1:]) + A[:, 1] * u[:, :1] * (1 - u[:, 1:]) + A[:, 2] * u[:, :1] * u[:, 1:] + A[:, 3] * (1 - u[:, :1]) * u[:, 1:]
-    T = lambda p: np.stack([x + p[:, 0] * c - p[:, 1] * s, y + p[:, 0] * s + p[:, 1] * c, p[:, 2] + .011], 1); tomesh(T(v), q[:, ::FLIP], 'sand', 'man_' + who); grains(T(pt), .00115, 'sand', rng)
+    T = lambda p: np.stack([x + p[:, 0] * c - p[:, 1] * s, y + p[:, 0] * s + p[:, 1] * c, p[:, 2] + .011], 1); ob = tomesh(T(v), q[:, ::FLIP], 'sand', 'man_' + who); at = ob.data.attributes.new('dark', 'FLOAT', 'POINT'); at.data.foreach_set('value', dk); d = dk[q[i, 0]] > .5; grains(T(pt[~d]), .00085, 'sand', rng); grains(T(pt[d]), .00085, 'sandd', rng)
     # sand run off him: heaps at the feet, a scatter around
     for j, (px, py, rr, hh) in enumerate(((.52, -.15, .17, .055), (.50, .17, .15, .045), (.20, 0, .30, .040), (-.08, -.22, .14, .035))): a, b = x + px * c - py * s, y + px * s + py * c; pv, pq = pile(a, b, .013, rr, hh, j + 3 * k.get('seed', 1)); tomesh(pv, pq, 'sand', 'pile')
     n = 26000; d = rng.gamma(1.6, .13, n); t = rng.random(n) * 2 * pi; grains(np.stack([x + (.30 + d * np.cos(t)) * c - d * np.sin(t) * s, y + (.30 + d * np.cos(t)) * s + d * np.sin(t) * c, np.full(n, .0135)], 1), .0011, 'sand', rng)
