@@ -44,7 +44,7 @@ class Clay:
         Q = (np.eye(3, dtype=np.float32) if s.M is None else s.M[0]) @ (np.eye(3, dtype=np.float32) if R is None else R); q = np.abs((g - c) @ Q) - (r - e); s._put(sl, np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - e, k, op); return s
     def grid(s): return np.stack(np.meshgrid(*[np.arange(n, dtype=np.float32) * s.h + l for n, l in zip(s.n, s.lo)], indexing='ij'), -1)
     def relief(s, fn, h, xmin=None, deep=.045):                              # raise (or cut) the surface where fn(points) is 1: cloth lies on the body
-        near = np.abs(s.D) < deep; g = s.grid()[near]
+        near = np.abs(s.D) < (deep if s.M is None else min(deep, .018)); g = s.grid()[near]
         if xmin is not None: k = g[:, 0] > xmin(g) if callable(xmin) else g[:, 0] > xmin
         else: k = np.ones(len(g), bool)
         if s.M is not None: g = (g - s.M[1]) @ s.M[0] + s.M[1]
@@ -53,7 +53,7 @@ class Clay:
         j, k = int(round((y - s.lo[1]) / s.h)), int(round((z - s.lo[2]) / s.h)); c = s.D[:, j, k]; i = np.where(c < 0)[0]; i = i[i * s.h + s.lo[0] < x0]; return float(i.max() * s.h + s.lo[0]) if len(i) else 0.
     def solid(s, P, T, cut, k):                                              # closed mesh (clay coordinates) joined to the clay where cut(points) is negative
         P = np.asarray(P, np.float64); a = np.clip(np.floor((P.min(0) - s.lo) / s.h).astype(int) - 6, 0, s.n); b = np.clip(np.ceil((P.max(0) - s.lo) / s.h).astype(int) + 6, 0, s.n)
-        g = vdb.FloatGrid.createLevelSetFromPolygons(((P - s.lo) / s.h - a).astype(np.float32), triangles=T.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=7.0); d = np.full(b - a, 7., np.float32); g.copyToArray(d); d *= s.h
+        g = vdb.FloatGrid.createLevelSetFromPolygons(((P - s.lo) / s.h - a).astype(np.float32), triangles=T.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=float(max(7, round(.022 / s.h)))); d = np.full(b - a, float(max(7, round(.022 / s.h))), np.float32); g.copyToArray(d); d *= s.h
         sl = tuple(slice(i, j) for i, j in zip(a, b)); q = np.stack(np.meshgrid(*[np.arange(i, j, dtype=np.float32) * s.h + l for i, j, l in zip(a, b, s.lo)], indexing='ij'), -1); s._put(sl, np.maximum(d, cut(q)), k, '+'); return s
     def mesh(s):
         g = vdb.FloatGrid(); g.background = .2; g.copyFromArray(s.D); v, q = g.convertToQuads(0.0); return v * s.h + s.lo, q
@@ -133,9 +133,9 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     for q in (-1, 1): C.ell(H(.0742, q * .0345, .1050), (.0122, .0122, .0122), .0015)                                                                     # eyeballs
     tip = {'h': .112, 'm': .1125, 'r': .111, 'k': .112}[who]
     if who == 'h': C.slab(H(tip - .004, 0, .0570), (.0085, .0165, .0082), .003, .002)
-    if who == 'm': [C.cone(H(tip - .001, q * .003, .0590), H(tip - .013, q * .034, .0500), .0085, .0040, .003) for q in (-1, 1)]
+    if who == 'm': [C.cone(H(tip - .001, q * .003, .0590), H(tip - .016, q * .034, .0515), .0070, .0036, .003) for q in (-1, 1)]
     if who == 'k': [C.cone(H(tip - .001, q * .003, .0585), H(tip - .009, q * .025, .0530), .0078, .0050, .003) for q in (-1, 1)]
-    age = {'h': .0030, 'm': .0042, 'r': .0022, 'k': .0034}[who]; A2 = lambda f, xm: (lambda g: f(np.abs((g - o)[:, 1]), (g - o)[:, 2]) * ((g - o)[:, 0] > xm))
+    age = {'h': .0021, 'm': .0032, 'r': .0014, 'k': .0024}[who]; A2 = lambda f, xm: (lambda g: f(np.abs((g - o)[:, 1]), (g - o)[:, 2]) * ((g - o)[:, 0] > xm))
     C.relief(A2(_line([(.021, .076), (.031, .058), (.034, .034)], .0016, .0024), .05), -age, deep=.03); C.relief(A2(_line([(.022, .092), (.034, .087), (.045, .091)], .0014, .0022), .05), -age * .8, deep=.03)
     C.relief(A2(_line([(.018, .1175), (.034, .1200), (.050, .1130)], .0026, .0024), .05), .0020, deep=.03); C.relief(A2(_line([(.020, .0955), (.034, .0925), (.047, .0965)], .0022, .0026), .05), age * .55, deep=.03)   # heavy lids, bags
     C.relief(lambda g: np.maximum(0, np.sin((g - o)[:, 2] * 560)) ** 4 * ((g - o)[:, 0] > .06) * _st(.145, .150, (g - o)[:, 2]) * (1 - _st(.172, .180, (g - o)[:, 2])) * (np.abs((g - o)[:, 1]) < .045), -age * .5, deep=.03)
