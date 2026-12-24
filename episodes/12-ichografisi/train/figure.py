@@ -160,7 +160,7 @@ def outfit(kind, B, D, H, k):
         else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.070, .970)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
 def blankhead(W, h=.0025):
-    c = '/home/user/ep12/hbm/blank2.npz'
+    c = '/home/user/ep12/hbm/blank3.npz'
     if os.path.exists(c): d = np.load(c); return d['v'].astype(float), d['f'], d['w']
     try: import openvdb as vdb
     except ImportError: import pyopenvdb as vdb
@@ -172,8 +172,8 @@ def blankhead(W, h=.0025):
         r = int(3 * s) + 1; k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
         for ax in range(3): B = np.pad(A, [(r, r) if i == ax else (0, 0) for i in range(3)], mode='edge'); A = sum(k[j] * np.take(B, np.arange(j, j + A.shape[ax]), axis=ax) for j in range(2 * r + 1))
         return A
-    a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .021) ** 4), np.exp(-((Z - 1.572) / .017) ** 4) * (np.abs(y)[None, :, None] > .014)) * _st(.02, .05, X); w = np.maximum(w, .35)
-    m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); wt = _smooth(wt, _edges(q), 40); np.savez(c, v=v, f=q, w=wt); return v, q, wt
+    a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .026) ** 2), np.exp(-((Z - 1.572) / .019) ** 2) * _st(.006, .022, np.abs(y))[None, :, None]) * _st(.02, .05, X); w = .5 + .5 * w
+    m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; v = _smooth(v, _edges(q), 14); t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); wt = _smooth(wt, _edges(q), 40); np.savez(c, v=v, f=q, w=wt); return v, q, wt
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
     W = _weights(); D, H = pose(p, size); 
