@@ -151,26 +151,29 @@ def outfit(kind, B, D, H, k):
         add('collar', 'cloth', collar(D, H, k, [(.007, -.022), (.007, .024), (.009, .031), (.013, .033), (.017, .029), (.021, .010), (.027, -.012), (.0275, -.015), (.024, -.015)], .10, 1.392, 1.448))
     else:
         add('shirt', 'shirt', B.patch([(0, 1.125), (.050, 1.23), (.062, 1.33), (.056, 1.392), (-.056, 1.392), (-.062, 1.33), (-.050, 1.23)], .0015)); add('blade', 'dark', B.patch([(-.011, 1.350), (.011, 1.350), (.025, 1.16), (0, 1.115), (-.025, 1.16)], .004, base=.0015)); add('knot', 'dark', B.patch([(-.017, 1.385), (.017, 1.385), (.011, 1.347), (-.011, 1.347)], .008, base=.002))
-        add('scollar', 'shirt', collar(D, H, k, [(.004, -.022), (.004, .022), (.006, .028), (.009, .029), (.012, .024), (.016, .000), (.020, -.018)], .24, 1.392, 1.452))
-        lap = [(.000, 1.098), (.046, 1.165), (.096, 1.258), (.108, 1.300), (.070, 1.312), (.064, 1.352), (.046, 1.352), (.042, 1.262), (.014, 1.160)]; both('lapel', 'cloth', lap, .006, base=.002)
-        both('ucollar', 'cloth', [(.052, 1.330), (.060, 1.318), (.106, 1.322), (.100, 1.362), (.086, 1.392), (.060, 1.402)], .007, base=.002); add('collar', 'cloth', collar(D, H, k, [(.010, -.018), (.010, .012), (.013, .018), (.018, .018), (.022, .012), (.030, -.014), (.036, -.030), (.037, -.033), (.032, -.033)], 1.02, 1.398, 1.450))
+        add('scollar', 'shirt', collar(D, H, k, [(.004, -.022), (.004, .022), (.006, .028), (.009, .029), (.012, .025), (.016, .002), (.021, -.026)], .24, 1.392, 1.452))
+        lap = [(.000, 1.098), (.046, 1.165), (.096, 1.258), (.110, 1.306), (.084, 1.320), (.090, 1.362), (.062, 1.382), (.048, 1.360), (.042, 1.262), (.014, 1.160)]; both('lapel', 'cloth', lap, .006, base=.002)
+        add('collar', 'cloth', collar(D, H, k, [(.010, -.018), (.010, .012), (.013, .018), (.018, .018), (.022, .012), (.030, -.014), (.036, -.030), (.037, -.033), (.032, -.033)], .62, 1.398, 1.450))
         if kind == 'double':
             add('front', 'cloth', B.patch([(-.066, .815), (-.040, .815), (-.040, 1.095), (-.050, 1.150), (-.070, 1.115)], .0035)); [add('b', 'metal', B.button(y, z, .009)) for y in (-.052, .052) for z in (1.082, 1.000, .918)]
             both('flap', 'cloth', [(.085, .925), (.165, .930), (.165, .965), (.085, .960)], .0045); add('badge', 'metal', B.button(.100, 1.205, .015, .003))
         else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.070, .970)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
 def blankhead(W, h=.0025):
-    c = '/home/user/ep12/hbm/blank1.npz'
+    c = '/home/user/ep12/hbm/blank2.npz'
     if os.path.exists(c): d = np.load(c); return d['v'].astype(float), d['f'], d['w']
     try: import openvdb as vdb
     except ImportError: import pyopenvdb as vdb
-    lo = np.array([-.14, -.105, 1.350]); n = np.ceil((np.array([.17, .105, 1.73]) - lo) / h).astype(int); hw = 16.; g = vdb.FloatGrid.createLevelSetFromPolygons(((_V - lo) / h).astype(np.float32), quads=_F.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=hw); A = np.full(n, hw, np.float32); g.copyToArray(A)
+    lo = np.array([-.14, -.105, 1.350]); n = np.ceil((np.array([.205, .105, 1.73]) - lo) / h).astype(int); hw = 16.; g = vdb.FloatGrid.createLevelSetFromPolygons(((_V - lo) / h).astype(np.float32), quads=_F.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=hw); A = np.full(n, hw, np.float32); g.copyToArray(A)
+    X3, Y3, Z3 = np.meshgrid(*[np.arange(m) * h + l for m, l in zip(n, lo)], indexing='ij')
+    for c0, r0 in (((.098, 0, 1.503), (.040, .034, .026)), ((.105, .034, 1.572), (.020, .017, .012)), ((.105, -.034, 1.572), (.020, .017, .012))):  # fill the mouth and the sockets
+        q = np.sqrt(((X3 - c0[0]) / r0[0]) ** 2 + ((Y3 - c0[1]) / r0[1]) ** 2 + ((Z3 - c0[2]) / r0[2]) ** 2); A = np.minimum(A, (q - 1) * min(r0) / h).astype(np.float32)
     def blur(A, s):
         r = int(3 * s) + 1; k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
         for ax in range(3): B = np.pad(A, [(r, r) if i == ax else (0, 0) for i in range(3)], mode='edge'); A = sum(k[j] * np.take(B, np.arange(j, j + A.shape[ax]), axis=ax) for j in range(2 * r + 1))
         return A
-    a, b = blur(A, 1.5), blur(A, 4.6); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .017) ** 2), .95 * np.exp(-((Z - 1.572) / .013) ** 2) * (np.abs(y)[None, :, None] > .014)) * _st(.02, .05, X); w = np.maximum(w, .35)
-    m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); np.savez(c, v=v, f=q, w=wt); return v, q, wt
+    a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .021) ** 4), np.exp(-((Z - 1.572) / .017) ** 4) * (np.abs(y)[None, :, None] > .014)) * _st(.02, .05, X); w = np.maximum(w, .35)
+    m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); wt = _smooth(wt, _edges(q), 40); np.savez(c, v=v, f=q, w=wt); return v, q, wt
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
     W = _weights(); D, H = pose(p, size); 
@@ -185,5 +188,8 @@ def figure(kind, p, size, table=None, cache=None):
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
         x = _smooth(_rimsmooth(x, f), _edges(f), 3, .8)
         if table: q = (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
+        if n == 'jacket':                                                # calm the front, where things are sewn on
+            y0, z0 = np.abs(_V[i, 1]), _V[i, 2]; fr = (_V[i, 0] > .02) * _st(1.07, 1.12, z0) * (1 - _st(1.36, 1.40, z0)); x = _smooth(x, _edges(f), 14, .55 * fr * (1 - _st(.14, .18, y0)))
+            if kind != 'uniform': x = _smooth(x, _edges(f), 60, fr * (1 - _st(.055, .11, y0)))
         X[n] = (x, f, i, P0); out.append((n, 'cloth', x, f))
     x, f, i, P0 = X['jacket']; return out + outfit(kind, Bind(_rimsmooth(P0, f), f, x), D, H, size)
