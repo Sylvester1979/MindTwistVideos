@@ -19,7 +19,7 @@ for f in range(NF):
     setcam(f); m = Matrix.LocRotScale(cam.location, cam.rotation_euler, None); fpx = cam.data.lens / 36 * max(RW, RH); rows.append([*m.translation, *m.col[0][:3], *m.col[1][:3], *(-m.col[2])[:3], fpx])
 np.array(rows, np.float32).tofile(os.path.join(OD, 'cam.f32'))
 S.view_layers[0].use_pass_z = True; S.use_nodes = True; nt = S.node_tree; nt.nodes.clear(); rl = nt.nodes.new('CompositorNodeRLayers'); co_ = nt.nodes.new('CompositorNodeComposite'); fo = nt.nodes.new('CompositorNodeOutputFile'); nt.links.new(rl.outputs['Image'], co_.inputs[0]); nt.links.new(rl.outputs['Depth'], fo.inputs[0])
-fo.base_path = OD; fo.format.file_format = 'OPEN_EXR'; fo.format.color_mode = 'BW'; fo.format.color_depth = '32'; fo.format.exr_codec = 'ZIP'; fo.file_slots[0].path = 'z'
+fo.base_path = OD; fo.format.file_format = 'OPEN_EXR'; fo.format.color_mode = 'RGB'; fo.format.color_depth = '32'; fo.format.exr_codec = 'ZIP'; fo.file_slots[0].path = 'z'
 if len(a) > 6 and a[6] == 'cam': print('CAM ONLY'); sys.exit()
 for f in sorted(set(list(range(0, NF, STEP)) + [NF - 1])):
     p = os.path.join(OD, f'k{f:04d}.png')
