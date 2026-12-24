@@ -1,7 +1,7 @@
 """blender -b -P shot.py -- out.png view width height samples   (views: ref wide seat mic plan gear reels)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT, VIEW, RW, RH, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]), int(argv[4])
-PEOPLE = VIEW.startswith('men'); GRAINS, FLIP = 150000, 1
+PEOPLE = VIEW.startswith('men'); GRAINS, FLIP = 230000, 1
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).read())
 if PEOPLE:
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'men.py')).read())

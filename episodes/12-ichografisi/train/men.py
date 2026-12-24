@@ -7,14 +7,18 @@ def _head(who):                                                         # head f
     d = np.load(_HB + 'body.npz'); v = d['v'].astype(np.float32); x, y, z = -v[:, 1] - .045, v[:, 0].copy(), v[:, 2] - 1.465; T = d['t'][(z[d['t']] > -.16).all(1)] if False else d['t']
     jaw, face, wide, brow, nose = {'h': (1.00, 1.00, 1.02, .002, .004), 'm': (.94, 1.05, .97, .003, .006), 'r': (1.05, .97, 1.04, .001, .002), 'k': (1.10, 1.01, 1.04, .003, .003)}[who]
     st = lambda a, b, q: (lambda t: t * t * (3 - 2 * t))(np.clip((q - a) / (b - a), 0, 1)); lo = st(-.03, .0, z) * (1 - st(.03, .085, z)); y *= wide * (1 + (jaw - 1) * 1.3 * lo); x += brow * np.exp(-((z - .128) / .010) ** 2) * (x > .07) * np.exp(-(y / .05) ** 4)
-    x += nose * np.exp(-((z - .080) / .016) ** 2 - (y / .013) ** 2) * (x > .09); z = np.where(z > -.02, (z + .02) * face - .02, z); return np.stack([x, y, z], 1), T
+    br, ck, sk = {'h': (.0045, .006, .003), 'm': (.0060, .000, .000), 'r': (.0030, .007, .004), 'k': (.0050, .007, .003)}[who]; x += br * np.exp(-(y / .0085) ** 2) * st(.070, .082, z) * (1 - st(.116, .134, z)) * (x > .06)
+    y += np.sign(y) * ck * np.exp(-((z - .036) / .022) ** 2) * st(.0, .03, x) * st(.02, .045, np.abs(y)); x += sk * np.exp(-((z + .012) / .016) ** 2 - (y / .035) ** 2) * (x > .02)
+    x += nose * np.exp(-((z - .080) / .016) ** 2 - (y / .013) ** 2) * (x > .09) if False else nose * np.exp(-((z - .078) / .011) ** 2 - (y / .012) ** 2) * (x > .085); y *= 1 + .16 * np.exp(-((z - .073) / .008) ** 2) * (np.abs(y) < .024) * (x > .085)
+    x += 0 * np.exp(-((z - .080) / .016) ** 2 - (y / .013) ** 2) * (x > .09); z = np.where(z > -.02, (z + .02) * face - .02, z); return np.stack([x, y, z], 1), T
 _HAND = np.load(_HB + 'hand.npz'); _HV, _HT = _HAND['v'].astype(np.float32), _HAND['t']
 def _rot(yaw, pitch, roll=0): return np.array(Euler((roll, pitch, yaw), 'XYZ').to_matrix(), np.float32)
 def _n3(p, f, s):                                                      # cheap smooth noise from sines
     a, b, c = p[..., 0] * f + s, p[..., 1] * f + 1.7 * s, p[..., 2] * f + 2.3 * s
     return (np.sin(a + 1.3 * np.sin(b * 1.1 + c)) + np.sin(b * 1.3 + 1.1 * np.sin(c * .9 + a)) + np.sin(c * 1.2 + 1.2 * np.sin(a * .8 + b))) / 3
+def _u(q): return q / np.linalg.norm(q)
 class Clay:
-    def __init__(s, lo, hi, h=.0040):
+    def __init__(s, lo, hi, h=.0035):
         s.lo, s.h = np.array(lo, np.float32), h; s.n = np.ceil((np.array(hi) - lo) / h).astype(int); s.D = np.full(s.n, .2, np.float32); s.M = None
     def frame(s, R=None, o=None): s.M = None if R is None else (np.asarray(R, np.float32), np.asarray(o, np.float32)); return s
     def w(s, p): p = np.asarray(p, np.float32); return p if s.M is None else s.M[0] @ (p - s.M[1]) + s.M[1]
@@ -26,10 +30,10 @@ class Clay:
         D = s.D[sl]
         if op == '+': q = np.clip(.5 + .5 * (D - d) / k, 0, 1); s.D[sl] = D * (1 - q) + d * q - k * q * (1 - q)
         else: q = np.clip(.5 - .5 * (D + d) / k, 0, 1); s.D[sl] = D * (1 - q) - d * q + k * q * (1 - q)
-    def cone(s, a, b, ra, rb, k=.02, flat=(1, 1, 1), op='+'):            # capsule with two radii, optionally squashed
+    def cone(s, a, b, ra, rb, k=.02, flat=(1, 1, 1), op='+', end=None):            # capsule with two radii, optionally squashed
         a, b = s.w(a), s.w(b); f = np.array(flat, np.float32); m = max(ra, rb) * max(1, *f) + 3 * k + .02; c = (a + b) / 2; sl, g = s._box(c, np.abs(b - a) / 2 + m)
         if sl is None: return s
-        p = (g - a) / f; ba = (b - a) / f; t = np.clip((p @ ba) / max(1e-9, ba @ ba), 0, 1); d = np.linalg.norm(p - t[..., None] * ba, axis=-1) - (ra + (rb - ra) * t); s._put(sl, d * f.min(), k, op); return s
+        p = (g - a) / f; ba = (b - a) / f; t = np.clip((p @ ba) / max(1e-9, ba @ ba), 0, 1); d = np.linalg.norm(p - t[..., None] * ba, axis=-1) - (ra + (rb - ra) * t); d = d * f.min(); d = d if end is None else np.maximum(d, (g - np.asarray(end[0], np.float32)) @ np.asarray(end[1], np.float32)); s._put(sl, d, k, op); return s
     def ell(s, c, r, k=.02, op='+', R=None):
         c = s.w(c); r = np.array(r, np.float32); sl, g = s._box(c, np.full(3, r.max() + 3 * k + .02))
         if sl is None: return s
@@ -114,15 +118,15 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
         for i in range(3): C.relief(F(lambda y, z, i=i: 1 - _st(.0010, .0022, np.abs(y - .082 - i * .020) + 9 * ((z < 1.014 + up) | (z > 1.032 + up)))), -.004, fx)
     # arms and hands
     for s, h in zip((-1, 1), hands or (((.20, -.27, .795), (.42, -.12, .815), (1, .25, -.05)), ((.20, .27, .795), (.42, .12, .815), (1, -.25, -.05)))):
-        el, wr, fd = [np.array(q, float) for q in h[:3]]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .067, .056, .04); C.cone(el, wr, .057, .047, .03); u = (wr - el) / np.linalg.norm(wr - el); ua = (el - sh) / np.linalg.norm(el - sh)
+        el, wr, fd = [np.array(q, float) for q in h[:3]]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .067, .056, .04); C.cone(el, wr, .057, .050, .03, end=(wr, _u(wr - el))); u = (wr - el) / np.linalg.norm(wr - el); ua = (el - sh) / np.linalg.norm(el - sh)
         def sleeve(g, a=sh, b=el, c=wr, u=u, v=ua):                      # rings of folds, tight at the elbow
             t1, t2 = (g - a) @ v, (g - b) @ u; L1, L2 = np.linalg.norm(b - a), np.linalg.norm(c - b); d1 = np.linalg.norm(g - a - np.clip(t1, 0, L1)[:, None] * v, axis=1); d2 = np.linalg.norm(g - b - np.clip(t2, 0, L2)[:, None] * u, axis=1); m = (np.minimum(d1, d2) < .085) * 1.
             e = np.linalg.norm(g - b, axis=1); w1 = np.maximum(0, np.sin(e * 95 + 2.2 * np.sin(g[:, 1] * 40 + g[:, 2] * 33 + seed))) ** 1.6; return m * w1 * (1 - _st(.05, .20, e)) + .45 * m * np.maximum(0, np.sin((t1 * 30 + g[:, 0] * 24 + g[:, 2] * 18))) ** 2 * (d1 < d2)
         C.relief(sleeve, .0085)
-        C.cone(wr - u * .075, wr - u * .004, .0505, .0520, .004); C.cone(wr - u * .012, wr + u * .008, .038, .036, .004)   # cuff, shirt
+        C.cone(wr - u * .080, wr, .0555, .0565, .002, end=(wr + u * .004, u)); C.cone(wr - u * .03, wr, .040, .040, .002, end=(wr + u * .016, u))   # cuff, shirt
         f = fd / np.linalg.norm(fd); pn = np.array(h[3] if len(h) > 3 else (0, 0, -1), float); pn -= f * (pn @ f); pn /= np.linalg.norm(pn); X = np.cross(f, pn); hv = _HV.copy(); ht = _HT
         if s > 0: hv[:, 0] *= -1; ht = ht[:, ::-1]                          # the mesh is a right hand
-        C.solid(wr + (hv * 1.02) @ np.stack([X, pn, -f]), ht, lambda q, w=wr, f=f: -((q - w) @ f) - .035, .008)
+        C.solid(wr + (hv * 1.02) @ np.stack([X, pn, -f]), ht, lambda q, w=wr, f=f: -((q - w) @ f) + .004, .003)
     # head
     o = np.array(B(.040, 0, 1.172 + up)); BODY = C; C = Clay(o - (.165, .165, .085), o + (.175, .165, .275), .0016); C.frame(_rot(hyaw, hpitch), o); H = lambda x, y, z: (o[0] + x, y, o[2] + z)
     hv, ht = _head(who); C.solid(o + hv @ C.M[0].T, ht, lambda q: -((q - o) @ C.M[0])[..., 2] - .062, .004)
@@ -131,24 +135,26 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     if who == 'h': C.slab(H(tip - .004, 0, .0570), (.0085, .0165, .0082), .003, .002)
     if who == 'm': [C.cone(H(tip - .001, q * .003, .0590), H(tip - .013, q * .034, .0500), .0085, .0040, .003) for q in (-1, 1)]
     if who == 'k': [C.cone(H(tip - .001, q * .003, .0585), H(tip - .009, q * .025, .0530), .0078, .0050, .003) for q in (-1, 1)]
-    age = {'h': .0020, 'm': .0036, 'r': .0014, 'k': .0026}[who]; A2 = lambda f, xm: (lambda g: f(np.abs((g - o)[:, 1]), (g - o)[:, 2]) * ((g - o)[:, 0] > xm))
+    age = {'h': .0030, 'm': .0042, 'r': .0022, 'k': .0034}[who]; A2 = lambda f, xm: (lambda g: f(np.abs((g - o)[:, 1]), (g - o)[:, 2]) * ((g - o)[:, 0] > xm))
     C.relief(A2(_line([(.021, .076), (.031, .058), (.034, .034)], .0016, .0024), .05), -age, deep=.03); C.relief(A2(_line([(.022, .092), (.034, .087), (.045, .091)], .0014, .0022), .05), -age * .8, deep=.03)
+    C.relief(A2(_line([(.018, .1175), (.034, .1200), (.050, .1130)], .0026, .0024), .05), .0020, deep=.03); C.relief(A2(_line([(.020, .0955), (.034, .0925), (.047, .0965)], .0022, .0026), .05), age * .55, deep=.03)   # heavy lids, bags
     C.relief(lambda g: np.maximum(0, np.sin((g - o)[:, 2] * 560)) ** 4 * ((g - o)[:, 0] > .06) * _st(.145, .150, (g - o)[:, 2]) * (1 - _st(.172, .180, (g - o)[:, 2])) * (np.abs((g - o)[:, 1]) < .045), -age * .5, deep=.03)
     for q in (-1, 1): C.cone(H(.0985, q * .013, .1300), H(.0815, q * .049, .1315), .0040, .0026, .003)
     # hair: a layer on the skull, combed
     top = {'h': .184, 'm': .190, 'r': .205, 'k': .182}[who]; side = {'h': .058, 'm': .050, 'r': .046, 'k': .056}[who]; side = -.012 if who == 'r' else .012 if who == 'k' else .020
     def hair(g):
-        x, y, z = (g - o).T; line = np.where(x > side, top + (np.abs(y) - .03) * -.35 * (np.abs(y) > .03), .085 + .035 * _st(-.02, side, x)); return _st(line - .004, line + .003, z + .0022 * np.sin(y * 900 + x * 700)) * (z > .02) * (1 - (np.abs(y) > .0775) * (z < .127) * (x > -.035))
+        x, y, z = (g - o).T; line = np.where(x > side, top + (np.abs(y) - .03) * -.35 * (np.abs(y) > .03), .085 + .035 * _st(-.02, side, x)); return _st(line - .004, line + .003, z + .0030 * _n3(g - o, 260, seed)) * (z > .02) * (1 - (np.abs(y) > .0775) * (z < .127) * (x > -.035))
     C.relief(lambda g: hair(g) * (.55 + .9 * _st(.13, .20, (g - o)[:, 2])), {'h': .0105, 'm': .0085, 'r': .0050, 'k': .0085}[who], deep=.05)
     comb = {'h': lambda x, y, z: np.sin(x * 520 + y * 170 + 2.0 * np.sin(y * 60)), 'm': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 50)), 'r': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 60)), 'k': lambda x, y, z: np.sin(y * 600 + x * 160)}[who]
     C.relief(lambda g: hair(g) * comb(*((g - o).T)), .0014, deep=.05)
     if who == 'h':                                                       # parted on his right, the lock falls over the forehead to his left
         C.relief(lambda g: _line([(-.046, .150), (-.044, .235)], .0016, .002)(*(((g - o).T)[1:])) * (((g - o)[:, 0]) > -.03), -.006, deep=.05)
-        for a, b, ra, rb in (((.030, -.030, .222), (.078, .012, .196), .013, .012), ((.078, .012, .196), (.082, .046, .160), .012, .0065), ((.040, .000, .224), (.076, .034, .192), .012, .010), ((.076, .034, .192), (.066, .060, .160), .010, .005)): C.cone(H(*a), H(*b), ra, rb, .007, (.8, 1, 1))
+        fl = _poly([(-.040, .212), (.030, .216), (.062, .196), (.069, .160), (.060, .146), (.050, .160), (.030, .178), (.000, .186), (-.036, .192)], .003); sw = lambda y, z: .75 + .25 * np.sin((y * .85 + z * .6) * 620 + 3 * np.sin(z * 60))
+        C.relief(lambda g: (lambda q: fl(q[:, 1], q[:, 2]) * sw(q[:, 1], q[:, 2]) * (q[:, 0] > .02))(g - o), .0085, deep=.05); C.relief(lambda g: (lambda q: _st(-.050, -.020, q[:, 1]) * (1 - _st(.03, .075, q[:, 1])) * _st(.17, .20, q[:, 2]))(g - o), .0060, deep=.05)
     def dark(v):
         g = (v - o) @ C_M; h = np.where(np.linalg.norm(g - (0, 0, .11), axis=1) < .16, hair(v2(g)), 0); x, y, z = g.T
         ms = {'h': (.0165, .0082, 0), 'm': (.034, .0052, .24), 'k': (.024, .0058, .14), 'r': (0, 0, 0)}[who]; mu = (1 - _st(ms[0] - .002, ms[0] + .001, np.abs(y))) * (1 - _st(ms[1] - .002, ms[1] + .0015, np.abs(z - .0585 + ms[2] * np.abs(y)))) * (x > .085) * (x < .125) * (.8 if who == 'h' else .55)
-        br = (1 - _st(.0015, .0055, np.abs(z - .1300 - .10 * np.minimum(np.abs(y), .034) + .0022))) * _st(.010, .015, np.abs(y)) * (1 - _st(.040, .050, np.abs(y))) * (x > .065) * {'h': .75, 'm': .45, 'r': .6, 'k': .55}[who]; lock = (np.hypot(y - (.045 if who == 'h' else 9), (z - .170) * .7) < .028) & (x > .055) & (z > .150)
+        br = (1 - _st(.0015, .0055, np.abs(z - .1300 - .10 * np.minimum(np.abs(y), .034) + .0022))) * _st(.010, .015, np.abs(y)) * (1 - _st(.040, .050, np.abs(y))) * (x > .065) * {'h': .75, 'm': .45, 'r': .6, 'k': .55}[who]; lock = fl(y, z) * (x > .02) if who == 'h' else 0 * x
         bt = (v[:, 2] < (.445 if uni else .075)) & (v[:, 0] > .33); bl = uni & (np.abs(v[:, 2] - .815) < .022) & (np.abs(v[:, 1]) < .235) & (v[:, 0] < .27)
         return np.maximum.reduce([h, mu, br, lock * 1., bt * .75, bl * .75]).astype(np.float32)
     C_M = C.M[0].copy(); v2 = lambda g: g + o
@@ -179,7 +185,12 @@ M['sand'] = sandmat(); M['sandd'] = mat('sand_dark', (.060, .026, .015), .8); CU
 def seatman(who, x, y, r, **k):
     v, q, dk = man(who, **k); c, s = cos(r), sin(r); rng = np.random.default_rng(k.get('seed', 1)); a = v[q]; ar = np.linalg.norm(np.cross(a[:, 2] - a[:, 0], a[:, 3] - a[:, 1]), axis=1); i = rng.choice(len(q), GRAINS, p=ar / ar.sum()); u = rng.random((GRAINS, 2)); A = a[i]
     pt = (A[:, 0] * ((1 - u[:, :1]) * (1 - u[:, 1:])) + A[:, 1] * (u[:, :1] * (1 - u[:, 1:])) + A[:, 2] * u + 0 * A[:, 3]) if False else A[:, 0] * (1 - u[:, :1]) * (1 - u[:, 1:]) + A[:, 1] * u[:, :1] * (1 - u[:, 1:]) + A[:, 2] * u[:, :1] * u[:, 1:] + A[:, 3] * (1 - u[:, :1]) * u[:, 1:]
-    T = lambda p: np.stack([x + p[:, 0] * c - p[:, 1] * s, y + p[:, 0] * s + p[:, 1] * c, p[:, 2] + .011], 1); ob = tomesh(T(v), q[:, ::FLIP], 'sand', 'man_' + who); at = ob.data.attributes.new('dark', 'FLOAT', 'POINT'); at.data.foreach_set('value', dk); d = dk[q[i, 0]] > .5; grains(T(pt[~d]), .00085, 'sand', rng); grains(T(pt[d]), .00085, 'sandd', rng)
+    T = lambda p: np.stack([x + p[:, 0] * c - p[:, 1] * s, y + p[:, 0] * s + p[:, 1] * c, p[:, 2] + .011], 1); ob = tomesh(T(v), q[:, ::FLIP], 'sand', 'man_' + who); at = ob.data.attributes.new('dark', 'FLOAT', 'POINT'); at.data.foreach_set('value', dk); d = dk[q[i, 0]] > .5; hdz = pt[:, 2] > {'h': 1.172, 'm': 1.227, 'r': 1.172, 'k': 1.207}[who]; gr = lambda k, rr, m: grains(T(pt[k]), rr, m, rng) if k.any() else None
+    gr(~d & ~hdz, .00135, 'sand'); gr(d & ~hdz, .00125, 'sandd'); gr(~d & hdz, .00062, 'sand'); gr(d & hdz, .00075, 'sandd')
+    w = _n3(pt, 17, k.get('seed', 1) + 9) * .6 + _n3(pt, 60, 4) * .4; e = np.where((w > .20) & (pt[:, 0] < .10) & (pt[:, 2] > .70) & (pt[:, 2] < 1.19))[0]; e = e[rng.random(len(e)) < .55]; L = rng.exponential(.030, len(e))[:, None]; dr = np.array([-.75, 0, .45]) + .22 * rng.normal(size=(len(e), 3)) + .5 * np.stack([0 * L[:, 0], _n3(pt[e], 9, 2), _n3(pt[e], 11, 7)], 1)
+    grains(T(pt[e] + dr * L), .0011, 'sand', rng)
+    for h in (k.get('hands') or ()):
+        el = np.array(h[0], float); m = 3800; t = rng.random(m) ** .8; grains(T(np.stack([el[0] + rng.normal(0, .004 + .010 * t), el[1] + rng.normal(0, .004 + .010 * t), (el[2] - .05) * (1 - t)], 1)), .0010, 'sand', rng)
     # sand run off him: heaps at the feet, a scatter around
     for j, (px, py, rr, hh) in enumerate(((.52, -.15, .17, .055), (.50, .17, .15, .045), (.20, 0, .30, .040), (-.08, -.22, .14, .035))): a, b = x + px * c - py * s, y + px * s + py * c; pv, pq = pile(a, b, .013, rr, hh, j + 3 * k.get('seed', 1)); tomesh(pv, pq, 'sand', 'pile')
     n = 26000; d = rng.gamma(1.6, .13, n); t = rng.random(n) * 2 * pi; grains(np.stack([x + (.30 + d * np.cos(t)) * c - d * np.sin(t) * s, y + (.30 + d * np.cos(t)) * s + d * np.sin(t) * c, np.full(n, .0135)], 1), .0011, 'sand', rng)
