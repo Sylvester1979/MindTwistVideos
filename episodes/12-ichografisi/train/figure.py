@@ -1,7 +1,7 @@
 """Grey stand-ins, as documentaries use them: an anatomical body (Blender Studio Human Base Meshes, CC0), boned, posed, dressed, one matt grey.
 Local frame: facing +x, his left +y, seat centre at the origin, floor z = 0, metres. Runs inside build.py's namespace."""
 _B = np.load('/home/user/ep12/hbm/body1.npz'); _V = np.stack([-_B['v'][:, 1], _B['v'][:, 0], _B['v'][:, 2]], 1).astype(np.float64); _F = _B['f']
-J = dict(pelvis=(-.02, 0, .93), waist=(-.012, 0, 1.06), chest=(-.012, 0, 1.22), neck=(-.045, 0, 1.415), head=(-.012, 0, 1.505), top=(-.01, 0, 1.69),
+J = dict(pelvis=(-.02, 0, .93), waist=(-.012, 0, 1.06), chest=(-.012, 0, 1.22), neck=(-.010, 0, 1.412), head=(.016, 0, 1.512), top=(.020, 0, 1.69),
          col=(-.02, .03, 1.37), sho=(-.012, .180, 1.322), elb=(-.012, .287, 1.088), mid=(.030, .329, .982), wri=(.070, .371, .878), hnd=(.120, .425, .74), hip=(-.012, .088, .905), kne=(.004, .138, .445), ank=(-.058, .166, .095), toe=(.095, .215, .02))
 BONES = [('pelvis', 'pelvis', 'waist', None), ('spine', 'waist', 'chest', 'pelvis'), ('chest', 'chest', 'neck', 'spine'), ('neck', 'neck', 'head', 'chest'), ('head', 'head', 'top', 'neck')]
 for s in 'LR': BONES += [(n + s, a + s, b + s, p + s if p in ('col', 'arm', 'fore', 'fore2', 'thigh', 'shin') else p) for n, a, b, p in (('col', 'col', 'sho', 'chest'), ('arm', 'sho', 'elb', 'col'), ('fore', 'elb', 'mid', 'arm'), ('fore2', 'mid', 'wri', 'fore'), ('hand', 'wri', 'hnd', 'fore2'), ('thigh', 'hip', 'kne', 'pelvis'), ('shin', 'kne', 'ank', 'thigh'), ('foot', 'ank', 'toe', 'shin'))]
@@ -31,7 +31,7 @@ def pose(p, size):
     return D, H
 _WG = None
 def _weights():                                                          # heat weights from Blender, once, kept on disk
-    global _WG; c = '/home/user/ep12/hbm/weights1.npz'
+    global _WG; c = '/home/user/ep12/hbm/weights2.npz'
     if _WG is None and os.path.exists(c): _WG = np.load(c)['w']
     if _WG is None:
         me = bpy.data.meshes.new('b'); me.from_pydata(_V.tolist(), [], _F.tolist()); o = bpy.data.objects.new('b', me); S.collection.objects.link(o); am = bpy.data.armatures.new('a'); ao = bpy.data.objects.new('a', am); S.collection.objects.link(ao); vl = bpy.context.view_layer; vl.objects.active = ao; bpy.ops.object.mode_set(mode='EDIT')
@@ -74,7 +74,7 @@ def garments(W):
     jm = ((isarm & (t < .955)) | (~isarm & (_V[:, 2] > .80) & (hand < .05) & (_V[:, 2] < 1.415 + .030 * _st(.03, -.06, _V[:, 0])) & (hd < .97))); G['jacket'] = (jm, off(trunk, sl))
     leg = W[:, _IX['thighL']] + W[:, _IX['thighR']] + W[:, _IX['shinL']] + W[:, _IX['shinR']] + W[:, _IX['pelvis']]; tm = ~isarm & (hand < .05) & (_V[:, 2] < 1.02) & (_V[:, 2] > .115); G['trousers'] = (tm, off(_smooth(_V, E, 25), .010 + .010 * _st(.75, .5, _V[:, 2])))
     return G
-def dress(W, D, H, k, frames=60, settle=34, table=None, only=None, log=print):
+def dress(W, D, H, k, frames=48, settle=28, table=None, only=None, log=print):
     """returns {'jacket': (V, F), ...} simulated on the seated body, plus the body itself"""
     import time; t0 = time.time(); qs = {n: Matrix(D[n]).to_quaternion() for n in D}; I = Matrix.Identity(3).to_quaternion(); H0 = {n: JJ[a] * k for n, a, b, p in BONES}; st = 16
     def at(t):
@@ -94,10 +94,10 @@ def dress(W, D, H, k, frames=60, settle=34, table=None, only=None, log=print):
     for name, (mask, P) in G.items():
         if only and name not in only: continue
         i, f = _cut(mask); Wg = W[i].copy(); Wg = _smooth(Wg, _edges(f), 6); o = animated(name, P[i], Wg, f); z = _V[i, 2]; ed = _edges(f); cnt = np.unique(np.sort(np.concatenate([f[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0, return_counts=True); rim = np.zeros(len(i), bool); rim[cnt[0][cnt[1] == 1].ravel()] = True
-        pin = np.full(len(i), .02); sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, .03)); g = o.vertex_groups.new(name='pin')
+        pin = np.full(len(i), .02); sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.maximum(pin, (name == 'jacket') * .14 * _st(1.08, 1.22, z) * _st(.13, .06, np.abs(_V[i, 1]))); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, .03)); g = o.vertex_groups.new(name='pin')
         for v in np.unique(pin.round(2)): g.add(np.where(pin.round(2) == v)[0].tolist(), float(v), 'REPLACE')
-        m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 9; c.mass = .5; c.air_damping = 2; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 9; c.bending_stiffness = 14; c.tension_damping = c.compression_damping = 12; c.shear_damping = 8; c.bending_damping = 3; c.vertex_group_mass = 'pin'; c.pin_stiffness = 1.0
-        q = m.collision_settings; q.use_collision = True; q.distance_min = .004; q.collision_quality = 3; q.use_self_collision = True; q.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames + settle
+        m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 7; c.mass = .5; c.air_damping = 2; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 9; c.bending_stiffness = 7; c.tension_damping = c.compression_damping = 12; c.shear_damping = 8; c.bending_damping = 3; c.vertex_group_mass = 'pin'; c.pin_stiffness = 1.0
+        q = m.collision_settings; q.use_collision = True; q.distance_min = .004; q.collision_quality = 3; q.use_self_collision = name == 'jacket'; q.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames + settle
         for h in S.objects:
             if h is not o and h is not body: h.hide_viewport = True
         for fnr in range(1, frames + settle + 1): S.frame_set(fnr)
@@ -134,7 +134,7 @@ def collar(D, H, k, prof, gap, front, back, lift=0., n=96, grow=0.):      # a ba
     b = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); V, F = [], []; th = np.linspace(gap, 2 * pi - gap, n)
     for t in th:
         c = .5 - .5 * cos(t); z0 = front + (back - front) * _st(0, 1, c) + lift; fall = 1 + .35 * _st(.35, 0, min(t - gap, 2 * pi - gap - t) / 1.2)
-        for d, z in prof: zz = z0 + (z if z > 0 else z * fall); o = Vector((-.040 + (zz - 1.415) * .25, 0, min(max(zz, z0 + .004), z0 + .05))); l, nn, i, r = b.ray_cast(o, Vector((cos(t), sin(t), 0))); R = min(r if l else .07, .078); V.append((o.x + cos(t) * (R + d), sin(t) * (R + d), zz))
+        for d, z in prof: zz = z0 + (z if z > 0 else z * fall); zr = min(max(zz, z0 + .004), z0 + .05); o = Vector((.004 + (zr - 1.415) * .5, 0, zr)); l, nn, i, r = b.ray_cast(o, Vector((cos(t), sin(t), 0))); R = min(r if l else .06, .074); V.append((o.x + cos(t) * (R + d), sin(t) * (R + d), zz))
     m = len(prof); F = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]; V = np.array(V) * k; return H['chest'] + (V - JJ['chest'] * k) @ D['chest'].T, F
 def mirror(P): return [(-y, z) for y, z in P][::-1]
 def outfit(kind, B, D, H, k):
@@ -150,15 +150,27 @@ def outfit(kind, B, D, H, k):
         add('ribbon', 'dark', B.patch([(.055, 1.292), (.140, 1.292), (.140, 1.306), (.055, 1.306)], .003))
         add('collar', 'cloth', collar(D, H, k, [(.007, -.022), (.007, .024), (.009, .031), (.013, .033), (.017, .029), (.021, .010), (.027, -.012), (.0275, -.015), (.024, -.015)], .10, 1.392, 1.448))
     else:
-        add('shirt', 'shirt', B.patch([(0, 1.085), (.052, 1.22), (.062, 1.33), (.056, 1.392), (-.056, 1.392), (-.062, 1.33), (-.052, 1.22)], .0015)); add('blade', 'dark', B.patch([(-.011, 1.350), (.011, 1.350), (.026, 1.13), (0, 1.075), (-.026, 1.13)], .004, base=.0015)); add('knot', 'dark', B.patch([(-.017, 1.385), (.017, 1.385), (.011, 1.347), (-.011, 1.347)], .008, base=.002))
+        add('shirt', 'shirt', B.patch([(0, 1.125), (.050, 1.23), (.062, 1.33), (.056, 1.392), (-.056, 1.392), (-.062, 1.33), (-.050, 1.23)], .0015)); add('blade', 'dark', B.patch([(-.011, 1.350), (.011, 1.350), (.025, 1.16), (0, 1.115), (-.025, 1.16)], .004, base=.0015)); add('knot', 'dark', B.patch([(-.017, 1.385), (.017, 1.385), (.011, 1.347), (-.011, 1.347)], .008, base=.002))
         add('scollar', 'shirt', collar(D, H, k, [(.004, -.022), (.004, .022), (.006, .028), (.009, .029), (.012, .024), (.016, .000), (.020, -.018)], .24, 1.392, 1.452))
-        lap = [(.000, 1.055), (.050, 1.135), (.098, 1.255), (.108, 1.300), (.070, 1.312), (.064, 1.352), (.046, 1.352), (.040, 1.255), (.014, 1.125)]; both('lapel', 'cloth', lap, .006, base=.002)
+        lap = [(.000, 1.098), (.046, 1.165), (.096, 1.258), (.108, 1.300), (.070, 1.312), (.064, 1.352), (.046, 1.352), (.042, 1.262), (.014, 1.160)]; both('lapel', 'cloth', lap, .006, base=.002)
         both('ucollar', 'cloth', [(.052, 1.330), (.060, 1.318), (.106, 1.322), (.100, 1.362), (.086, 1.392), (.060, 1.402)], .007, base=.002); add('collar', 'cloth', collar(D, H, k, [(.010, -.018), (.010, .012), (.013, .018), (.018, .018), (.022, .012), (.030, -.014), (.036, -.030), (.037, -.033), (.032, -.033)], 1.02, 1.398, 1.450))
         if kind == 'double':
-            add('front', 'cloth', B.patch([(-.066, .815), (-.040, .815), (-.040, 1.060), (-.052, 1.120), (-.070, 1.075)], .0035)); [add('b', 'metal', B.button(y, z, .009)) for y in (-.052, .052) for z in (1.045, .975, .905)]
+            add('front', 'cloth', B.patch([(-.066, .815), (-.040, .815), (-.040, 1.095), (-.050, 1.150), (-.070, 1.115)], .0035)); [add('b', 'metal', B.button(y, z, .009)) for y in (-.052, .052) for z in (1.082, 1.000, .918)]
             both('flap', 'cloth', [(.085, .925), (.165, .930), (.165, .965), (.085, .960)], .0045); add('badge', 'metal', B.button(.100, 1.205, .015, .003))
-        else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.060), (-.012, 1.060)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.030, .950)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
+        else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.070, .970)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
+def blankhead(W, h=.0025):
+    c = '/home/user/ep12/hbm/blank1.npz'
+    if os.path.exists(c): d = np.load(c); return d['v'].astype(float), d['f'], d['w']
+    try: import openvdb as vdb
+    except ImportError: import pyopenvdb as vdb
+    lo = np.array([-.14, -.105, 1.350]); n = np.ceil((np.array([.17, .105, 1.73]) - lo) / h).astype(int); hw = 16.; g = vdb.FloatGrid.createLevelSetFromPolygons(((_V - lo) / h).astype(np.float32), quads=_F.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=hw); A = np.full(n, hw, np.float32); g.copyToArray(A)
+    def blur(A, s):
+        r = int(3 * s) + 1; k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
+        for ax in range(3): B = np.pad(A, [(r, r) if i == ax else (0, 0) for i in range(3)], mode='edge'); A = sum(k[j] * np.take(B, np.arange(j, j + A.shape[ax]), axis=ax) for j in range(2 * r + 1))
+        return A
+    a, b = blur(A, 1.5), blur(A, 4.6); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .017) ** 2), .95 * np.exp(-((Z - 1.572) / .013) ** 2) * (np.abs(y)[None, :, None] > .014)) * _st(.02, .05, X); w = np.maximum(w, .35)
+    m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); np.savez(c, v=v, f=q, w=wt); return v, q, wt
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
     W = _weights(); D, H = pose(p, size); 
@@ -169,9 +181,9 @@ def figure(kind, p, size, table=None, cache=None):
         if cache: pickle.dump(X, open(cache, 'wb'))
     E = _edges(_F); out = []; hd = W[:, _IX['head']] + .6 * W[:, _IX['neck']]; ft = W[:, _IX['footL']] + W[:, _IX['footR']]
     V = _smooth(_V, E, p.get('blank', 26), np.clip(hd, 0, 1)); V = _smooth(V, E, 40, np.clip(ft * 1.5, 0, 1)); V = V + _norm(V, _F) * (.012 * np.clip(ft * 1.5, 0, 1))[:, None]; V[:, 2] = np.maximum(V[:, 2], -.004); hand = W[:, _IX['handL']] + W[:, _IX['handR']] + W[:, _IX['fore2L']] + W[:, _IX['fore2R']]
-    B = skin(V, W, D, H, size); i, f = _cut((hd > .05) | (hand > .3) | (W[:, _IX['chest']] + W[:, _IX['colL']] + W[:, _IX['colR']] > .5) & (_V[:, 2] > 1.34)); out.append(('skin', 'skin', B[i], f)); i, f = _cut(ft > .25); out.append(('shoes', 'dark', B[i], f))
+    B = skin(V, W, D, H, size); i, f = _cut(hand > .3); out.append(('skin', 'skin', B[i], f)); hv, hf, hw = blankhead(W); out.append(('head', 'skin', skin(hv, hw, D, H, size), hf)); i, f = _cut(ft > .25); out.append(('shoes', 'dark', B[i], f))
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
-        x = _smooth(_rimsmooth(x, f), _edges(f), 5, .8)
+        x = _smooth(_rimsmooth(x, f), _edges(f), 3, .8)
         if table: q = (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
         X[n] = (x, f, i, P0); out.append((n, 'cloth', x, f))
     x, f, i, P0 = X['jacket']; return out + outfit(kind, Bind(_rimsmooth(P0, f), f, x), D, H, size)

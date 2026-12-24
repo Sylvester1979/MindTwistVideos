@@ -1,4 +1,4 @@
-"""blender -b -P fig_make.py -- h|m|r|k   : poses and dresses one man -> /home/user/ep12/fig/<who>.pkl and a grey check sheet. The simulation is kept in <who>_sim.pkl: delete it when the pose or the garment changes"""
+"""blender -b -P fig_make.py -- h|m|r|k   : poses and dresses one man -> /home/user/ep12/fig/<who>.pkl and a grey check sheet. The simulation is kept in <who>_sim2.pkl: delete it when the pose or the garment changes"""
 import sys, os; D0 = os.path.dirname(os.path.abspath(__file__)); WHO = sys.argv[sys.argv.index('--') + 1]
 import bpy, math, numpy as np, pickle
 from mathutils import Vector, Matrix, Euler
@@ -10,7 +10,7 @@ MEN = dict(
     m=('uniform', 1.11, .24, dict(hipx=-.08, pel=-9, sp=(7, 0), ch=(9, -4), nk=(-4, -12), hd=(-4, -24), armR=dict(w=(.40, -.11, .800), f=(.75, .65, -.04), e=(-.3, -.7, -.6)), armL=dict(w=(.36, .15, .800), f=(.80, -.60, -.02), e=(-.3, .7, -.6)))),
     r=('suit', 1.04, .24, dict(hipx=-.07, sp=(11, 0), ch=(12, 4), nk=(-4, 12), hd=(-2, 24), armR=dict(w=(.36, -.15, .797), f=(1, .45, -.03), e=(-.3, -.7, -.6)), armL=dict(w=(.38, .10, .797), f=(.8, -.6, -.03), e=(-.3, .7, -.6)))),
     k=('uniform', 1.09, .24, dict(hipx=-.09, pel=-10, sp=(4, 0), ch=(7, 4), nk=(-3, 12), hd=(-5, 26), armR=dict(w=(.27, -.18, .700), f=(1, .15, -.20), e=(-.5, -.6, -.6)), armL=dict(w=(.37, .15, .800), f=(1, -.45, -.03), e=(-.3, .7, -.6)))))
-kind, size, tb, p = MEN[WHO]; os.makedirs('/home/user/ep12/fig', exist_ok=True); L = figure(kind, p, size, tb, '/home/user/ep12/fig/%s_sim.pkl' % WHO); pickle.dump([(n, m, np.asarray(V, np.float32), [list(map(int, q)) for q in F]) for n, m, V, F in L], open('/home/user/ep12/fig/%s.pkl' % WHO, 'wb'))
+kind, size, tb, p = MEN[WHO]; os.makedirs('/home/user/ep12/fig', exist_ok=True); L = figure(kind, p, size, tb, '/home/user/ep12/fig/%s_sim2.pkl' % WHO); pickle.dump([(n, m, np.asarray(V, np.float32), [list(map(int, q)) for q in F]) for n, m, V, F in L], open('/home/user/ep12/fig/%s.pkl' % WHO, 'wb'))
 for o in list(S.objects): bpy.data.objects.remove(o)
 COL = dict(skin=(.50, .50, .50), cloth=(.30, .30, .30), shirt=(.62, .62, .62), dark=(.14, .14, .14), metal=(.45, .45, .45))
 for n, m, V, F in L:
