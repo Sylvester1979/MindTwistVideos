@@ -6,7 +6,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).
 if PEOPLE:
     import pickle                                       # grey stand-ins, made by fig_make.py
     def grey(n, c, rough=.72, weave=0, spec=.35): M['g_' + n] = mat('g_' + n, (c, c, c * 1.02), rough, spec=spec, sheen=.12 if weave else 0, bump=('noise', weave, .25, .0006) if weave else None)
-    grey('skin', .235); grey('cloth', .105, .86, 900); grey('shirt', .33, .8, 900); grey('dark', .040, .6); grey('metal', .30, .38, 0, .6); CUR = 'men'
+    grey('skin', .235); grey('cloth', .105, .86, 900); grey('shirt', .33, .8, 900); grey('dark', .040, .6); grey('metal', .30, .38, 0, .6); grey('leather', .035, .34, 0, .5); grey('sole', .018, .6); CUR = 'men'
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
     for w_ in who:
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)

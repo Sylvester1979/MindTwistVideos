@@ -51,6 +51,7 @@ def skin(V, W, D, H, k):                                                 # dual 
     r, d = W @ Q, W @ T; n = np.linalg.norm(r, axis=1, keepdims=True); r, d = r / n, d / n; P = V * k; w, u = r[:, :1], r[:, 1:]; R = P + 2 * np.cross(u, np.cross(u, P) + w * P); return R + 2 * (w * d[:, 1:] - d[:, :1] * u + np.cross(u, d[:, 1:]))
 # ---------------------------------------------------------------- clothes: cut from the body at rest, then simulated while he sits down
 from mathutils.bvhtree import BVHTree
+exec(open(os.path.join(D0 if "D0" in globals() else os.path.dirname(os.path.abspath(__file__)), "clay.py")).read())
 _IX = {b[0]: i for i, b in enumerate(BONES)}
 def _norm(V, F):
     a = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); n = np.zeros_like(V); [np.add.at(n, F[:, i], a) for i in range(4)]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
@@ -62,19 +63,33 @@ def _smooth(V, E, it, w=1., fix=None):
 def _cut(mask):                                                          # submesh of the faces whose corners are all in the mask
     f = _F[mask[_F].all(1)]; i = np.unique(f); r = np.full(len(_V), -1); r[i] = np.arange(len(i)); return i, r[f]
 def _st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def _skirt(P, f, i, Wg, rows=11, step=.0095):                            # lengthen the jacket below the hips: a skirt of cloth, split at the front and the back
+    d = np.concatenate([f[:, [a, (a + 1) % 4]] for a in range(4)]); key = {tuple(q) for q in d.tolist()}; hem = [q for q in d.tolist() if (q[1], q[0]) not in key and P[q[0], 2] < .86 and abs(P[q[0], 1]) < .24]; vs = sorted({a for q in hem for a in q}); ix = {a: n for n, a in enumerate(vs)}
+    P = P.copy(); hz = .800; P[vs, 2] = hz; c = P[vs].mean(0); u = P[vs] - c; u[:, 2] = 0; u /= np.linalg.norm(u, axis=1, keepdims=True); n0 = len(P); V, F, I, Wn = [P], [f], [i], [Wg]; pel = np.zeros(Wg.shape[1]); pel[_IX['pelvis']] = 1; prev = np.array(vs)
+    skip = {n for n, (a, b) in enumerate(hem) if P[a, 1] * P[b, 1] <= 0 or min(abs(P[a, 1]), abs(P[b, 1])) < 1e-4 and P[a, 1] + P[b, 1] > 0}
+    for q in range(1, rows + 1):
+        cur = n0 + (q - 1) * len(vs) + np.arange(len(vs)); V.append(P[vs] + u * (.0022 * q) + np.array([0, 0, -step * q])); I.append(i[vs]); t = min(1, q / 4); Wn.append(Wg[vs] * (1 - t) + pel * t); F.append(np.array([[b_, a_, cur[ix[a]], cur[ix[b]]] for n, (a, b) in enumerate(hem) if n not in skip for a_, b_ in [(prev[ix[a]], prev[ix[b]])]])); prev = cur
+    return np.concatenate(V), np.concatenate(F), np.concatenate(I), np.concatenate(Wn)
 def _along(s, a='elb', b='wri'): d = JJ[b + s] - JJ[a + s]; return ((_V - JJ[a + s]) @ d) / (d @ d)
 def _mesh(name, V, F, col=None):
     me = bpy.data.meshes.new(name); me.from_pydata(np.asarray(V).tolist(), [], [list(map(int, q)) for q in F]); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = bpy.data.objects.new(name, me); (col or S.collection).objects.link(o); return o
-def garments(W):
+def garments(W, kind='suit'):
     N = _norm(_V, _F); E = _edges(_F); armw = sum(W[:, _IX[n + s]] for n in ('arm', 'fore', 'fore2') for s in 'LR'); hand = W[:, _IX['handL']] + W[:, _IX['handR']]; low = _st(.92, .86, _V[:, 2]) if False else 0
     hd = W[:, _IX['head']] + W[:, _IX['neck']]; isarm = (np.abs(_V[:, 1]) > .19) & (_V[:, 2] < 1.33) & (armw + hand > .5); t = np.where(_V[:, 1] > 0, _along('L'), _along('R')); G = {}
     trunk = _smooth(_V, E, 90, (1 - np.clip(armw + hand, 0, 1)) * (hd < .3)); trunk = _smooth(trunk, E, 12, np.clip(armw, 0, 1) * (hand < .1))
     def off(P, d): g = np.sum((P - _V) * N, 1); return P + N * np.maximum(0, d - g)[:, None]
     waist = (.022 * np.exp(-((_V[:, 2] - 1.06) / .09) ** 2) + .010 * _st(1.38, 1.30, _V[:, 2]) * (1 - .4 * (_V[:, 0] < -.05)) + .006 * _st(1.0, .85, _V[:, 2]) + .010 * _st(.10, .17, np.abs(_V[:, 1])) * _st(1.25, 1.33, _V[:, 2])) * ~isarm; sl = np.where(isarm, .017 + .010 * _st(.2, 1, t), .010 + waist)
     jm = ((isarm & (t < .955)) | (~isarm & (_V[:, 2] > .80) & (hand < .05) & (_V[:, 2] < 1.415 + .030 * _st(.03, -.06, _V[:, 0])) & (hd < .97))); G['jacket'] = (jm, off(trunk, sl))
-    leg = W[:, _IX['thighL']] + W[:, _IX['thighR']] + W[:, _IX['shinL']] + W[:, _IX['shinR']] + W[:, _IX['pelvis']]; tm = ~isarm & (hand < .05) & (_V[:, 2] < 1.02) & (_V[:, 2] > .115); G['trousers'] = (tm, off(_smooth(_V, E, 25), .010 + .010 * _st(.75, .5, _V[:, 2])))
+    # trousers hang as tubes: the shin is a straight cylinder around the bone, the thigh gets ease; breeches flare at the thigh and go into the boots
+    z, side = _V[:, 2], np.where(_V[:, 1] > 0, 1., -1.); P = off(_smooth(_V, E, 25), .012); kn, an, hp = [np.array(J[q]) for q in ('kne', 'ank', 'hip')]; boots = kind == 'uniform'
+    ax = np.where(z > kn[2], (z - kn[2]) / (hp[2] - kn[2]), 0); ax2 = np.clip((kn[2] - z) / (kn[2] - an[2]), 0, 1.2); c = np.where((z > kn[2])[:, None], kn + (hp - kn) * ax[:, None], kn + (an - kn) * ax2[:, None]) * np.stack([np.ones_like(side), side, np.ones_like(side)], 1); c[:, 0] += .010 * (ax2 > 0)
+    d = P - c; d[:, 2] = 0; R = np.maximum(np.linalg.norm(d, axis=1), 1e-6); u = d / R[:, None]; crease = .008 * np.abs(u[:, 0]) ** 6
+    if boots: T = np.where(z > kn[2], .070 + .030 * _st(.03, .30, ax) * (1 - _st(.75, 1.0, ax)) * (1 + .7 * _st(.2, 1, u[:, 1] * side)) + .022 * _st(.3, .8, ax), .064)
+    else: T = np.where(z > kn[2], .080 + .024 * _st(.0, .6, ax), .080 - .006 * ax2) + crease
+    blend = (1 - _st(.80, .88, z)); inner = 1 - .75 * _st(.55, .74, z) * _st(-.1, -.7, u[:, 1] * side); Rn = np.maximum(R, T * inner + R * (1 - inner)); P = P + u * ((Rn - R) * blend)[:, None]
+    tm = ~isarm & (hand < .05) & (z < 1.02) & (z > (.375 if boots else .078)) & (W[:, _IX['footL']] + W[:, _IX['footR']] < .9); G['trousers'] = (tm, P)
     return G
-def dress(W, D, H, k, frames=48, settle=28, table=None, only=None, log=print):
+def dress(W, D, H, k, kind='suit', frames=48, settle=28, table=None, only=None, log=print):
     """returns {'jacket': (V, F), ...} simulated on the seated body, plus the body itself"""
     import time; t0 = time.time(); qs = {n: Matrix(D[n]).to_quaternion() for n in D}; I = Matrix.Identity(3).to_quaternion(); H0 = {n: JJ[a] * k for n, a, b, p in BONES}; st = 16
     def at(t):
@@ -90,18 +105,23 @@ def dress(W, D, H, k, frames=48, settle=28, table=None, only=None, log=print):
         for c in q.animation_data.action.fcurves:
             for p in c.keyframe_points: p.interpolation = 'LINEAR'
         return o
-    body = animated('body', _V, W, _F); body.modifiers.new('c', 'COLLISION'); body.collision.thickness_outer = .003; body.collision.thickness_inner = .01; body.collision.cloth_friction = 12; G = garments(W); S.gravity = (0, 0, -9.81)
+    G = garments(W, kind); NB = _norm(_V, _F); fat = _V + NB * (.020 * (1 - _st(.97, 1.03, _V[:, 2])) * (np.abs(_V[:, 1]) < .30) * (_V[:, 2] > .5) * (W[:, _IX['handL']] + W[:, _IX['handR']] < .05) * (_V[:, 2] < 1.03) * np.where(np.abs(_V[:, 1]) > .21, 0, 1))[:, None]
+    def solidbody(V): b = animated('body', V, W, _F); b.modifiers.new('c', 'COLLISION'); b.collision.thickness_outer = .003; b.collision.thickness_inner = .01; b.collision.cloth_friction = 12; return b
+    body = None; S.gravity = (0, 0, -9.81)
     for name, (mask, P) in G.items():
         if only and name not in only: continue
-        i, f = _cut(mask); Wg = W[i].copy(); Wg = _smooth(Wg, _edges(f), 6); o = animated(name, P[i], Wg, f); z = _V[i, 2]; ed = _edges(f); cnt = np.unique(np.sort(np.concatenate([f[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0, return_counts=True); rim = np.zeros(len(i), bool); rim[cnt[0][cnt[1] == 1].ravel()] = True
-        pin = np.full(len(i), .02); sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.maximum(pin, (name == 'jacket') * .14 * _st(1.08, 1.22, z) * _st(.13, .06, np.abs(_V[i, 1]))); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, .03)); g = o.vertex_groups.new(name='pin')
+        if body: bpy.data.objects.remove(body)
+        body = solidbody(fat if name == 'jacket' else _V); i, f = _cut(mask); Wg = W[i].copy(); Wg = _smooth(Wg, _edges(f), 6); PP = P[i]
+        if name == 'jacket': PP, f, i, Wg = _skirt(PP, f, i, Wg)
+        o = animated(name, PP, Wg, f); z = PP[:, 2]; ed = _edges(f); cnt = np.unique(np.sort(np.concatenate([f[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0, return_counts=True); rim = np.zeros(len(i), bool); rim[cnt[0][cnt[1] == 1].ravel()] = True
+        pin = np.full(len(i), .02); pin[z < .795] = 0 if name == 'jacket' else pin[z < .795]; sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.maximum(pin, (name == 'jacket') * .14 * _st(1.08, 1.22, z) * _st(.13, .06, np.abs(_V[i, 1]))); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, .012)); g = o.vertex_groups.new(name='pin')
         for v in np.unique(pin.round(2)): g.add(np.where(pin.round(2) == v)[0].tolist(), float(v), 'REPLACE')
         m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 7; c.mass = .5; c.air_damping = 2; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 9; c.bending_stiffness = 7; c.tension_damping = c.compression_damping = 12; c.shear_damping = 8; c.bending_damping = 3; c.vertex_group_mass = 'pin'; c.pin_stiffness = 1.0
         q = m.collision_settings; q.use_collision = True; q.distance_min = .004; q.collision_quality = 3; q.use_self_collision = name == 'jacket'; q.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames + settle
         for h in S.objects:
             if h is not o and h is not body: h.hide_viewport = True
         for fnr in range(1, frames + settle + 1): S.frame_set(fnr)
-        e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); X = np.empty(len(i) * 3, np.float32); e.data.vertices.foreach_get('co', X); X = X.reshape(-1, 3).astype(np.float64); out[name] = (X, f, i, P[i]); log(name, len(i), 'verts', round(time.time() - t0, 1), 's', X.min(0).round(2), X.max(0).round(2)); bpy.data.objects.remove(o)
+        e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); X = np.empty(len(i) * 3, np.float32); e.data.vertices.foreach_get('co', X); X = X.reshape(-1, 3).astype(np.float64); out[name] = (X, f, i, PP); log(name, len(i), 'verts', round(time.time() - t0, 1), 's', X.min(0).round(2), X.max(0).round(2)); bpy.data.objects.remove(o)
     out['body'] = (skin(_V, W, D, H, k), _F); bpy.data.objects.remove(body); S.frame_set(1); return out
 
 def _rimsmooth(X, f, it=30):                                             # even out the cut edges
@@ -141,8 +161,8 @@ def outfit(kind, B, D, H, k):
     """the sewn-on pieces: [(name, material, V, F)]"""
     L = []; add = lambda n, m, q: L.append((n, m, *q)); both = lambda n, m, P, h, **a: (add(n + 'L', m, B.patch(P, h, **a)), add(n + 'R', m, B.patch(mirror(P), h, **a)))
     if kind == 'uniform':
-        add('front', 'cloth', B.patch([(-.020, .815), (.012, .815), (.012, 1.372), (-.020, 1.372)], .0035))
-        for z in np.linspace(1.345, .93, 6): add('b', 'metal', B.button(-.004, z, h=.006))
+        add('front', 'cloth', B.patch([(-.020, .715), (.012, .715), (.012, 1.372), (-.020, 1.372)], .0035))
+        for z in np.linspace(1.345, .965, 5): add('b', 'metal', B.button(-.004, z, h=.006))
         for y0, z0, a, b in ((.098, 1.215, .052, .058), (.102, .935, .062, .066)):
             both('pocket', 'cloth', [(y0 - a, z0 - b), (y0 + a, z0 - b), (y0 + a, z0 + b), (y0 - a, z0 + b)], .004); both('pleat', 'cloth', [(y0 - .012, z0 - b + .004), (y0 + .012, z0 - b + .004), (y0 + .012, z0 + b * .4), (y0 - .012, z0 + b * .4)], .0025, base=.004)
             both('flap', 'cloth', [(y0 - a - .003, z0 + b * .46), (y0, z0 + b * .18), (y0 + a + .003, z0 + b * .46), (y0 + a + .003, z0 + b + .005), (y0 - a - .003, z0 + b + .005)], .004, base=.0045); add('b', 'metal', B.button(y0, z0 + b * .42, .007, .010)); add('b', 'metal', B.button(-y0, z0 + b * .42, .007, .010))
@@ -155,9 +175,9 @@ def outfit(kind, B, D, H, k):
         lap = [(.000, 1.098), (.046, 1.165), (.096, 1.258), (.110, 1.306), (.084, 1.320), (.090, 1.362), (.062, 1.382), (.048, 1.360), (.042, 1.262), (.014, 1.160)]; both('lapel', 'cloth', lap, .006, base=.002)
         add('collar', 'cloth', collar(D, H, k, [(.010, -.018), (.010, .012), (.013, .018), (.018, .018), (.022, .012), (.030, -.014), (.036, -.030), (.037, -.033), (.032, -.033)], .62, 1.398, 1.450))
         if kind == 'double':
-            add('front', 'cloth', B.patch([(-.066, .815), (-.040, .815), (-.040, 1.095), (-.050, 1.150), (-.070, 1.115)], .0035)); [add('b', 'metal', B.button(y, z, .009)) for y in (-.052, .052) for z in (1.082, 1.000, .918)]
+            add('front', 'cloth', B.patch([(-.066, .715), (-.040, .715), (-.040, 1.095), (-.050, 1.150), (-.070, 1.115)], .0035)); [add('b', 'metal', B.button(y, z, .009)) for y in (-.052, .052) for z in (1.082, .985)]
             both('flap', 'cloth', [(.085, .925), (.165, .930), (.165, .965), (.085, .960)], .0045); add('badge', 'metal', B.button(.100, 1.205, .015, .003))
-        else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.070, .970)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
+        else: add('front', 'cloth', B.patch([(-.016, .715), (.014, .715), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.075, .985)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
 def blankhead(W, h=.0025):
     c = '/home/user/ep12/hbm/blank4.npz'
@@ -174,17 +194,39 @@ def blankhead(W, h=.0025):
         return A
     a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .026) ** 2), np.exp(-((Z - 1.572) / .019) ** 2) * _st(.006, .022, np.abs(y))[None, :, None]) * _st(.02, .05, X); w = .16 + .84 * w
     m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; v = _smooth(v, _edges(q), 14); t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); wt = _smooth(wt, _edges(q), 40); np.savez(c, v=v, f=q, w=wt); return v, q, wt
+def footwear(boot, D, H, sd, k):
+    """a leather shoe, or a riding boot up to the knee: upper, sole, heel. Local: ankle above the origin, x to the toes"""
+    m = 1 if sd == 'L' else -1; Rz = D['foot' + sd]; A = H['foot' + sd]; kn = Rz.T @ (H['shin' + sd] - A); a0 = np.array([0, 0, A[2]]) / k; kn = kn / k; ud = _nz(kn); C = Clay((-.13, -.11, -.01), (.25, .11, .50 if boot else .16), .0026); C.D[:] = .2; at = lambda t: a0 + ud * t
+    C.cone((-.034, 0, .054), (.090, 0, .050), .035, .045, .02, (1, 1, .95)); C.cone((.090, 0, .050), (.150, -m * .005, .040), .045, .041, .02, (1, 1, .78)); C.ell((.158, -m * .007, .036), (.060, .041, .029), .02); C.cone(at(.022), (.100, 0, .066), .043, .031, .03)
+    if boot:
+        C.cone((-.020, 0, .055), at(.03), .038, .047, .02); C.cone(at(.02), at(.17), .048, .064, .03); C.cone(at(.17), at(.36), .066, .072, .03)
+        C.relief(lambda g: np.maximum(0, np.sin((g[:, 2] + .35 * g[:, 0]) * 230 + 1.3 * np.sin(g[:, 1] * 60))) ** 1.5 * _st(.075, .11, g[:, 2]) * (1 - _st(.16, .24, g[:, 2])), .0032, deep=.012)
+    else:
+        C.cone((-.020, 0, .055), at(.0), .037, .041, .02)
+        C.relief(lambda g: (1 - _st(.0010, .0022, np.abs(g[:, 0] - .150))) * (g[:, 2] > .03), -.0014, deep=.01); C.relief(lambda g: (np.abs(g[:, 1]) < .016) * (g[:, 0] > .045) * (g[:, 0] < .105) * _st(.2, .7, np.sin((g[:, 0] - .045) * 2 * pi / .012)) * (g[:, 2] > .06), .0022, deep=.01)
+        C.relief(lambda g: (1 - _st(.0008, .002, np.abs(np.abs(g[:, 1]) - .026 - .2 * np.maximum(0, .1 - g[:, 0])))) * (g[:, 0] > .02) * (g[:, 0] < .115) * (g[:, 2] > .05), -.0012, deep=.01)
+    g = C.grid(); X_, Z_ = g[..., 0], g[..., 2]; rim = ((g - a0) @ ud - ((.300 + .25 * X_) if boot else (.012 + .10 * X_))); C.D = np.maximum(np.maximum(C.D, .021 - Z_), np.where(Z_ > .07, rim, -1)).astype(np.float32); kz = int(round((.030 + .01) / C.h)); sl = C.D[:, :, kz]; out = []; th = np.linspace(0, 2 * pi, 120, endpoint=False); rr = []
+    for t in th:
+        q = np.arange(.01, .2, .0008); px, py = .055 + q * cos(t), q * sin(t); a = np.clip(((px + .13) / C.h).round().astype(int), 0, sl.shape[0] - 1); b = np.clip(((py + .11) / C.h).round().astype(int), 0, sl.shape[1] - 1); ins = sl[a, b] < 0; rr.append(q[np.where(ins)[0].max()] if ins.any() else .02)
+    rr = np.array(rr); 
+    for _ in range(4): rr = .25 * np.roll(rr, 1) + .5 * rr + .25 * np.roll(rr, -1)
+    O = np.stack([.055 + (rr + .0045) * np.cos(th), (rr + .0045) * np.sin(th)], 1); v, q = C.mesh(); v = _smooth(v.astype(float), _edges(q), 2, .7)
+    def slab(P, zt, zb):
+        n = len(P); c = P.mean(0); I = c + (P - c) * .975; top, bot = zt(P[:, 0]), zb(P[:, 0]); V = np.concatenate([np.c_[I, top], np.c_[P, top - .0015], np.c_[P, bot + .0015], np.c_[I, bot], [[*c, top.mean()], [*c, bot.mean()]]]); F = [[a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i][::-1] for a in range(3) for i in range(n)] + [[4 * n, i, (i + 1) % n] for i in range(n)] + [[4 * n + 1, 3 * n + (i + 1) % n, 3 * n + i] for i in range(n)]; return V, F
+    spring = lambda x: .006 * _st(.13, .23, x); hp = O[O[:, 0] < .004]; hp = hp[np.argsort(np.arctan2(hp[:, 1], hp[:, 0] + .03))]; G = lambda v: (np.asarray(v) * k) @ Rz.T + np.array([A[0], A[1], 0])
+    out.append(('boot' if boot else 'shoe', 'leather', G(v), q)); V, F = slab(O, lambda x: .023 + spring(x) * .3, lambda x: .011 * (1 - _st(.03, .085, x)) + spring(x)); out.append(('sole', 'sole', G(V), F)); V, F = slab(hp, lambda x: 0 * x + .013, lambda x: 0 * x); out.append(('heel', 'sole', G(V), F)); return out
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
     W = _weights(); D, H = pose(p, size); 
     import pickle
     if cache and os.path.exists(cache): X = pickle.load(open(cache, 'rb'))
     else:
-        X = dress(W, D, H, size, log=lambda *a: print(*a, flush=True))
+        X = dress(W, D, H, size, kind, log=lambda *a: print(*a, flush=True))
         if cache: pickle.dump(X, open(cache, 'wb'))
     E = _edges(_F); out = []; hd = W[:, _IX['head']] + .6 * W[:, _IX['neck']]; ft = W[:, _IX['footL']] + W[:, _IX['footR']]
     V = _smooth(_V, E, p.get('blank', 26), np.clip(hd, 0, 1)); V = _smooth(V, E, 40, np.clip(ft * 1.5, 0, 1)); V = V + _norm(V, _F) * (.012 * np.clip(ft * 1.5, 0, 1))[:, None]; V[:, 2] = np.maximum(V[:, 2], -.004); hand = W[:, _IX['handL']] + W[:, _IX['handR']] + W[:, _IX['fore2L']] + W[:, _IX['fore2R']]
-    B = skin(V, W, D, H, size); i, f = _cut(hand > .3); out.append(('skin', 'skin', B[i], f)); hv, hf, hw = blankhead(W); out.append(('head', 'skin', skin(hv, hw, D, H, size), hf)); i, f = _cut(ft > .25); out.append(('shoes', 'dark', B[i], f))
+    B = skin(V, W, D, H, size); i, f = _cut(hand > .3); out.append(('skin', 'skin', B[i], f)); hv, hf, hw = blankhead(W); out.append(('head', 'skin', skin(hv, hw, D, H, size), hf)); i, f = _cut((ft + W[:, _IX['shinL']] + W[:, _IX['shinR']] > .8) & (_V[:, 2] < .24) & (_V[:, 2] > .07)); out.append(('sock', 'dark', skin(_V, W, D, H, size)[i], f))
+    for sd in 'LR': out += footwear(kind == 'uniform', D, H, sd, size)
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
         x = _smooth(_rimsmooth(x, f), _edges(f), 3, .8)
         if table: q = (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
