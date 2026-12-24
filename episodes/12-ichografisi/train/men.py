@@ -7,7 +7,7 @@ def _n3(p, f, s):                                                      # cheap s
     a, b, c = p[..., 0] * f + s, p[..., 1] * f + 1.7 * s, p[..., 2] * f + 2.3 * s
     return (np.sin(a + 1.3 * np.sin(b * 1.1 + c)) + np.sin(b * 1.3 + 1.1 * np.sin(c * .9 + a)) + np.sin(c * 1.2 + 1.2 * np.sin(a * .8 + b))) / 3
 class Clay:
-    def __init__(s, lo, hi, h=.0052):
+    def __init__(s, lo, hi, h=.0040):
         s.lo, s.h = np.array(lo, np.float32), h; s.n = np.ceil((np.array(hi) - lo) / h).astype(int); s.D = np.full(s.n, .2, np.float32); s.M = None
     def frame(s, R=None, o=None): s.M = None if R is None else (np.asarray(R, np.float32), np.asarray(o, np.float32)); return s
     def w(s, p): p = np.asarray(p, np.float32); return p if s.M is None else s.M[0] @ (p - s.M[1]) + s.M[1]
@@ -32,8 +32,32 @@ class Clay:
         if sl is None: return s
         Q = (np.eye(3, dtype=np.float32) if s.M is None else s.M[0]) @ (np.eye(3, dtype=np.float32) if R is None else R); q = np.abs((g - c) @ Q) - (r - e); s._put(sl, np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - e, k, op); return s
     def grid(s): return np.stack(np.meshgrid(*[np.arange(n, dtype=np.float32) * s.h + l for n, l in zip(s.n, s.lo)], indexing='ij'), -1)
+    def relief(s, fn, h, xmin=None, deep=.045):                              # raise (or cut) the surface where fn(points) is 1: cloth lies on the body
+        near = np.abs(s.D) < deep; g = s.grid()[near]
+        if xmin is not None: k = g[:, 0] > xmin(g) if callable(xmin) else g[:, 0] > xmin
+        else: k = np.ones(len(g), bool)
+        if s.M is not None: g = (g - s.M[1]) @ s.M[0]
+        d = np.zeros(len(g), np.float32); d[k] = h * fn(g[k]); s.D[near] -= d; return s
+    def surf(s, y, z, x0=.6):                                                # front surface at (y, z)
+        j, k = int(round((y - s.lo[1]) / s.h)), int(round((z - s.lo[2]) / s.h)); c = s.D[:, j, k]; i = np.where(c < 0)[0]; i = i[i * s.h + s.lo[0] < x0]; return float(i.max() * s.h + s.lo[0]) if len(i) else 0.
     def mesh(s):
         g = vdb.FloatGrid(); g.background = .2; g.copyFromArray(s.D); v, q = g.convertToQuads(0.0); return v * s.h + s.lo, q
+def _st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def _poly(P, e=.0035):                                                       # inside of a polygon in (y, z), soft edge; mirrored if y sign is given
+    P = np.array(P, np.float32)
+    def f(y, z):
+        ins = np.zeros(len(y), bool); d = np.full(len(y), 9., np.float32); n = len(P)
+        for i in range(n):
+            a, b = P[i], P[(i + 1) % n]; c = ((a[1] > z) != (b[1] > z)); ins ^= c & (y < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1] + 1e-9) + a[0]); q = b - a; t = np.clip(((y - a[0]) * q[0] + (z - a[1]) * q[1]) / (q @ q), 0, 1); d = np.minimum(d, np.hypot(y - a[0] - t * q[0], z - a[1] - t * q[1]))
+        return _st(-e, e, np.where(ins, d, -d))
+    return f
+def _line(pts, w, e=.003):
+    P = np.array(pts, np.float32)
+    def f(y, z):
+        d = np.full(len(y), 9., np.float32)
+        for a, b in zip(P, P[1:]): q = b - a; t = np.clip(((y - a[0]) * q[0] + (z - a[1]) * q[1]) / (q @ q), 0, 1); d = np.minimum(d, np.hypot(y - a[0] - t * q[0], z - a[1] - t * q[1]))
+        return 1 - _st(w - e, w + e, d)
+    return f
 def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     """who: 'h' 'm' 'r' 'k'. hands: ((elbow, wrist, finger direction), ...) for right (-y) and left (+y)."""
     C = Clay((-.42, -.52, -.02), (.98, .52, 1.62)); B = lambda x, y, z: (x + lean * max(0, z - .60), y, z)            # lean the trunk forward
@@ -46,64 +70,78 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
         C.cone((.45, s * .14, .055), (.61, s * .155, .040), .050, .040, .025, (1, .95, .9)); C.slab((.53, s * .147, .012), (.135, .046, .014), .008, .006)
     # trunk
     C.ell((.035, 0, .60), (.175, .20, .125), .05); C.cone(B(.045, 0, .68), B(.03, 0, .97 + up), .150 * w, .150 * w, .06, (1, 1.27, 1)); C.cone(B(.015, -.150, 1.055 + up), B(.015, .150, 1.055 + up), .078, .078, .06, (1, 1, .92)); C.ell(B(.075, 0, .93 + up), (.115 * w, .165, .15), .06)
-    C.cone((.02, 0, .60), B(.035, 0, .74), .205, .165, .04, (.92, 1.12, 1))                                                  # skirt of the jacket
-    C.cone(B(.012, 0, 1.09 + up), B(.034, 0, 1.215 + up), .062, .056, .035)
-    front = lambda y, z: B(.03 + .152 * w * (1 - (y / .24) ** 2) ** .5 + .030 * math.exp(-((z - .93 - up) / .13) ** 2), y, z)
-    # collar, lapels, row of buttons, pockets
-    zc = 1.115 + up
-    if who == 'm' or who == 'k': 
-        for a in np.linspace(-pi, pi, 15)[:-1]: b = a + 2 * pi / 14; C.cone(B(.024 + .072 * cos(a), .070 * sin(a), zc + .030 + .016 * cos(a + pi)), B(.024 + .072 * cos(b), .070 * sin(b), zc + .030 + .016 * cos(b + pi)), .017, .017, .010, (1, 1, 1.5))
-    else:
-        for s in (-1, 1):
-            C.cone(B(-.045, s * .035, zc + .045), B(.060, s * .070, zc + .010), .015, .016, .010); C.cone(B(.060, s * .070, zc + .012), front(s * .045, 1.03 + up), .017, .015, .010); p = front(s * .068, 1.015 + up); C.cone(p, front(s * .012, .885), .021, .009, .010, (.75, 1, 1))
-        C.cone(front(0, 1.075 + up), front(0, .90), .013, .017, .008)                                                    # tie
-        for s in (-1, 1): C.cone(B(.085, s * .012, zc + .035), B(.088, s * .042, zc + .012), .010, .008, .006)              # shirt collar
-    for i, z in enumerate(np.linspace(1.03 + up if who in 'mk' else .865, .70, 6 if who in 'mk' else 3)): p = front(.0 if who in 'mk' else -.012, z); C.ell((p[0] + .002, p[1], p[2]), (.009, .011, .011), .004)
-    if uni:
-        for s in (-1, 1):
-            for z, hh in ((.965 + up, .038), (.735, .048)): p = front(s * .100, z); C.slab((p[0] - .004, p[1], z), (.013, .048, hh), .006, .006, R=_rot(s * .45, 0)); C.slab((p[0] + .003, p[1], z + hh - .008), (.013, .051, .012), .005, .004, R=_rot(s * .45, 0)); C.ell((p[0] + .013, p[1], z + hh - .014), (.007, .008, .008), .003)
-        # belt
-        for a in np.linspace(-pi, pi, 25)[:-1]: b = a + 2 * pi / 24; q = lambda t: B(.040 + .176 * w * cos(t), .208 * w * sin(t), .805); C.cone(q(a), q(b), .010, .010, .004, (1, 1, 2.6))
-        C.slab(front(0, .805)[:1] + (0, .805), (.012, .028, .030), .005, .004)
-    if who == 'h':                                                       # shoulder strap, as in the photographs of that day
-        P = [(B(-.06, -.14, 1.115)), B(.045, -.125, 1.125)] + [front(y, z) for y, z in ((-.095, 1.03), (-.045, .955), (.02, .885), (.085, .82))]
-        for a, b in zip(P, P[1:]): C.cone(a, b, .011, .011, .004, (1, 1.2, 1.2))
-        p = front(.105, .965); C.ell((p[0] + .010, p[1], .915), (.008, .021, .021), .004)
+    C.cone((.02, 0, .60), B(.035, 0, .74), .198, .162, .04, (.92, 1.10, 1))                                                  # skirt of the jacket
+    C.cone(B(.012, 0, 1.08 + up), B(.030, 0, 1.19 + up), .062, .057, .030)
+    zc = 1.105 + up; F = lambda f: (lambda g: f(g[:, 1], g[:, 2])); S2 = lambda f: (lambda g: f(np.abs(g[:, 1]), g[:, 2])); fx = lambda g: .02 + lean * np.maximum(0, g[:, 2] - .60)
+    wv = lambda k, a: (lambda y, z: a * np.sin(z * k + y * 9))
+    # large folds first: drag lines from the armpits, creases over the belly
+    C.relief(lambda g: np.maximum(0, np.sin((np.abs(g[:, 1]) * .8 + (g[:, 2] - .60) * 1.0) * 62 + 1.6 * np.sin(g[:, 1] * 13 + seed))) ** 2 * _st(.62, .70, g[:, 2]) * (1 - _st(.84, .95, g[:, 2])), .0075)
+    C.relief(lambda g: np.maximum(0, np.sin((np.abs(g[:, 1]) * 1.25 - (g[:, 2] - .9) * .9) * 70 + seed)) ** 2 * _st(.10, .17, np.abs(g[:, 1])) * _st(.90, .97, g[:, 2]) * (1 - _st(1.04, 1.09, g[:, 2])), .0060)
     if who in 'mk':
-        for s in (-1, 1): C.slab(B(.015, s * .165, 1.135 + up), (.030, .062, .010), .008, .006, R=_rot(0, 0, s * -.22))
-        p = B(.108, 0, zc - .004); C.slab((p[0] + .012, 0, p[2]), (.007, .020, .008), .003, .003); C.slab((p[0] + .012, 0, p[2]), (.007, .008, .020), .003, .003)      # cross at the collar
-        for i in range(3 if who == 'k' else 4): y = .070 + i * .021; p = front(y, 1.018 + up); C.slab((p[0] + .003, y, 1.018 + up), (.008, .009, .010), .003, .002)
+        for a in np.linspace(-pi, pi, 21)[:-1]: b = a + 2 * pi / 20; q = lambda t, z, rr: B(.022 + rr * cos(t), rr * .96 * sin(t), z + .012 * cos(t + pi)); C.cone(q(a, zc + .030, .066), q(b, zc + .030, .066), .0135, .0135, .008, (1, 1, 2.0)); C.cone(q(a, zc + .012, .074), q(b, zc + .012, .074), .010, .010, .006, (1, 1, 2.2))
+        C.relief(F(_line([(0, zc + .06), (0, zc - .02)], .0018, .002)), -.012, fx); C.relief(F(_poly([(-.022, 1.09 + up), (.0, 1.09 + up), (.0, .62), (-.022, .62)], .002)), .0045, fx)
+    else:
+        V = _poly([(0, .905), (.040, 1.02 + up), (.050, 1.13 + up), (0, 1.16 + up)], .003); C.relief(S2(V), -.012, fx)                                                                  # the opening of the jacket
+        C.relief(S2(_poly([(0, 1.155 + up), (.012, 1.15 + up), (.036, 1.085 + up), (.030, 1.075 + up), (.004, 1.112 + up), (0, 1.112 + up)], .002)), .013, fx)                         # shirt collar
+        C.relief(F(_poly([(-.012, 1.118 + up), (.012, 1.118 + up), (.010, 1.088 + up), (.019, .93), (.019, .88), (-.019, .88), (-.019, .93), (-.010, 1.088 + up)], .002)), .011, fx)   # tie
+        C.relief(S2(_poly([(.004, .895), (.044, 1.02 + up), (.050, 1.075 + up), (.078, 1.062 + up), (.106, 1.055 + up), (.098, 1.00 + up), (.060, .945), (.012, .888)], .0025)), .0105, fx)  # lapel
+        C.relief(S2(_poly([(.048, 1.085 + up), (.050, 1.15 + up), (.085, 1.13 + up), (.112, 1.085 + up), (.080, 1.070 + up)], .0025)), .0125, fx)                                      # upper collar
+        C.relief(lambda g: _st(zc - .01, zc + .005, g[:, 2]) * (1 - _st(zc + .040, zc + .052, g[:, 2])) * (np.abs(g[:, 1]) < .085), .012, lambda g: 0 * g[:, 0] - .3); C.relief(F(_line([(.004, .89), (.006, .62)], .0016, .002)), -.006, fx)
+    if uni:
+        for z, a, b in ((.955 + up, .044, .040), (.715, .052, .050)):
+            y0 = .100; C.relief(S2(_poly([(y0 - a, z - b), (y0 + a, z - b), (y0 + a, z + b), (y0 - a, z + b)], .0025)), .0075, fx); C.relief(S2(_line([(y0, z - b), (y0, z + b * .4)], .008, .003)), .0035, fx)
+            C.relief(S2(_poly([(y0 - a - .003, z + b * .42), (y0 - a - .003, z + b + .004), (y0 + a + .003, z + b + .004), (y0 + a + .003, z + b * .42), (y0, z + b * .16)], .0022)), .0060, fx)
+        C.relief(lambda g: 1 - _st(.021, .025, np.abs(g[:, 2] - .815)), .0095); C.relief(F(_poly([(-.030, .787), (.030, .787), (.030, .843), (-.030, .843)], .002)), .006, fx); C.relief(F(_poly([(-.019, .798), (.019, .798), (.019, .832), (-.019, .832)], .002)), -.005, fx)
+    else: C.relief(F(_poly([(.062, .985 + up), (.118, .992 + up), (.118, 1.004 + up), (.062, .997 + up)], .002)), .006, fx); C.relief(S2(_poly([(.060, .735), (.150, .745), (.150, .775), (.060, .765)], .002)), .006, fx)
+    if who == 'h':                                                       # shoulder strap as in the photographs of that day, badge on the left breast
+        C.relief(F(_line([(-.125, 1.16), (-.085, 1.02), (.035, .915), (.150, .815)], .0115, .0025)), .0085, fx); C.relief(F(lambda y, z: 1 - _st(.019, .022, np.hypot(y - .098, z - .905))), .009, fx); C.relief(F(lambda y, z: 1 - _st(.011, .013, np.hypot(y - .098, z - .905))), .004, fx)
+    for z in (np.linspace(1.045 + up, .665, 6) if who in 'mk' else (.862, .765, .68)): y = -.011 if who in 'mk' else -.016; C.ell((C.surf(y, z) + .001, y, z), (.006, .0095, .0095), .002)
+    if who in 'mk':
+        for q in (-1, 1): C.slab(B(.012, q * .150, 1.128 + up), (.030, .064, .010), .008, .006, R=_rot(0, 0, q * -.24))
+        x = C.surf(0, zc + .004); [C.slab((x + .006, 0, zc + .004), v, .002, .002) for v in ((.005, .018, .006), (.005, .006, .018))]                                             # cross at the collar
+        C.relief(F(_poly([(.062, 1.016 + up), (.142, 1.016 + up), (.142, 1.030 + up), (.062, 1.030 + up)], .0015)), .006, fx)                                                        # ribbons
+        for i in range(3): C.relief(F(lambda y, z, i=i: 1 - _st(.0010, .0022, np.abs(y - .082 - i * .020) + 9 * ((z < 1.014 + up) | (z > 1.032 + up)))), -.004, fx)
     # arms and hands
     for s, h in zip((-1, 1), hands or (((.20, -.27, .795), (.42, -.12, .815), (1, .25, -.05)), ((.20, .27, .795), (.42, .12, .815), (1, -.25, -.05)))):
-        el, wr, fd = [np.array(q, float) for q in h]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .066, .055, .04); C.cone(el, wr, .056, .043, .025); u = (wr - el) / np.linalg.norm(wr - el)
-        C.cone(wr - u * .045, wr - u * .005, .046, .047, .006)               # cuff
+        el, wr, fd = [np.array(q, float) for q in h]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .067, .056, .04); C.cone(el, wr, .057, .047, .03); u = (wr - el) / np.linalg.norm(wr - el); ua = (el - sh) / np.linalg.norm(el - sh)
+        def sleeve(g, a=sh, b=el, c=wr, u=u, v=ua):                      # rings of folds, tight at the elbow
+            t1, t2 = (g - a) @ v, (g - b) @ u; L1, L2 = np.linalg.norm(b - a), np.linalg.norm(c - b); d1 = np.linalg.norm(g - a - np.clip(t1, 0, L1)[:, None] * v, axis=1); d2 = np.linalg.norm(g - b - np.clip(t2, 0, L2)[:, None] * u, axis=1); m = (np.minimum(d1, d2) < .085) * 1.
+            e = np.linalg.norm(g - b, axis=1); w1 = np.maximum(0, np.sin(e * 95 + 2.2 * np.sin(g[:, 1] * 40 + g[:, 2] * 33 + seed))) ** 1.6; return m * w1 * (1 - _st(.05, .20, e)) + .45 * m * np.maximum(0, np.sin((t1 * 30 + g[:, 0] * 24 + g[:, 2] * 18))) ** 2 * (d1 < d2)
+        C.relief(sleeve, .0085)
+        C.cone(wr - u * .075, wr - u * .004, .0505, .0520, .004); C.cone(wr - u * .012, wr + u * .008, .038, .036, .004)   # cuff, shirt
         f = fd / np.linalg.norm(fd); side = np.cross(f, (0, 0, 1)); side /= np.linalg.norm(side); nn = np.cross(side, f); pal = wr + f * .060
         C.cone(wr, wr + f * .02, .026, .028, .015); C.cone(pal - f * .028 - side * .016, pal + f * .018 - side * .016, .021, .019, .016); C.cone(pal - f * .028 + side * .018, pal + f * .018 + side * .018, .021, .019, .016)
         for j, (o, ln) in enumerate(((-.031, .058), (-.010, .068), (.011, .064), (.030, .050))): r0 = pal + f * .022 + side * o; m = r0 + f * ln * .55 + nn * .004; C.cone(r0, m, .0105, .0095, .006); C.cone(m, r0 + f * ln * .96 - nn * (.012 if h[1][2] < .9 else .002), .0095, .0080, .004)
         t0 = pal - f * .030 - side * s * -.030; C.cone(t0, t0 + f * .045 - side * s * -.022, .0125, .0100, .010)
     # head
-    o = np.array(B(.034, 0, 1.225 + up)); C.frame(_rot(hyaw, hpitch), o); H = lambda x, y, z: (o[0] + x, y, o[2] + z)
-    C.ell(H(.004, 0, .128), (.099, .078, .098), .02); C.ell(H(.030, 0, .070), (.070, .063, .080), .03); C.cone(H(-.02, 0, .03), H(-.012, 0, -.03), .056, .054, .03); C.ell(H(.076, 0, .014), (.025, .028, .021), .022); C.cone(H(.02, -.052, .035), H(.062, -.030, .012), .020, .018, .02); C.cone(H(.02, .052, .035), H(.062, .030, .012), .020, .018, .02)
-    for s in (-1, 1):
-        C.cone(H(.088, s * .012, .128), H(.070, s * .050, .125), .0125, .0110, .012); C.ell(H(.094, s * .031, .106), (.017, .017, .012), .010, '-'); C.ell(H(.076, s * .031, .105), (.0145, .0145, .0125), .003); C.cone(H(.0885, s * .021, .112), H(.0855, s * .043, .110), .0045, .0040, .003); C.ell(H(.068, s * .044, .076), (.022, .018, .017), .02)
-        C.ell(H(-.004, s * .078, .098), (.017, .010, .030), .006); C.ell(H(.001, s * .087, .098), (.009, .006, .018), .004, '-')
-    nl = {'h': .114, 'm': .117, 'r': .111, 'k': .113}[who]; C.cone(H(.094, 0, .116), H(nl, 0, .083), .0085, .0120, .009); C.ell(H(nl - .008, -.012, .078), (.010, .008, .008), .005); C.ell(H(nl - .008, .012, .078), (.010, .008, .008), .005)
-    C.cone(H(.094, -.016, .048), H(.094, .016, .048), .0068, .0068, .005); C.cone(H(.091, -.014, .036), H(.091, .014, .036), .0075, .0075, .005); C.cone(H(.106, -.022, .0425), H(.106, .022, .0425), .0042, .0042, .003, op='-')
-    if who == 'h': C.slab(H(.1005, 0, .0605), (.0085, .0145, .0085), .003, .003)
-    if who == 'm': [C.cone(H(.1015, s * .003, .061), H(.090, s * .033, .054), .0085, .0050, .004) for s in (-1, 1)]
-    if who == 'k': [C.cone(H(.1015, s * .003, .061), H(.094, s * .024, .057), .0080, .0055, .004) for s in (-1, 1)]
-    # hair
-    if who == 'r': C.ell(H(-.022, 0, .118), (.084, .081, .082), .008); 
-    else: C.ell(H(-.012, 0, .140), (.100, .081, .094), .008)
-    if who == 'h':                                                       # parted on his right, the lock falling to his left
-        C.cone(H(.060, -.040, .206), H(.078, .020, .188), .022, .020, .016); C.cone(H(.078, .020, .188), H(.074, .056, .150), .019, .009, .012); C.cone(H(.02, .02, .226), H(.066, .036, .196), .020, .016, .016); C.cone(H(.084, -.046, .196), H(-.02, -.050, .226), .0045, .0045, .004, op='-')
-    if who == 'm': C.cone(H(.052, -.030, .212), H(.058, .034, .206), .018, .018, .016)
-    if who == 'k': C.cone(H(.048, -.040, .208), H(.050, .040, .208), .017, .017, .016)
-    for s in (-1, 1): C.cone(H(.020, s * .076, .135), H(.016, s * .073, .085), .008, .005, .006)
+    o = np.array(B(.040, 0, 1.172 + up)); C.frame(_rot(hyaw, hpitch), o); H = lambda x, y, z: (o[0] + x, y, o[2] + z)
+    jaw = {'h': 1.0, 'm': .94, 'r': 1.02, 'k': 1.10}[who]
+    C.ell(H(.000, 0, .135), (.099, .0775, .094), .02); C.ell(H(.030, 0, .072), (.066, .062 * jaw, .082), .03); C.cone(H(-.02, 0, .03), H(-.015, 0, -.04), .058, .056, .03)
+    C.ell(H(.074, 0, .008), (.024, .026 * jaw, .019), .020); [C.cone(H(.012, q * .055 * jaw, .038), H(.060, q * .030 * jaw, .006), .019, .016, .018) for q in (-1, 1)]
+    for q in (-1, 1):
+        C.cone(H(.093, q * .012, .1285), H(.072, q * .052, .1265), .0130, .0110, .010); C.ell(H(.098, q * .0315, .106), (.021, .0175, .0130), .008, '-'); C.ell(H(.0755, q * .0315, .1050), (.0150, .0150, .0130), .002)
+        C.cone(H(.0905, q * .019, .1125), H(.0835, q * .046, .1105), .0048, .0038, .002); C.cone(H(.0870, q * .020, .0975), H(.0830, q * .044, .0975), .0036, .0030, .003); C.ell(H(.066, q * .046, .076), (.022, .018, .018), .018); C.cone(H(.092, q * .021, .076), H(.088, q * .031, .048), .0032, .0026, .005, op='-')
+        C.ell(H(-.006, q * .079, .102), (.017, .0095, .031), .005); C.ell(H(-.002, q * .088, .104), (.0095, .0060, .019), .003, '-'); C.ell(H(-.004, q * .080, .076), (.009, .008, .010), .004)
+        C.cone(H(.096, q * .010, .1385), H(.080, q * .046, .1370), .0050, .0036, .003)                                                                                               # eyebrow
+    nl, nw = {'h': (.121, .0125), 'm': (.124, .0105), 'r': (.117, .0125), 'k': (.120, .0130)}[who]; C.cone(H(.095, 0, .121), H(nl, 0, .086), .0085, nw, .008); [C.ell(H(nl - .011, q * .0125, .0805), (.0115, .0085, .0085), .004) for q in (-1, 1)]; [C.ell(H(nl - .006, q * .0070, .0725), (.0050, .0030, .0040), .002, '-') for q in (-1, 1)]
+    C.cone(H(.0975, -.017, .0485), H(.0975, .017, .0485), .0062, .0062, .004); C.cone(H(.0945, -.015, .0365), H(.0945, .015, .0365), .0074, .0074, .005); C.cone(H(.108, -.024, .0425), H(.108, .024, .0425), .0040, .0040, .002, op='-')
+    if who == 'h': C.slab(H(.1045, 0, .0610), (.0090, .0165, .0095), .003, .002)
+    if who == 'm': [C.cone(H(.1050, q * .003, .0615), H(.0925, q * .036, .0530), .0090, .0045, .003) for q in (-1, 1)]
+    if who == 'k': [C.cone(H(.1050, q * .003, .0615), H(.0970, q * .026, .0570), .0082, .0055, .003) for q in (-1, 1)]
+    # hair: a layer on the skull, combed
+    top = {'h': .186, 'm': .190, 'r': .215, 'k': .182}[who]; side = {'h': .058, 'm': .050, 'r': .046, 'k': .056}[who]; side = -.012 if who == 'r' else .012 if who == 'k' else .020
+    def hair(g):
+        x, y, z = (g - o).T; line = np.where(x > side, top + (np.abs(y) - .03) * -.35 * (np.abs(y) > .03), .085 + .035 * _st(-.02, side, x)); return _st(line - .004, line + .003, z) * (z > .02)
+    C.relief(hair, {'h': .0075, 'm': .0065, 'r': .0045, 'k': .0060}[who], deep=.05)
+    comb = {'h': lambda x, y, z: np.sin(x * 520 + y * 170 + 2.0 * np.sin(y * 60)), 'm': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 50)), 'r': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 60)), 'k': lambda x, y, z: np.sin(y * 600 + x * 160)}[who]
+    C.relief(lambda g: hair(g) * comb(*((g - o).T)), .0011, deep=.05)
+    if who == 'h':                                                       # parted on his right, the lock falls over the forehead to his left
+        C.relief(lambda g: _line([(-.046, .150), (-.044, .235)], .0016, .002)(*(((g - o).T)[1:])) * (((g - o)[:, 0]) > -.03), -.006, deep=.05)
+        for a, b, ra, rb in (((.030, -.030, .222), (.078, .012, .196), .013, .012), ((.078, .012, .196), (.082, .046, .160), .012, .0065), ((.040, .000, .224), (.076, .034, .192), .012, .010), ((.076, .034, .192), (.066, .060, .160), .010, .005)): C.cone(H(*a), H(*b), ra, rb, .007, (.8, 1, 1))
     C.frame()
     # cloth folds and the roughness of sand
     g = C.grid(); hd = np.linalg.norm(g - np.array(H(.02, 0, .11)), axis=-1); cl = np.clip((hd - .135) / .05, 0, 1); near = np.abs(C.D) < .03
-    p = g[near]; f = np.maximum(0, _n3(p * np.array([1.0, 1.0, .55]), 34, seed)) ** 1.5 * .0085 + _n3(p, 90, seed + 3) * .0014; r = _n3(p, 420, seed + 5) * .0007; C.D[near] += (f * cl[near] + r).astype(np.float32)
+    p = g[near]; f = np.maximum(0, _n3(p * np.array([1.0, 1.0, .55]), 34, seed)) ** 1.5 * .0085 * .45 + _n3(p, 90, seed + 3) * .0010; r = _n3(p, 420, seed + 5) * .0005; C.D[near] += (f * cl[near] + r).astype(np.float32)
     v, q = C.mesh(); return v * size, q
 def sandmat(name='sand'):
     def f(N, K, b, m):
