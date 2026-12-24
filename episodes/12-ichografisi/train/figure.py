@@ -229,10 +229,12 @@ def figure(kind, p, size, table=None, cache=None):
     for sd in 'LR': out += footwear(kind == 'uniform', D, H, sd, size)
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
         x = _smooth(_rimsmooth(x, f), _edges(f), 3 if n == 'jacket' else 1, .8)
-        el = lambda A: np.linalg.norm(A[f] - A[np.roll(f, -1, 1)], axis=2); f = f[(el(x) / np.maximum(el(P0), .002)).max(1) < (2.4 if n == 'jacket' else 9)]           # torn threads at the vent
+        el = lambda A: np.linalg.norm(A[f] - A[np.roll(f, -1, 1)], axis=2); 
+        if n == 'jacket': vt = (P0[:, 0] < 0) * (1 - _st(.05, .09, np.abs(P0[:, 1]))) * (1 - _st(.78, .82, P0[:, 2])); f = f[~((np.abs(P0[f][:, :, 1]).max(1) < .045) & (P0[f][:, :, 2].min(1) < .735) & (P0[f][:, :, 0].max(1) < 0))]; x = _smooth(x, _edges(f), 40, vt)
+        f = f[(el(x) / np.maximum(el(P0), .002)).max(1) < (2.4 if n == 'jacket' else 9)]           # torn threads at the vent
         if n == 'trousers':
             cr = _st(.72, .78, P0[:, 2]) * (1 - _st(.94, .98, P0[:, 2])) * (1 - _st(.07, .12, np.abs(P0[:, 1]))); x = _smooth(x, _edges(f), 45, cr)
-            if kind == 'uniform': f = f[(P0[f][:, :, 2] > .352).all(1)]
+            if kind == 'uniform': f = f[(P0[f][:, :, 2] > .352 + .045 * _st(.02, -.03, P0[f][:, :, 0])).all(1)]
         up = np.where(P0[:, 1] > 0, p['armL']['w'][2] > .75, p['armR']['w'][2] > .75)
         if table: q = up & (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
         if n == 'jacket':                                                # calm the front, where things are sewn on
