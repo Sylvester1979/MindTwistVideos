@@ -8,12 +8,12 @@ if PEOPLE:
     P = lambda i: (SEATS[i][0], SEATS[i][1], radians(SEATS[i][2]))
     talk = (((.25, -.31, .84), (.45, -.17, 1.005), (.55, .35, .60), (.25, .80, .10)), ((.24, .27, .802), (.47, .13, .797), (1, -.40, 0)))
     folded = (((.23, -.27, .802), (.42, -.10, .797), (.80, .62, 0)), ((.24, .27, .802), (.47, .10, .800), (.80, -.60, 0)))
-    knees = (((.08, -.31, .80), (.30, -.17, .700), (1, .10, -.22)), ((.08, .31, .80), (.30, .17, .700), (1, -.10, -.22)))
+    rest = (((.20, -.28, .805), (.43, -.17, .800), (1, .12, 0)), ((.22, .27, .802), (.41, .03, .800), (.55, -.85, 0)))
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
     if 'h' in who: seatman('h', *P(0), lean=.20, hyaw=.20, hpitch=.02, hands=talk, seed=1)
     if 'm' in who: seatman('m', *P(1), lean=.02, hyaw=-.55, hpitch=.02, hands=folded, size=1.0, seed=2)
     if 'r' in who: seatman('r', *P(2), lean=.10, hyaw=.55, hpitch=.10, hands=folded, seed=3)
-    if 'k' in who: seatman('k', *P(3), lean=.0, hyaw=.62, hpitch=.0, hands=knees, seed=4)
+    if 'k' in who: seatman('k', *P(3), lean=.0, hyaw=.62, hpitch=.0, hands=rest, seed=4)
     VIEW_ = VIEW; VIEW = 'wide' if VIEW.split('_')[1] not in ('mic', 'ref') else VIEW.split('_')[1]
 R = S.render; R.engine = 'CYCLES'; C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'
 C.max_bounces = 7; C.diffuse_bounces = 4; C.glossy_bounces = 3; C.transmission_bounces = 5; C.sample_clamp_indirect = 6; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True
