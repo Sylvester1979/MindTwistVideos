@@ -209,11 +209,11 @@ def endface(x, out, y0, y1, corridor=True):
     grid(lambda u, v: (x + out * .0028 * abs(sin(pi * (y0 + u * (y1 - y0)) / .021)), y0 + u * (y1 - y0), WZ0 - .06 + v * (HW - WZ0 + .06)), int((y1 - y0) / .0045), 2, 'rib', 'ribbed')
     box((x - .03, y0, 0), (x, y1, WZ0 - .05), 'blue', 0) if out > 0 else box((x, y0, 0), (x + .03, y1, WZ0 - .05), 'blue', 0)
     a, b = sorted((x, x + out * .02)); box((a, y0, WZ0 - .085), (b, y1, WZ0 - .045), 'oakz', .006); a, b = sorted((x, x + out * .035)); box((a, y0, HW - .015), (b, y1, HW + .04), 'mahogy', .010, 3); a, b = sorted((x, x + out * .016)); box((a, y0, 0), (b, y1, .09), 'mahogy', .006)
-box((-.06, DY1, 0), (-.002, W + .1, HW + .7), 'white', 0); box((-.06, -.1, DH), (-.002, DY1, HW + .7), 'white', 0); box((-.06, -.1, 0), (-.002, DY0, HW + .7), 'rib', 0)
+box((-.06, DY1, 0), (-.002, W + .1, HC + .25), 'white', 0); box((-.06, -.1, DH), (-.002, DY1, HC + .25), 'white', 0); box((-.06, -.1, 0), (-.002, DY0, HC + .25), 'rib', 0)
 endface(0, 1, DY1 + .06, W)
 for a, b in (((-.08, DY0 - .04, 0), (.035, DY0 + .025, DH + .05)), ((-.08, DY1 - .025, 0), (.035, DY1 + .06, DH + .05))): box(a, b, 'mahogz', .010, 3)
 box((-.08, DY0 - .04, DH), (.035, DY1 + .06, DH + .075), 'mahogy', .010, 3); box((-.08, DY0, -.01), (.03, DY1, .015), 'brass', .004)
-box((L, -.1, 0), (L + .06, W + .1, HW + .7), 'white', 0); endface(L, -1, 0, W)
+box((L, -.1, 0), (L + .06, W + .1, HC + .25), 'white', 0); endface(L, -1, 0, W)
 # door in the far wall behind the armchairs, closed
 box((L - .03, .55, 0), (L, 1.30, 1.95), 'mahogz', .008); box((L - .042, .66, 1.05), (L - .028, 1.19, 1.82), 'mahogz', .012); box((L - .042, .66, .18), (L - .028, 1.19, .92), 'mahogz', .012); lathe([(.001, 0), (.012, 0), (.012, .03), (.024, .04), (.024, .055), (.001, .062)], 'brass', (L - .03, .62, 1.0), 'X').rotation_euler = (0, -pi / 2, 0)
 # corridor
