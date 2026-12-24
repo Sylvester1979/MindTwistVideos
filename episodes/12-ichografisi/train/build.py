@@ -1,11 +1,11 @@
 """Ep12 · the saloon of carriage A 90 (Mannerheim's, 1930) with the recording gear, built in Blender from photographs.
 Reference: the museum photo of the restored room (Mikkeli), Yle archive photos of a 1940s tape machine, microphone and amplifier.
 x = along the train (0 = end wall with the sofa and the corridor door), y = across (0 = door side, W = window side), z = up. Metres.
-Sizes are read off the photographs: about right, not measured."""
+Sizes: solved from the photograph (camera pose + room fitted together, 5 px mean error on 1400 px): about right, not measured."""
 import bpy, bmesh, math, random, numpy as np
 from mathutils import Vector, Matrix, Euler
 from math import sin, cos, pi, radians
-L, W, HW, HC = 4.75, 2.86, 2.02, 2.62            # length, width, top of the side walls, crown of the ceiling
+L, W, HW, HC = 4.95, 2.88, 1.86, 2.74            # length, width, top of the side walls, crown of the ceiling
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
@@ -72,7 +72,7 @@ M = dict(
     mahogz=mat('mahogany_z', (.12, .03, .012), .26, coat=.7, tex=wood((.040, .010, .005), (.155, .042, .016), axis='Z')),
     oak=mat('sash', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065))),
     oakz=mat('sash_z', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065), axis='Z')),
-    table=mat('table', (.4, .17, .06), .16, coat=1, tex=wood((.155, .052, .016), (.36, .145, .046), .8)),
+    table=mat('table', (.4, .17, .06), .16, coat=1, tex=wood((.135, .045, .014), (.30, .115, .036), .8)),
     tablein=mat('table_inlay', (.5, .22, .08), .16, coat=1, tex=wood((.30, .12, .035), (.50, .23, .08), 1.3)),
     rib=mat('ribbed', (.066, .040, .032), .55, bump=('noise', 220, .15, .002)),
     blue=mat('blue', (.020, .036, .058), .62, bump=('noise', 160, .2, .002)),
@@ -162,8 +162,8 @@ class group:                                          # collect what is made ins
     def __exit__(s, *k): s.o = [o for o in coll(CUR).objects if o not in s.a and o.parent is None]
 
 # ---------------------------------------------------------------- room
-WZ0, WZ1, WW = .93, 1.80, .92
-WIN = [1.12, 2.62, 4.12]
+WZ0, WZ1, WW = .89, 1.745, .87
+WIN = [.95, 2.93]
 def ribbed(x0, x1, y, z0, z1, out):                   # upper wall covering, fine vertical ribs
     n = max(3, int((x1 - x0) / .0045)); f = lambda u, v: (x0 + u * (x1 - x0), y + out * .0028 * abs(sin(pi * (x0 + u * (x1 - x0)) / .021)), z0 + v * (z1 - z0)); return grid(f, n, 2, 'rib', 'ribbed')
 def sidewall(y, out):                                 # out = +1 if the room lies towards +y
@@ -193,12 +193,12 @@ sidewall(W, -1); sidewall(0, 1)
 box((-.06, -.1, -.05), (L + .1, W + .1, 0), 'floor', 0)
 YC = W / 2                                            # ceiling: a shallow vault with a cove
 def vault(u, v):
-    a = (u - .5) * 2; s = 1 if a > 0 else -1; k = abs(a) ** 2.6; return (-.02 + v * (L + .04), YC + a * (W / 2), HW + .03 + (HC - HW) * (1 - k) ** .55)
+    a = (u - .5) * 2; s = 1 if a > 0 else -1; k = abs(a) ** 2.6; return (-.02 + v * (L + .04), YC + a * (W / 2), HW + .03 + (HC - HW - .03) * (1 - k) ** .42)
 grid(vault, 90, 3, 'white', 'ceiling')
 def pipe(y): cyl((0, y, HW + .10), (L, y, HW + .10), .028, 'white', 24)
-pipe(W - .045); pipe(.045)
+pipe(W - .05); pipe(.05)
 # end wall with the corridor door
-DY0, DY1, DH = .10, .84, 1.97
+DY0, DY1, DH = .09, .76, 2.00
 def endface(x, out, y0, y1, corridor=True):
     grid(lambda u, v: (x + out * .0028 * abs(sin(pi * (y0 + u * (y1 - y0)) / .021)), y0 + u * (y1 - y0), WZ0 - .06 + v * (HW - WZ0 + .06)), int((y1 - y0) / .0045), 2, 'rib', 'ribbed')
     box((x - .03, y0, 0), (x, y1, WZ0 - .05), 'blue', 0) if out > 0 else box((x, y0, 0), (x + .03, y1, WZ0 - .05), 'blue', 0)
@@ -223,7 +223,7 @@ grid(lambda u, v: (CX + u * (-CX - .10), .15 + v * .60, .010), 2, 2, 'runner', '
 
 # ---------------------------------------------------------------- rugs
 def carpet(x0, x1, y0, y1, m): grid(lambda u, v: (x0 + u * (x1 - x0), y0 + v * (y1 - y0), .011 + .0012 * sin(u * 31) * sin(v * 23)), 60, 40, m, 'rug'); box((x0, y0, 0), (x1, y1, .008), 'trim', 0)
-carpet(.62, 3.85, .92, 2.68, 'rugA'); carpet(1.35, 2.75, .17, .78, 'rugB')
+carpet(.46, 3.95, .82, 2.70, 'rugA'); carpet(1.15, 2.70, .12, .72, 'rugB')
 
 # ---------------------------------------------------------------- furniture
 def leg(x, y, z, m='mahogz', s=.03): lathe([(.001, 0), (s * .55, 0), (s * .62, z * .1), (s, z), (.001, z)], m, (x, y, 0), n=24)
@@ -239,8 +239,8 @@ def seat(w, d, arms=.17, back=.86, cushions=1):       # sofa or armchair, facing
         for x in (.05, d - .07):
             for s in (-1, 1): leg(x, s * (w / 2 - .09), .17)
     return g.o
-move(seat(1.62, .74, cushions=1), (.165, 1.86, .011), 0)
-for y, r in ((1.12, 176), (2.05, 187)): move(seat(.80, .74), (4.42, y, .011), radians(r))
+move(seat(1.66, .74, cushions=1), (.165, 1.80, .011), 0)
+for y, r in ((1.42, 172), (2.30, 184)): move(seat(.78, .74), (4.16, y, .011), radians(r))
 def chair():                                          # facing +x
     with group() as g:
         w, d = .44, .42; soft((-.01, -w / 2 + .012, .425), (d, w / 2 - .012, .505), 'cloth', .030, .014)
@@ -249,7 +249,7 @@ def chair():                                          # facing +x
             y = s * (w / 2 - .018); tube([(d - .02, y, .44), (d - .012, y, .3), (d - .02, y, .12), (d - .035, y, 0)], .017, 'mahogz'); tube([(-.075, y, 0), (-.025, y, .2), (0, y, .42), (-.03, y, .65), (-.095, y * .96, .91)], .0165, 'mahogz'); box((.0, y - .008, .17), (d - .02, y + .008, .20), 'mahog', .004)
         o = soft((-.075, -w / 2 + .045, .55), (-.035, w / 2 - .045, .83), 'cloth', .018, .012, rot=(0, radians(-13), 0)); box((-.115, -w / 2 + .012, .845), (-.080, w / 2 - .012, .925), 'mahogy', .014, 3, rot=(0, radians(-13), 0)); box((-.05, -w / 2 + .02, .52), (-.028, w / 2 - .02, .555), 'mahogy', .006, rot=(0, radians(-9), 0)); box((.17, -w / 2 + .02, .17), (.19, w / 2 - .02, .195), 'mahogy', .004)
     return g.o
-TX, TY = 2.12, 1.80; TL, TW, TH = 1.42, .88, .755    # table
+TX, TY = 2.09, 1.92; TL, TW, TH = 1.36, .85, .755    # table
 c = .11; poly = [(-TL / 2 + c, -TW / 2), (TL / 2 - c, -TW / 2), (TL / 2, -TW / 2 + c), (TL / 2, TW / 2 - c), (TL / 2 - c, TW / 2), (-TL / 2 + c, TW / 2), (-TL / 2, TW / 2 - c), (-TL / 2, -TW / 2 + c)]
 with group() as g:
     prism(poly, TH - .030, TH, 'tablein', .006, 3); prism([(x * .885, y * .815) for x, y in poly], TH - .01, TH + .0006, 'table', 0); prism([(x * .895, y * .83) for x, y in poly], TH - .01, TH + .0003, 'mahog', 0)
@@ -257,20 +257,20 @@ with group() as g:
     for sx in (-1, 1):
         for sy in (-1, 1): x, y = sx * (TL / 2 - .105), sy * (TW / 2 - .085); tube([(x, y, TH - .03), (x + sx * .014, y + sy * .014, .52), (x - sx * .012, y - sy * .012, .22), (x + sx * .018, y + sy * .018, 0)], .029, 'mahogz')
 move(g.o, (TX, TY, .011))
-for x, y, r in ((TX - .34, 1.18, 90), (TX + .32, 1.13, 86), (TX - .06, 2.44, 268), (TX - .95, 1.92, 4)): move(chair(), (x, y, .011), radians(r))
+for x, y, r in ((TX - .33, 1.32, 90), (TX + .30, 1.27, 86), (TX - .02, 2.50, 268), (TX - .92, 2.04, 4)): move(chair(), (x, y, .011), radians(r))
 # wall lamps over the sofa
-for y in (1.42, 2.18):
+for y in (1.38, 2.10):
     with group() as g:
         prism([(-.045, 0), (.045, 0), (.052, .05), (.03, .10), (.018, .145), (0, .165), (-.018, .145), (-.03, .10), (-.052, .05)], 0, .018, 'oakz', .006, 3); tube([(0, .02, .02), (0, -.02, .07), (0, -.085, .09), (0, -.115, .10)], .008, 'black')
-    e = move(g.o, (.034, y, 1.88), 0); e.rotation_euler = Euler((-pi / 2, 0, pi / 2), 'XYZ')
-    lathe([(.014, .085), (.020, .080), (.026, .05), (.052, .012), (.060, 0), (.057, .001), (.024, .046), (.012, .078)], 'shade', (.135, y, 1.955)); lathe([(.001, 0), (.016, .004), (.020, .018), (.012, .038), (.001, .042)], 'glassw', (.135, y, 1.972), n=24)
-box((.002, .955, 1.36), (.014, 1.005, 1.66), 'ceramic', .008); box((.014, .974, 1.42), (.0155, .986, 1.63), 'needle', 0)   # thermometer
+    e = move(g.o, (.034, y, 1.70), 0); e.rotation_euler = Euler((-pi / 2, 0, pi / 2), 'XYZ')
+    lathe([(.014, .085), (.020, .080), (.026, .05), (.052, .012), (.060, 0), (.057, .001), (.024, .046), (.012, .078)], 'shade', (.135, y, 1.775)); lathe([(.001, 0), (.016, .004), (.020, .018), (.012, .038), (.001, .042)], 'glassw', (.135, y, 1.792), n=24)
+box((.002, .885, 1.36), (.014, .930, 1.62), 'ceramic', .008); box((.014, .902, 1.42), (.0155, .912, 1.59), 'needle', 0)   # thermometer
 # coffee for four
 def cup(x, y, a=0):
     z = TH + .012; lathe([(.001, 0), (.030, 0), (.036, .004), (.068, .012), (.070, .014), (.036, .007), (.001, .006)], 'ceramic', (x, y, z)); lathe([(.001, .008), (.020, .008), (.024, .012), (.037, .040), (.040, .062), (.0385, .062), (.035, .042), (.001, .030)], 'ceramic', (x, y, z)); lathe([(.001, .052), (.0375, .052)], 'coffee', (x, y, z)); ca, sa = cos(a), sin(a)
     tube([(x + ca * .036, y + sa * .036, z + .052), (x + ca * .062, y + sa * .062, z + .052), (x + ca * .058, y + sa * .058, z + .026), (x + ca * .032, y + sa * .032, z + .024)], .0035, 'ceramic')
-for x, y, a in ((TX - .33, 1.52, 1), (TX + .34, 1.52, 2), (TX - .05, 2.08, 4), (TX - .56, 1.86, 3)): cup(x, y, a)
-lathe([(.001, 0), (.045, 0), (.075, .018), (.082, .030), (.080, .031), (.045, .008), (.001, .006)], 'crystal', (TX + .12, 1.80, TH + .012))
+for x, y, a in ((TX - .33, 1.65, 1), (TX + .32, 1.64, 2), (TX - .02, 2.19, 4), (TX - .53, 1.98, 3)): cup(x, y, a)
+lathe([(.001, 0), (.045, 0), (.075, .018), (.082, .030), (.080, .031), (.045, .008), (.001, .006)], 'crystal', (TX + .10, 1.90, TH + .012))
 
 # ---------------------------------------------------------------- microphone (condenser bottle, after the Yle photo), y-up built on z
 CUR = 'mic'
@@ -291,7 +291,7 @@ def meshmat():
         K.new(a.outputs[0], r.inputs[0]); K.new(r.outputs[0], b.inputs['Base Color'])
     return mat('capsule_mesh', (.5, .5, .5), .35, metal=.8, tex=f)
 M['mesh'] = meshmat()
-MX, MY, MZ = 2.98, 2.16, 1.02                          # on a floor stand, in plain sight beside the table
+MX, MY, MZ = 3.06, 2.36, 1.02                          # on a floor stand, in plain sight beside the table
 with group() as g:
     for a in (90, 210, 330): t = radians(a); tube([(0, 0, .13), (cos(t) * .05, sin(t) * .05, .125), (cos(t) * .16, sin(t) * .16, .055), (cos(t) * .23, sin(t) * .23, .012)], .0085, 'steel'); lathe([(.001, 0), (.012, 0), (.012, .012), (.001, .016)], 'black', (cos(t) * .23, sin(t) * .23, 0), n=24)
     cyl((0, 0, .10), (0, 0, .64), .012, 'steel'); cyl((0, 0, .60), (0, 0, MZ), .0075, 'chrome'); lathe([(.012, 0), (.018, .004), (.018, .034), (.012, .038)], 'black', (0, 0, .61))

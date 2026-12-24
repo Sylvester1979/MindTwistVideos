@@ -25,7 +25,7 @@ if room:
     sd = Vector((.42, -.80, -.42)).normalized(); light('SUN', (0, 5, 4), sd.to_track_quat('-Z', 'Y').to_euler(), 11, (1, .86, .66))
     for c in WIN:
         light('AREA', (c, W + .11, (WZ0 + WZ1) / 2), (radians(-90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True); light('AREA', (c, -.11, (WZ0 + WZ1) / 2), (radians(90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True)
-    for y in (1.42, 2.18): light('SPOT', (.135, y, 1.95), (0, radians(-12), 0), 16, (1, .55, .22), .015).data.spot_size = radians(120)
+    for y in (1.38, 2.10): light('SPOT', (.135, y, 1.77), (0, radians(-12), 0), 16, (1, .55, .22), .015).data.spot_size = radians(120)
     light('POINT', (-2.4, .5, 1.9), (0, 0, 0), 16, (1, .72, .45), .08)
     if VIEW == 'plan':
         for o in list(S.objects):
@@ -35,11 +35,12 @@ else:
     box((-1.6, -.75, -.05), (1.6, .75, 0), 'table', .01, 3); bg.inputs[1].default_value = .10
     for c in ('room',): COL[c].hide_render = True
     COL['mic'].hide_render = True
-    light('AREA', (-1.4, .9, 1.3), Vector((1.4, -.9, -1.15)).to_track_quat('-Z', 'Y').to_euler(), 34, (1, .80, .58), .5, .8); light('AREA', (1.5, .7, .8), Vector((-1.5, -.7, -.6)).to_track_quat('-Z', 'Y').to_euler(), 14, (.55, .74, 1), .3, .9); light('AREA', (0, -1.6, 1.5), Vector((0, 1.6, -1.3)).to_track_quat('-Z', 'Y').to_euler(), 5, (1, .9, .8), 1.2)
-if VIEW == 'ref': look((4.05, .10, 2.44), (1.72, 1.66, .72), 19.5)
-if VIEW == 'wide': look((4.62, .62, 1.52), (1.4, 1.72, 1.02), 20)
-if VIEW == 'seat': look((3.55, .62, 1.18), (1.75, 1.95, .88), 25, (TX, TY, .8), 5.6)
-if VIEW == 'mic': look((3.62, 2.66, 1.30), (2.50, 1.90, 1.10), 40, (MX, MY, MZ + .28), 1.6)
+    light('AREA', (-1.4, .9, 1.3), Vector((1.4, -.9, -1.15)).to_track_quat('-Z', 'Y').to_euler(), 60, (1, .82, .62), .5, .8); light('AREA', (1.5, .7, .8), Vector((-1.5, -.7, -.6)).to_track_quat('-Z', 'Y').to_euler(), 26, (.62, .78, 1), .3, .9); light('AREA', (0, -1.6, 1.5), Vector((0, 1.6, -1.3)).to_track_quat('-Z', 'Y').to_euler(), 26, (1, .92, .84), 1.2)
+if VIEW == 'ref':                                      # the museum photographer's own viewpoint, solved from the photo
+    o = look((4.028, .408, 2.41), (0, 0, 0), 18.51); f = Vector((-.7136, .4234, -.5581)); dn = Vector((.4912, -.2657, -.8296)); o.rotation_euler = Matrix((f.cross(-dn), -dn, -f)).transposed().to_euler()
+if VIEW == 'wide': look((4.55, .55, 1.50), (1.2, 1.75, .98), 19)
+if VIEW == 'seat': look((3.50, .78, 1.16), (1.6, 2.02, .84), 24, (TX, TY, .8), 5.6)
+if VIEW == 'mic': look((3.72, 2.62, 1.34), (2.30, 2.02, 1.10), 34, (MX, MY, MZ + .28), 2)
 if VIEW == 'plan': look((2.375, 1.43, 7.4), (2.375, 1.431, 0), 36 * 7.4 / 5.4 if RW > RH else 48)
 if VIEW == 'gear': look((.95, -1.35, .86), (-.02, -.02, .20), 40 if RW > RH else 46, (.05, -.1, .32), 5.6)
 if VIEW == 'reels': look((-.42, -.52, .62), (.03, .0, .30), 40, (0, -.05, .32), 4)
