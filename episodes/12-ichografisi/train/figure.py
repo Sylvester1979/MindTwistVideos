@@ -197,7 +197,7 @@ def blankhead(W, h=.0025):
 def footwear(boot, D, H, sd, k):
     """a leather shoe, or a riding boot up to the knee: upper, sole, heel. Local: ankle above the origin, x to the toes"""
     m = 1 if sd == 'L' else -1; Rz = D['foot' + sd]; A = H['foot' + sd]; kn = Rz.T @ (H['shin' + sd] - A); a0 = np.array([0, 0, A[2]]) / k; kn = kn / k; ud = _nz(kn); C = Clay((-.13, -.11, -.01), (.25, .11, .50 if boot else .16), .0026); C.D[:] = .2; at = lambda t: a0 + ud * t
-    C.cone((-.034, 0, .054), (.090, 0, .050), .035, .045, .02, (1, 1, .95)); C.cone((.090, 0, .050), (.150, -m * .005, .040), .045, .041, .02, (1, 1, .78)); C.ell((.158, -m * .007, .036), (.060, .041, .029), .02); C.cone(at(.022), (.100, 0, .066), .043, .031, .03)
+    C.cone((-.034, 0, .054), (.090, 0, .050), .035, .045, .02, (1, 1, .95)); C.cone((.090, 0, .050), (.150, -m * .005, .040), .045, .041, .02, (1, 1, .78)); C.ell((.158, -m * .007, .036), (.062, .037, .026), .02); C.cone(at(.022), (.100, 0, .066), .043, .031, .03)
     if boot:
         C.cone((-.020, 0, .055), at(.03), .038, .047, .02); C.cone(at(.02), at(.17), .048, .064, .03); C.cone(at(.17), at(.36), .066, .072, .03)
         C.relief(lambda g: np.maximum(0, np.sin((g[:, 2] + .35 * g[:, 0]) * 230 + 1.3 * np.sin(g[:, 1] * 60))) ** 1.5 * _st(.075, .11, g[:, 2]) * (1 - _st(.16, .24, g[:, 2])), .0032, deep=.012)
@@ -210,11 +210,11 @@ def footwear(boot, D, H, sd, k):
         q = np.arange(.01, .2, .0008); px, py = .055 + q * cos(t), q * sin(t); a = np.clip(((px + .13) / C.h).round().astype(int), 0, sl.shape[0] - 1); b = np.clip(((py + .11) / C.h).round().astype(int), 0, sl.shape[1] - 1); ins = sl[a, b] < 0; rr.append(q[np.where(ins)[0].max()] if ins.any() else .02)
     rr = np.array(rr); 
     for _ in range(4): rr = .25 * np.roll(rr, 1) + .5 * rr + .25 * np.roll(rr, -1)
-    O = np.stack([.055 + (rr + .0045) * np.cos(th), (rr + .0045) * np.sin(th)], 1); v, q = C.mesh(); v = _smooth(v.astype(float), _edges(q), 2, .7)
+    O = np.stack([.055 + (rr + .0032) * np.cos(th), (rr + .0032) * np.sin(th)], 1); v, q = C.mesh(); v = _smooth(v.astype(float), _edges(q), 2, .7)
     def slab(P, zt, zb):
         n = len(P); c = P.mean(0); I = c + (P - c) * .975; top, bot = zt(P[:, 0]), zb(P[:, 0]); V = np.concatenate([np.c_[I, top], np.c_[P, top - .0015], np.c_[P, bot + .0015], np.c_[I, bot], [[*c, top.mean()], [*c, bot.mean()]]]); F = [[a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i][::-1] for a in range(3) for i in range(n)] + [[4 * n, i, (i + 1) % n] for i in range(n)] + [[4 * n + 1, 3 * n + (i + 1) % n, 3 * n + i] for i in range(n)]; return V, F
     spring = lambda x: .006 * _st(.13, .23, x); hp = O[O[:, 0] < .004]; hp = hp[np.argsort(np.arctan2(hp[:, 1], hp[:, 0] + .03))]; G = lambda v: (np.asarray(v) * k) @ Rz.T + np.array([A[0], A[1], 0])
-    out.append(('boot' if boot else 'shoe', 'leather', G(v), q)); V, F = slab(O, lambda x: .023 + spring(x) * .3, lambda x: .011 * (1 - _st(.03, .085, x)) + spring(x)); out.append(('sole', 'sole', G(V), F)); V, F = slab(hp, lambda x: 0 * x + .013, lambda x: 0 * x); out.append(('heel', 'sole', G(V), F)); return out
+    out.append(('boot' if boot else 'shoe', 'leather', G(v), q)); V, F = slab(O, lambda x: .0225 + spring(x) * .3, lambda x: .011 * (1 - _st(.03, .085, x)) + spring(x)); out.append(('sole', 'sole', G(V), F)); V, F = slab(hp, lambda x: 0 * x + .013, lambda x: 0 * x); out.append(('heel', 'sole', G(V), F)); return out
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
     W = _weights(); D, H = pose(p, size); 
