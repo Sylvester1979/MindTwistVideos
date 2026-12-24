@@ -24,5 +24,7 @@ if len(ARGS) > 6 and ARGS[6] == 'cam': print('CAM ONLY'); sys.exit()
 for f in sorted(set(list(range(0, NF, STEP)) + [NF - 1])):
     p = os.path.join(OD, f'k{f:04d}.png')
     if os.path.exists(p): continue
-    S.frame_set(f); setcam(f); R.filepath = p[:-4] + '_t.png'; bpy.ops.render.render(write_still=True); os.rename(p[:-4] + '_t.png', p); print('KEY', f, flush=True)
+    S.frame_set(f); setcam(f); R.filepath = p[:-4] + '_t.png'; bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(os.path.join(OD, f'z{f:04d}.exr')); px = np.empty(RW * RH * 4, np.float32); im.pixels.foreach_get(px); px.reshape(RH, RW, 4)[::-1, :, 0].tofile(p[:-4] + '.z'); bpy.data.images.remove(im); os.remove(os.path.join(OD, f'z{f:04d}.exr'))
+    os.rename(p[:-4] + '_t.png', p); print('KEY', f, px[::4].min(), px[::4].max(), flush=True)
 print('ALLKEYS')
