@@ -6,7 +6,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).
 if PEOPLE:
     import pickle                                       # grey stand-ins, made by fig_make.py
     def grey(n, c, rough=.72, weave=0, spec=.35): M['g_' + n] = mat('g_' + n, (c, c, c * 1.02), rough, spec=spec, sheen=.12 if weave else 0, bump=('noise', weave, .25, .0006) if weave else None)
-    grey('skin', .34); grey('cloth', .150, .86, 900); grey('shirt', .42, .8, 900); grey('dark', .055, .6); grey('metal', .30, .38, 0, .6); CUR = 'men'
+    grey('skin', .235); grey('cloth', .105, .86, 900); grey('shirt', .33, .8, 900); grey('dark', .040, .6); grey('metal', .30, .38, 0, .6); CUR = 'men'
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
     for w_ in who:
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)
@@ -57,9 +57,9 @@ if VIEW == 'mic': look((3.72, 2.62, 1.34), (2.30, 2.02, 1.10), 34, (MX, MY, MZ +
 if VIEW == 'plan': look((2.375, 1.43, 7.4), (2.375, 1.431, 0), 36 * 7.4 / 5.4 if RW > RH else 48)
 if PEOPLE:
     v = VIEW_.split('_')[1]
-    if v == 'face': look((TX + .06, 1.72, 1.27), (SEATS[0][0] + .16, 1.95, 1.16), 46, (SEATS[0][0] + .26, 1.95, 1.27), 4)
-    if v == 'table': look((3.42, 1.70, 1.42), (1.65, 1.95, 1.02), 30, (1.6, 1.95, 1.1), 5.6)
-    if v == 'mann': look((TX - .55, 1.62, 1.28), (TX - .02, 2.45, 1.19), 44, (TX, 2.42, 1.30), 4)
+    if v == 'face': look((TX + .16, 1.74, 1.27), (SEATS[0][0] + .14, 1.95, 1.14), 44, (SEATS[0][0] + .20, 1.93, 1.27), 5.6)
+    if v == 'table': look((3.78, 1.74, 1.50), (1.70, 1.93, 1.00), 29, (1.35, 1.95, 1.15), 5.6)
+    if v == 'mann': look((TX - .62, 1.52, 1.27), (TX - .02, 2.45, 1.15), 42, (TX, 2.45, 1.30), 5.6)
 if VIEW == 'gear': look((.95, -1.35, .86), (-.02, -.02, .20), 40 if RW > RH else 46, (.05, -.1, .32), 5.6)
 if VIEW == 'reels': look((-.42, -.52, .62), (.03, .0, .30), 40, (0, -.05, .32), 4)
 bpy.ops.render.render(write_still=True); print('DONE', VIEW)

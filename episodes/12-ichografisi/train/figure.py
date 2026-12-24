@@ -151,7 +151,7 @@ def outfit(kind, B, D, H, k):
         add('collar', 'cloth', collar(D, H, k, [(.007, -.022), (.007, .024), (.009, .031), (.013, .033), (.017, .029), (.021, .010), (.027, -.012), (.0275, -.015), (.024, -.015)], .10, 1.392, 1.448))
     else:
         add('shirt', 'shirt', B.patch([(0, 1.125), (.050, 1.23), (.062, 1.33), (.056, 1.392), (-.056, 1.392), (-.062, 1.33), (-.050, 1.23)], .0015)); add('blade', 'dark', B.patch([(-.011, 1.350), (.011, 1.350), (.025, 1.16), (0, 1.115), (-.025, 1.16)], .004, base=.0015)); add('knot', 'dark', B.patch([(-.017, 1.385), (.017, 1.385), (.011, 1.347), (-.011, 1.347)], .008, base=.002))
-        add('scollar', 'shirt', collar(D, H, k, [(.004, -.022), (.004, .022), (.006, .028), (.009, .029), (.012, .025), (.016, .002), (.021, -.026)], .24, 1.392, 1.452))
+        add('scollar', 'shirt', collar(D, H, k, [(.004, -.022), (.004, .022), (.006, .028), (.009, .029), (.012, .025), (.016, .002), (.021, -.026)], .15, 1.392, 1.452))
         lap = [(.000, 1.098), (.046, 1.165), (.096, 1.258), (.110, 1.306), (.084, 1.320), (.090, 1.362), (.062, 1.382), (.048, 1.360), (.042, 1.262), (.014, 1.160)]; both('lapel', 'cloth', lap, .006, base=.002)
         add('collar', 'cloth', collar(D, H, k, [(.010, -.018), (.010, .012), (.013, .018), (.018, .018), (.022, .012), (.030, -.014), (.036, -.030), (.037, -.033), (.032, -.033)], .62, 1.398, 1.450))
         if kind == 'double':
@@ -160,7 +160,7 @@ def outfit(kind, B, D, H, k):
         else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.098), (-.012, 1.098)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.070, .970)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
 def blankhead(W, h=.0025):
-    c = '/home/user/ep12/hbm/blank3.npz'
+    c = '/home/user/ep12/hbm/blank4.npz'
     if os.path.exists(c): d = np.load(c); return d['v'].astype(float), d['f'], d['w']
     try: import openvdb as vdb
     except ImportError: import pyopenvdb as vdb
@@ -172,7 +172,7 @@ def blankhead(W, h=.0025):
         r = int(3 * s) + 1; k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
         for ax in range(3): B = np.pad(A, [(r, r) if i == ax else (0, 0) for i in range(3)], mode='edge'); A = sum(k[j] * np.take(B, np.arange(j, j + A.shape[ax]), axis=ax) for j in range(2 * r + 1))
         return A
-    a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .026) ** 2), np.exp(-((Z - 1.572) / .019) ** 2) * _st(.006, .022, np.abs(y))[None, :, None]) * _st(.02, .05, X); w = .5 + .5 * w
+    a, b = blur(A, 1.5), blur(A, 5.4); x, y, z = [np.arange(m) * h + l for m, l in zip(n, lo)]; Z = z[None, None]; X = x[:, None, None]; w = np.maximum(np.exp(-((Z - 1.503) / .026) ** 2), np.exp(-((Z - 1.572) / .019) ** 2) * _st(.006, .022, np.abs(y))[None, :, None]) * _st(.02, .05, X); w = .16 + .84 * w
     m = vdb.FloatGrid(); m.background = hw; m.copyFromArray((a * (1 - w) + b * w).astype(np.float32)); v, q = m.convertToQuads(0.); v = v * h + lo; q = q[:, ::-1]; v = _smooth(v, _edges(q), 14); t = BVHTree.FromPolygons(_V.tolist(), _F.tolist()); wt = np.array([W[_F[t.find_nearest(Vector(p))[2]]].mean(0) for p in v]); wt = _smooth(wt, _edges(q), 40); np.savez(c, v=v, f=q, w=wt); return v, q, wt
 def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
