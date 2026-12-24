@@ -84,12 +84,12 @@ def garments(W, kind='suit'):
     z, side = _V[:, 2], np.where(_V[:, 1] > 0, 1., -1.); P = off(_smooth(_V, E, 25), .012); kn, an, hp = [np.array(J[q]) for q in ('kne', 'ank', 'hip')]; boots = kind == 'uniform'
     ax = np.where(z > kn[2], (z - kn[2]) / (hp[2] - kn[2]), 0); ax2 = np.clip((kn[2] - z) / (kn[2] - an[2]), 0, 1.2); c = np.where((z > kn[2])[:, None], kn + (hp - kn) * ax[:, None], kn + (an - kn) * ax2[:, None]) * np.stack([np.ones_like(side), side, np.ones_like(side)], 1); c[:, 0] += .010 * (ax2 > 0)
     d = P - c; d[:, 2] = 0; R = np.maximum(np.linalg.norm(d, axis=1), 1e-6); u = d / R[:, None]; crease = .008 * np.abs(u[:, 0]) ** 6
-    if boots: T = np.where(z > kn[2], .070 + .030 * _st(.03, .30, ax) * (1 - _st(.75, 1.0, ax)) * (1 + .7 * _st(.2, 1, u[:, 1] * side)) + .022 * _st(.3, .8, ax), .064)
-    else: T = np.where(z > kn[2], .080 + .024 * _st(.0, .6, ax), .080 - .006 * ax2) + crease
+    if boots: T = np.where(z > kn[2], .070 + .030 * _st(.03, .30, ax) * (1 - _st(.75, 1.0, ax)) * (1 + .7 * _st(.2, 1, u[:, 1] * side)) + .022 * _st(.3, .8, ax), .066 - .012 * _st(.02, .16, ax2))
+    else: T = np.where(z > kn[2], .088 + .030 * _st(.0, .55, ax), .083 - .007 * ax2) + crease
     blend = (1 - _st(.80, .88, z)); inner = 1 - .75 * _st(.55, .74, z) * _st(-.1, -.7, u[:, 1] * side); Rn = np.maximum(R, T * inner + R * (1 - inner)); P = P + u * ((Rn - R) * blend)[:, None]
-    tm = ~isarm & (hand < .05) & (z < 1.02) & (z > (.375 if boots else .078)) & (W[:, _IX['footL']] + W[:, _IX['footR']] < .9); G['trousers'] = (tm, P)
+    tm = ~isarm & (hand < .05) & (z < 1.02) & (z > (.23 if boots else .078)) & (W[:, _IX['footL']] + W[:, _IX['footR']] < .9); G['trousers'] = (tm, P)
     return G
-def dress(W, D, H, k, kind='suit', frames=48, settle=28, table=None, only=None, log=print):
+def dress(W, D, H, k, kind='suit', frames=48, settle=34, table=None, only=None, log=print):
     """returns {'jacket': (V, F), ...} simulated on the seated body, plus the body itself"""
     import time; t0 = time.time(); qs = {n: Matrix(D[n]).to_quaternion() for n in D}; I = Matrix.Identity(3).to_quaternion(); H0 = {n: JJ[a] * k for n, a, b, p in BONES}; st = 16
     def at(t):
@@ -114,9 +114,9 @@ def dress(W, D, H, k, kind='suit', frames=48, settle=28, table=None, only=None, 
         body = solidbody(fat if name == 'jacket' else _V); i, f = _cut(mask); Wg = W[i].copy(); Wg = _smooth(Wg, _edges(f), 6); PP = P[i]
         if name == 'jacket': PP, f, i, Wg = _skirt(PP, f, i, Wg)
         o = animated(name, PP, Wg, f); z = PP[:, 2]; ed = _edges(f); cnt = np.unique(np.sort(np.concatenate([f[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0, return_counts=True); rim = np.zeros(len(i), bool); rim[cnt[0][cnt[1] == 1].ravel()] = True
-        pin = np.full(len(i), .02); pin[z < .795] = 0 if name == 'jacket' else pin[z < .795]; sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.maximum(pin, (name == 'jacket') * .14 * _st(1.08, 1.22, z) * _st(.13, .06, np.abs(_V[i, 1]))); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, .012)); g = o.vertex_groups.new(name='pin')
+        pin = np.full(len(i), .02); pin[z < .795] = 0 if name == 'jacket' else pin[z < .795]; sh = _st(1.33, 1.39, z) * (name == 'jacket'); pin = np.maximum(pin, .9 * sh); pin = np.maximum(pin, (name == 'jacket') * .14 * _st(1.08, 1.22, z) * _st(.13, .06, np.abs(_V[i, 1]))); pin = np.where(rim & (np.abs(_V[i, 1]) > .3), .55, pin); pin = np.maximum(pin, (name == 'trousers') * np.where(z > .98, .9, np.where((z < .36) & (kind == 'uniform'), 1., .008))); g = o.vertex_groups.new(name='pin')
         for v in np.unique(pin.round(2)): g.add(np.where(pin.round(2) == v)[0].tolist(), float(v), 'REPLACE')
-        m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 7; c.mass = .5; c.air_damping = 2; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 9; c.bending_stiffness = 7; c.tension_damping = c.compression_damping = 12; c.shear_damping = 8; c.bending_damping = 3; c.vertex_group_mass = 'pin'; c.pin_stiffness = 1.0
+        m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 7; c.mass = .5; c.air_damping = 2; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 9; c.bending_stiffness = 7 if name == 'jacket' else 2.5; c.tension_damping = c.compression_damping = 12; c.shear_damping = 8; c.bending_damping = 3; c.vertex_group_mass = 'pin'; c.pin_stiffness = 1.0
         q = m.collision_settings; q.use_collision = True; q.distance_min = .004; q.collision_quality = 3; q.use_self_collision = name == 'jacket'; q.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames + settle
         for h in S.objects:
             if h is not o and h is not body: h.hide_viewport = True
@@ -134,7 +134,7 @@ class Bind:                                                              # thing
     def put(s, q, h):                                                    # rest point on (or near) the surface, height above it
         l, n, i, d = s.b.find_nearest(Vector(q)); a, b, c, n = s._fr(s.P, i); w = np.linalg.solve(np.stack([a - c, b - c, n], 1), np.array(l) - c); a, b, c, n = s._fr(s.X, i); return w[0] * a + w[1] * b + (1 - w[0] - w[1]) * c + n * h
     def cast(s, u, v, ax='x'):
-        o, d = ((1., u, v), (-1, 0, 0)) if ax == 'x' else ((u, v, 2.), (0, 0, -1)); l, n, i, t = s.b.ray_cast(Vector(o), Vector(d)); return None if l is None else np.array(l)
+        o, d = ((1., u, v), (-1, 0, 0)) if ax == 'x' else ((u, v, 2.), (0, 0, -1)); l, n, i, t = s.b.ray_cast(Vector(o), Vector(d)); return None if l is None or (ax == 'x' and l.x < 0) else np.array(l)
     def patch(s, poly, h, ax='x', step=.0065, base=0., edge=.0028):       # a cloth piece with a soft edge, outline in (y, z) seen from the front, or (x, y) from above
         from mathutils.geometry import delaunay_2d_cdt; P = np.array(poly, float); n = len(P); out = []
         for i in range(n): a, b = P[i], P[(i + 1) % n]; m = max(1, int(np.ceil(np.linalg.norm(b - a) / step))); out += [a + (b - a) * k / m for k in range(m)]
@@ -225,13 +225,13 @@ def figure(kind, p, size, table=None, cache=None):
         if cache: pickle.dump(X, open(cache, 'wb'))
     E = _edges(_F); out = []; hd = W[:, _IX['head']] + .6 * W[:, _IX['neck']]; ft = W[:, _IX['footL']] + W[:, _IX['footR']]
     V = _smooth(_V, E, p.get('blank', 26), np.clip(hd, 0, 1)); V = _smooth(V, E, 40, np.clip(ft * 1.5, 0, 1)); V = V + _norm(V, _F) * (.012 * np.clip(ft * 1.5, 0, 1))[:, None]; V[:, 2] = np.maximum(V[:, 2], -.004); hand = W[:, _IX['handL']] + W[:, _IX['handR']] + W[:, _IX['fore2L']] + W[:, _IX['fore2R']]
-    B = skin(V, W, D, H, size); i, f = _cut(hand > .3); out.append(('skin', 'skin', B[i], f)); hv, hf, hw = blankhead(W); out.append(('head', 'skin', skin(hv, hw, D, H, size), hf)); i, f = _cut((ft + W[:, _IX['shinL']] + W[:, _IX['shinR']] > .8) & (_V[:, 2] < .24) & (_V[:, 2] > .07)); out.append(('sock', 'dark', skin(_V, W, D, H, size)[i], f))
+    B = skin(V, W, D, H, size); i, f = _cut(hand > .3); out.append(('skin', 'skin', B[i], f)); hv, hf, hw = blankhead(W); out.append(('head', 'skin', skin(hv, hw, D, H, size), hf)); i, f = _cut((ft + W[:, _IX['shinL']] + W[:, _IX['shinR']] > .8) & (_V[:, 2] < .15) & (_V[:, 2] > .07)); out.append(('sock', 'dark', skin(_V, W, D, H, size)[i], f))
     for sd in 'LR': out += footwear(kind == 'uniform', D, H, sd, size)
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
-        x = _smooth(_rimsmooth(x, f), _edges(f), 3, .8)
+        x = _smooth(_rimsmooth(x, f), _edges(f), 3 if n == 'jacket' else 1, .8)
         if table: q = (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
         if n == 'jacket':                                                # calm the front, where things are sewn on
-            y0, z0 = np.abs(_V[i, 1]), _V[i, 2]; fr = (_V[i, 0] > .02) * _st(1.07, 1.12, z0) * (1 - _st(1.36, 1.40, z0)); x = _smooth(x, _edges(f), 14, .55 * fr * (1 - _st(.14, .18, y0)))
+            y0, z0 = np.abs(P0[:, 1]), P0[:, 2]; fr = (P0[:, 0] > .02) * _st(1.07, 1.12, z0) * (1 - _st(1.36, 1.40, z0)); x = _smooth(x, _edges(f), 34 if kind == 'uniform' else 14, .6 * fr * (1 - _st(.15, .19, y0)))
             if kind != 'uniform': x = _smooth(x, _edges(f), 60, fr * (1 - _st(.055, .11, y0)))
         X[n] = (x, f, i, P0); out.append((n, 'cloth', x, f))
     x, f, i, P0 = X['jacket']; return out + outfit(kind, Bind(_rimsmooth(P0, f), f, x), D, H, size)
