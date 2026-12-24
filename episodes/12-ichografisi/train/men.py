@@ -148,7 +148,7 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     comb = {'h': lambda x, y, z: np.sin(x * 520 + y * 170 + 2.0 * np.sin(y * 60)), 'm': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 50)), 'r': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 60)), 'k': lambda x, y, z: np.sin(y * 600 + x * 160)}[who]
     C.relief(lambda g: hair(g) * comb(*((g - o).T)), .0014, deep=.05)
     if who == 'h':                                                       # parted on his right, the lock falls over the forehead to his left
-        C.relief(lambda g: _line([(-.046, .150), (-.044, .235)], .0016, .002)(*(((g - o).T)[1:])) * (((g - o)[:, 0]) > -.03), -.006, deep=.05)
+        C.relief(lambda g: _line([(-.044, .196), (-.042, .235)], .0016, .002)(*(((g - o).T)[1:])) * (((g - o)[:, 0]) > -.03), -.006, deep=.05)
         fl = _poly([(-.040, .212), (.030, .216), (.062, .196), (.069, .160), (.060, .146), (.050, .160), (.030, .178), (.000, .186), (-.036, .192)], .003); sw = lambda y, z: .75 + .25 * np.sin((y * .85 + z * .6) * 620 + 3 * np.sin(z * 60))
         C.relief(lambda g: (lambda q: fl(q[:, 1], q[:, 2]) * sw(q[:, 1], q[:, 2]) * (q[:, 0] > .02))(g - o), .0085, deep=.05); C.relief(lambda g: (lambda q: _st(-.050, -.020, q[:, 1]) * (1 - _st(.03, .075, q[:, 1])) * _st(.17, .20, q[:, 2]))(g - o), .0060, deep=.05)
     def dark(v):
