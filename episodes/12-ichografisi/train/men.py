@@ -52,7 +52,7 @@ class Clay:
     def surf(s, y, z, x0=.6):                                                # front surface at (y, z)
         j, k = int(round((y - s.lo[1]) / s.h)), int(round((z - s.lo[2]) / s.h)); c = s.D[:, j, k]; i = np.where(c < 0)[0]; i = i[i * s.h + s.lo[0] < x0]; return float(i.max() * s.h + s.lo[0]) if len(i) else 0.
     def solid(s, P, T, cut, k):                                              # closed mesh (clay coordinates) joined to the clay where cut(points) is negative
-        P = np.asarray(P, np.float64); a = np.clip(np.floor((P.min(0) - s.lo) / s.h).astype(int) - 6, 0, s.n); b = np.clip(np.ceil((P.max(0) - s.lo) / s.h).astype(int) + 6, 0, s.n)
+        P = np.asarray(P, np.float64); pad = int(max(7, round(.022 / s.h))) + 1; a = np.clip(np.floor((P.min(0) - s.lo) / s.h).astype(int) - pad, 0, s.n); b = np.clip(np.ceil((P.max(0) - s.lo) / s.h).astype(int) + pad, 0, s.n)
         g = vdb.FloatGrid.createLevelSetFromPolygons(((P - s.lo) / s.h - a).astype(np.float32), triangles=T.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=float(max(7, round(.022 / s.h)))); d = np.full(b - a, float(max(7, round(.022 / s.h))), np.float32); g.copyToArray(d); d *= s.h
         sl = tuple(slice(i, j) for i, j in zip(a, b)); q = np.stack(np.meshgrid(*[np.arange(i, j, dtype=np.float32) * s.h + l for i, j, l in zip(a, b, s.lo)], indexing='ij'), -1); s._put(sl, np.maximum(d, cut(q)), k, '+'); return s
     def mesh(s):
@@ -142,9 +142,9 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     for q in (-1, 1): C.cone(H(.0985, q * .013, .1300), H(.0815, q * .049, .1315), .0040, .0026, .003)
     # hair: a layer on the skull, combed
     top = {'h': .184, 'm': .190, 'r': .205, 'k': .182}[who]; side = {'h': .058, 'm': .050, 'r': .046, 'k': .056}[who]; side = -.012 if who == 'r' else .012 if who == 'k' else .020
-    def hair(g):
-        x, y, z = (g - o).T; line = np.where(x > side, top + (np.abs(y) - .03) * -.35 * (np.abs(y) > .03), .085 + .035 * _st(-.02, side, x)); return _st(line - .004, line + .003, z + .0030 * _n3(g - o, 260, seed)) * (z > .02) * (1 - (np.abs(y) > .0775) * (z < .127) * (x > -.035))
-    C.relief(lambda g: hair(g) * (.55 + .9 * _st(.13, .20, (g - o)[:, 2])), {'h': .0105, 'm': .0085, 'r': .0050, 'k': .0085}[who], deep=.05)
+    def hair(g, soft=.003):
+        x, y, z = (g - o).T; line = np.where(x > side, (np.interp(y, (-.08, -.05, -.036, -.01, .03, .058, .08), (.170, .184, .196, .190, .170, .150, .140)) if who == 'h' else top + (np.abs(y) - .03) * -.35 * (np.abs(y) > .03)), .085 + .035 * _st(-.02, side, x)); return _st(line - .004, line + soft, z + .0030 * _n3(g - o, 260, seed)) * (z > .02) * (1 - (np.abs(y) > .0775) * (z < .127) * (x > -.035))
+    C.relief(lambda g: hair(g, .026) * (.30 + 1.1 * _st(.15, .215, (g - o)[:, 2])), {'h': .0105, 'm': .0085, 'r': .0050, 'k': .0085}[who], deep=.05)
     comb = {'h': lambda x, y, z: np.sin(x * 520 + y * 170 + 2.0 * np.sin(y * 60)), 'm': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 50)), 'r': lambda x, y, z: np.sin(y * 620 + 2 * np.sin(x * 60)), 'k': lambda x, y, z: np.sin(y * 600 + x * 160)}[who]
     C.relief(lambda g: hair(g) * comb(*((g - o).T)), .0014, deep=.05)
     if who == 'h':                                                       # parted on his right, the lock falls over the forehead to his left
