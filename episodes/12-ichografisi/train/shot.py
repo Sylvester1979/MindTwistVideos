@@ -1,19 +1,19 @@
 """blender -b -P shot.py -- out.png view width height samples   (views: ref wide seat mic plan gear reels)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT, VIEW, RW, RH, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]), int(argv[4])
-PEOPLE = VIEW.startswith('men'); GRAINS, FLIP = 230000, 1
+PEOPLE = VIEW.startswith('men')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).read())
 if PEOPLE:
-    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'men.py')).read())
-    P = lambda i: (SEATS[i][0], SEATS[i][1], radians(SEATS[i][2]))
-    talk = (((.25, -.31, .84), (.45, -.17, 1.005), (.55, .35, .60), (.25, .80, .10)), ((.24, .27, .802), (.47, .13, .797), (1, -.40, 0)))
-    folded = (((.23, -.27, .802), (.42, -.10, .797), (.80, .62, 0)), ((.24, .27, .802), (.47, .10, .800), (.80, -.60, 0)))
-    rest = (((.20, -.28, .805), (.43, -.17, .800), (1, .12, 0)), ((.22, .27, .802), (.41, .03, .800), (.55, -.85, 0)))
+    import pickle                                       # grey stand-ins, made by fig_make.py
+    def grey(n, c, rough=.72, weave=0, spec=.35): M['g_' + n] = mat('g_' + n, (c, c, c * 1.02), rough, spec=spec, sheen=.12 if weave else 0, bump=('noise', weave, .25, .0006) if weave else None)
+    grey('skin', .34); grey('cloth', .150, .86, 900); grey('shirt', .42, .8, 900); grey('dark', .055, .6); grey('metal', .30, .38, 0, .6); CUR = 'men'
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
-    if 'h' in who: seatman('h', *P(0), lean=.20, hyaw=.20, hpitch=.02, hands=talk, seed=1)
-    if 'm' in who: seatman('m', *P(1), lean=.02, hyaw=-.55, hpitch=.02, hands=folded, size=1.0, seed=2)
-    if 'r' in who: seatman('r', *P(2), lean=.10, hyaw=.55, hpitch=.10, hands=folded, seed=3)
-    if 'k' in who: seatman('k', *P(3), lean=.0, hyaw=.62, hpitch=.0, hands=rest, seed=4)
+    for w_ in who:
+        x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)
+        for n, m, V, F in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')):
+            me = bpy.data.meshes.new(n); me.from_pydata(np.stack([x + V[:, 0] * c - V[:, 1] * s_, y + V[:, 0] * s_ + V[:, 1] * c, V[:, 2] + .011], 1).tolist(), [], F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = obj('man_' + w_ + n, me, 'g_' + m)
+            if n in ('jacket', 'trousers', 'skin'): b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 1
+            if n in ('jacket', 'collar', 'scollar'): b = o.modifiers.new('t', 'SOLIDIFY'); b.thickness = .0022; b.offset = -1
     VIEW_ = VIEW; VIEW = 'wide' if VIEW.split('_')[1] not in ('mic', 'ref') else VIEW.split('_')[1]
 R = S.render; R.engine = 'CYCLES'; C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'
 C.max_bounces = 7; C.diffuse_bounces = 4; C.glossy_bounces = 3; C.transmission_bounces = 5; C.sample_clamp_indirect = 6; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True
