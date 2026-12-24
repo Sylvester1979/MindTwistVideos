@@ -1,7 +1,7 @@
 """Camera move through the saloon: Cycles renders every STEPth frame with depth, warp.cpp makes the frames between.
 blender -b -P move.py -- outdir width height samples step nframes [part parts]"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); D = os.path.dirname(os.path.abspath(__file__))
-a = sys.argv[sys.argv.index('--') + 1:]; OD, w_, h_, spp, STEP, NF = a[0], a[1], a[2], a[3], int(a[4]), int(a[5]); os.makedirs(OD, exist_ok=True)
+ARGS = a = sys.argv[sys.argv.index('--') + 1:]; OD, w_, h_, spp, STEP, NF = a[0], a[1], a[2], a[3], int(a[4]), int(a[5]); os.makedirs(OD, exist_ok=True)
 sys.argv = ['x', '--', '/tmp/none.png', 'wide', w_, h_, spp]
 src = open(os.path.join(D, 'shot.py')).read().replace("os.path.dirname(os.path.abspath(__file__))", repr(D)); exec(src.split('bpy.ops.render.render(')[0])
 cam = S.camera; cam.data.dof.use_dof = False; cam.data.sensor_width = cam.data.sensor_height = 36
@@ -20,7 +20,7 @@ for f in range(NF):
 np.array(rows, np.float32).tofile(os.path.join(OD, 'cam.f32'))
 S.view_layers[0].use_pass_z = True; S.use_nodes = True; nt = S.node_tree; nt.nodes.clear(); rl = nt.nodes.new('CompositorNodeRLayers'); co_ = nt.nodes.new('CompositorNodeComposite'); fo = nt.nodes.new('CompositorNodeOutputFile'); nt.links.new(rl.outputs['Image'], co_.inputs[0]); nt.links.new(rl.outputs['Depth'], fo.inputs[0])
 fo.base_path = OD; fo.format.file_format = 'OPEN_EXR'; fo.format.color_mode = 'RGB'; fo.format.color_depth = '32'; fo.format.exr_codec = 'ZIP'; fo.file_slots[0].path = 'z'
-if len(a) > 6 and a[6] == 'cam': print('CAM ONLY'); sys.exit()
+if len(ARGS) > 6 and ARGS[6] == 'cam': print('CAM ONLY'); sys.exit()
 for f in sorted(set(list(range(0, NF, STEP)) + [NF - 1])):
     p = os.path.join(OD, f'k{f:04d}.png')
     if os.path.exists(p): continue
