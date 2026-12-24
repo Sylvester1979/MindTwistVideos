@@ -1,7 +1,20 @@
 """blender -b -P shot.py -- out.png view width height samples   (views: ref wide seat mic plan gear reels)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT, VIEW, RW, RH, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]), int(argv[4])
+PEOPLE = VIEW.startswith('men'); GRAINS, FLIP = 150000, 1
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).read())
+if PEOPLE:
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'men.py')).read())
+    P = lambda i: (SEATS[i][0], SEATS[i][1], radians(SEATS[i][2]))
+    talk = (((.24, -.30, .83), (.47, -.20, 1.00), (.75, .25, .62)), ((.22, .28, .795), (.47, .11, .806), (1, -.35, -.02)))
+    folded = (((.21, -.27, .795), (.42, -.055, .806), (.7, .75, 0)), ((.22, .27, .795), (.45, .060, .822), (.55, -.85, -.05)))
+    knees = (((.10, -.30, .78), (.33, -.16, .685), (1, .1, -.18)), ((.10, .30, .78), (.33, .16, .685), (1, -.1, -.18)))
+    who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
+    if 'h' in who: seatman('h', *P(0), lean=.20, hyaw=.42, hpitch=.03, hands=talk, seed=1)
+    if 'm' in who: seatman('m', *P(1), lean=.02, hyaw=-.55, hpitch=.02, hands=folded, size=1.0, seed=2)
+    if 'r' in who: seatman('r', *P(2), lean=.10, hyaw=.55, hpitch=.10, hands=folded, seed=3)
+    if 'k' in who: seatman('k', *P(3), lean=.0, hyaw=.62, hpitch=.0, hands=knees, seed=4)
+    VIEW_ = VIEW; VIEW = 'wide' if VIEW.split('_')[1] not in ('mic', 'ref') else VIEW.split('_')[1]
 R = S.render; R.engine = 'CYCLES'; C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'
 C.max_bounces = 7; C.diffuse_bounces = 4; C.glossy_bounces = 3; C.transmission_bounces = 5; C.sample_clamp_indirect = 6; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True
 R.resolution_x, R.resolution_y, R.resolution_percentage = RW, RH, 100; R.image_settings.file_format = 'PNG'; R.filepath = OUT; R.use_persistent_data = True
@@ -42,6 +55,11 @@ if VIEW == 'wide': look((4.55, .55, 1.50), (1.2, 1.75, .98), 19)
 if VIEW == 'seat': look((3.50, .78, 1.16), (1.6, 2.02, .84), 24, (TX, TY, .8), 5.6)
 if VIEW == 'mic': look((3.72, 2.62, 1.34), (2.30, 2.02, 1.10), 34, (MX, MY, MZ + .28), 2)
 if VIEW == 'plan': look((2.375, 1.43, 7.4), (2.375, 1.431, 0), 36 * 7.4 / 5.4 if RW > RH else 48)
+if PEOPLE:
+    v = VIEW_.split('_')[1]
+    if v == 'face': look((TX + .10, 1.62, 1.33), (SEATS[0][0] + .16, 1.96, 1.24), 50, (SEATS[0][0] + .30, 1.96, 1.30), 2.8)
+    if v == 'table': look((3.42, 1.70, 1.42), (1.65, 1.95, 1.02), 30, (1.6, 1.95, 1.1), 5.6)
+    if v == 'mann': look((TX + .05, 1.72, 1.32), (TX - .02, 2.5, 1.26), 45, (TX, 2.42, 1.36), 2.8)
 if VIEW == 'gear': look((.95, -1.35, .86), (-.02, -.02, .20), 40 if RW > RH else 46, (.05, -.1, .32), 5.6)
 if VIEW == 'reels': look((-.42, -.52, .62), (.03, .0, .30), 40, (0, -.05, .32), 4)
 bpy.ops.render.render(write_still=True); print('DONE', VIEW)

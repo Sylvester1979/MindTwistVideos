@@ -263,7 +263,10 @@ with group() as g:
     for sx in (-1, 1):
         for sy in (-1, 1): x, y = sx * (TL / 2 - .105), sy * (TW / 2 - .085); tube([(x, y, TH - .03), (x + sx * .014, y + sy * .014, .52), (x - sx * .012, y - sy * .012, .22), (x + sx * .018, y + sy * .018, 0)], .029, 'mahogz')
 move(g.o, (TX, TY, .011))
-for x, y, r in ((TX - .33, 1.32, 90), (TX + .30, 1.27, 86), (TX - .02, 2.50, 268), (TX - .92, 2.04, 4)): move(chair(), (x, y, .011), radians(r))
+PEOPLE = globals().get('PEOPLE', False)
+# where they sit: end of the table (towards the sofa), window side, door side twice
+SEATS = [(TX - 1.03, 1.93, 2), (TX - .02, 2.585, 270), (TX - .33, 1.255, 90), (TX + .30, 1.255, 90)] if PEOPLE else [(TX - .92, 2.04, 4), (TX - .02, 2.50, 268), (TX - .33, 1.32, 90), (TX + .30, 1.27, 86)]
+for x, y, r in SEATS: move(chair(), (x, y, .011), radians(r))
 # wall lamps over the sofa
 for y in (1.38, 2.10):
     with group() as g:
