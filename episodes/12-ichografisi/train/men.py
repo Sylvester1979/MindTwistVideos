@@ -47,7 +47,7 @@ class Clay:
         near = np.abs(s.D) < deep; g = s.grid()[near]
         if xmin is not None: k = g[:, 0] > xmin(g) if callable(xmin) else g[:, 0] > xmin
         else: k = np.ones(len(g), bool)
-        if s.M is not None: g = (g - s.M[1]) @ s.M[0]
+        if s.M is not None: g = (g - s.M[1]) @ s.M[0] + s.M[1]
         d = np.zeros(len(g), np.float32); d[k] = h * fn(g[k]); s.D[near] -= d; return s
     def surf(s, y, z, x0=.6):                                                # front surface at (y, z)
         j, k = int(round((y - s.lo[1]) / s.h)), int(round((z - s.lo[2]) / s.h)); c = s.D[:, j, k]; i = np.where(c < 0)[0]; i = i[i * s.h + s.lo[0] < x0]; return float(i.max() * s.h + s.lo[0]) if len(i) else 0.
@@ -75,7 +75,7 @@ def _line(pts, w, e=.003):
     return f
 def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
     """who: 'h' 'm' 'r' 'k'. hands: ((elbow, wrist, finger direction), ...) for right (-y) and left (+y)."""
-    C = Clay((-.42, -.52, -.02), (.98, .52, 1.62)); B = lambda x, y, z: (x + lean * max(0, z - .60), y, z)            # lean the trunk forward
+    C = Clay((-.42, -.52, -.02), (.98, .52, 1.62), .009 if os.environ.get('QUICK') else .0035); B = lambda x, y, z: (x + lean * max(0, z - .60), y, z)            # lean the trunk forward
     uni = who in 'hmk'; w = {'h': 1.0, 'm': .97, 'r': 1.04, 'k': 1.10}[who]; up = {'h': 0, 'm': .055, 'r': 0, 'k': .035}[who]
     # legs, boots
     for s in (-1, 1):
