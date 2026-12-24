@@ -1,6 +1,7 @@
 """The four men, moulded in the tape's own dust. Each is a solid built from soft shapes (signed distance), meshed, then covered with loose grains.
 Runs inside build.py's namespace. Local frame: facing +x, y to his left, seat top at z = .50, metres."""
-import openvdb as vdb
+try: import openvdb as vdb
+except ImportError: import pyopenvdb as vdb
 def _rot(yaw, pitch, roll=0): return np.array(Euler((roll, pitch, yaw), 'XYZ').to_matrix(), np.float32)
 def _n3(p, f, s):                                                      # cheap smooth noise from sines
     a, b, c = p[..., 0] * f + s, p[..., 1] * f + 1.7 * s, p[..., 2] * f + 2.3 * s
