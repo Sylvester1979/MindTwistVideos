@@ -64,7 +64,7 @@ def _cut(mask):                                                          # subme
 def _st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def _along(s, a='elb', b='wri'): d = JJ[b + s] - JJ[a + s]; return ((_V - JJ[a + s]) @ d) / (d @ d)
 def _mesh(name, V, F, col=None):
-    me = bpy.data.meshes.new(name); me.from_pydata(np.asarray(V).tolist(), [], np.asarray(F).tolist()); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = bpy.data.objects.new(name, me); (col or S.collection).objects.link(o); return o
+    me = bpy.data.meshes.new(name); me.from_pydata(np.asarray(V).tolist(), [], [list(map(int, q)) for q in F]); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = bpy.data.objects.new(name, me); (col or S.collection).objects.link(o); return o
 def garments(W):
     N = _norm(_V, _F); E = _edges(_F); armw = sum(W[:, _IX[n + s]] for n in ('arm', 'fore', 'fore2') for s in 'LR'); hand = W[:, _IX['handL']] + W[:, _IX['handR']]; low = _st(.92, .86, _V[:, 2]) if False else 0
     hd = W[:, _IX['head']] + W[:, _IX['neck']]; isarm = (np.abs(_V[:, 1]) > .19) & (_V[:, 2] < 1.33) & (armw + hand > .5); t = np.where(_V[:, 1] > 0, _along('L'), _along('R')); G = {}
@@ -159,9 +159,15 @@ def outfit(kind, B, D, H, k):
             both('flap', 'cloth', [(.085, .925), (.165, .930), (.165, .965), (.085, .960)], .0045); add('badge', 'metal', B.button(.100, 1.205, .015, .003))
         else: add('front', 'cloth', B.patch([(-.016, .815), (.014, .815), (.010, 1.060), (-.012, 1.060)], .0035)); [add('b', 'dark', B.button(-.002, z, .008, .006)) for z in (1.030, .950)]; both('flap', 'cloth', [(.080, .925), (.158, .930), (.158, .965), (.080, .960)], .0045); add('hanky', 'shirt', B.patch([(.072, 1.232), (.118, 1.238), (.116, 1.250), (.074, 1.246)], .003))
     return L
-def figure(kind, p, size, table=None):
+def figure(kind, p, size, table=None, cache=None):
     """everything of one man as [(name, material, V, F)], seated, local frame"""
-    W = _weights(); D, H = pose(p, size); X = dress(W, D, H, size, log=lambda *a: print(*a, flush=True)); E = _edges(_F); out = []; hd = W[:, _IX['head']] + .6 * W[:, _IX['neck']]; ft = W[:, _IX['footL']] + W[:, _IX['footR']]
+    W = _weights(); D, H = pose(p, size); 
+    import pickle
+    if cache and os.path.exists(cache): X = pickle.load(open(cache, 'rb'))
+    else:
+        X = dress(W, D, H, size, log=lambda *a: print(*a, flush=True))
+        if cache: pickle.dump(X, open(cache, 'wb'))
+    E = _edges(_F); out = []; hd = W[:, _IX['head']] + .6 * W[:, _IX['neck']]; ft = W[:, _IX['footL']] + W[:, _IX['footR']]
     V = _smooth(_V, E, p.get('blank', 26), np.clip(hd, 0, 1)); V = _smooth(V, E, 40, np.clip(ft * 1.5, 0, 1)); V = V + _norm(V, _F) * (.012 * np.clip(ft * 1.5, 0, 1))[:, None]; V[:, 2] = np.maximum(V[:, 2], -.004); hand = W[:, _IX['handL']] + W[:, _IX['handR']] + W[:, _IX['fore2L']] + W[:, _IX['fore2R']]
     B = skin(V, W, D, H, size); i, f = _cut((hd > .05) | (hand > .3) | (W[:, _IX['chest']] + W[:, _IX['colL']] + W[:, _IX['colR']] > .5) & (_V[:, 2] > 1.34)); out.append(('skin', 'skin', B[i], f)); i, f = _cut(ft > .25); out.append(('shoes', 'dark', B[i], f))
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
