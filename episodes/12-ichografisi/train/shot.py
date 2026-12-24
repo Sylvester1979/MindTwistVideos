@@ -63,7 +63,7 @@ if PEOPLE:
 if VIEW == 'gear': look((.95, -1.35, .86), (-.02, -.02, .20), 40 if RW > RH else 46, (.05, -.1, .32), 5.6)
 if VIEW == 'reels': look((-.42, -.52, .62), (.03, .0, .30), 40, (0, -.05, .32), 4)
 if PEOPLE:
-    if VIEW_.split('_')[1] == 'full': look((4.62, 1.02, 1.02), (1.95, 1.98, .66), 27, (1.7, 1.9, .9), 8)
+    if VIEW_.split('_')[1] == 'full': look((3.52, .34, 1.12), (1.98, 1.98, .60), 23, (1.75, 1.7, .9), 8)
     from bpy_extras.object_utils import world_to_camera_view as wc; import json; bpy.context.view_layer.update(); A = {}
     for w_ in who:                                    # where the heads are in the picture, for the name tags
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); V = next(q[2] for q in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')) if q[0] == 'head'); V = V[V[:, 2] > V[:, 2].max() - .24]; P2 = [wc(S, S.camera, Vector((x + q[0] * cos(r) - q[1] * sin(r), y + q[0] * sin(r) + q[1] * cos(r), q[2] + .011))) for q in V[::40]]; A[w_] = [min(q.x for q in P2), 1 - max(q.y for q in P2), max(q.x for q in P2), 1 - min(q.y for q in P2)]
