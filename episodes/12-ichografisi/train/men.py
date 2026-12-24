@@ -114,7 +114,7 @@ def man(who, lean=0, yaw=0, hyaw=0, hpitch=0, hands=None, size=1.0, seed=1):
         for i in range(3): C.relief(F(lambda y, z, i=i: 1 - _st(.0010, .0022, np.abs(y - .082 - i * .020) + 9 * ((z < 1.014 + up) | (z > 1.032 + up)))), -.004, fx)
     # arms and hands
     for s, h in zip((-1, 1), hands or (((.20, -.27, .795), (.42, -.12, .815), (1, .25, -.05)), ((.20, .27, .795), (.42, .12, .815), (1, -.25, -.05)))):
-        el, wr, fd = [np.array(q, float) for q in h]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .067, .056, .04); C.cone(el, wr, .057, .047, .03); u = (wr - el) / np.linalg.norm(wr - el); ua = (el - sh) / np.linalg.norm(el - sh)
+        el, wr, fd = [np.array(q, float) for q in h[:3]]; sh = np.array(B(.015, s * .205, 1.045 + up)); C.cone(sh, el, .067, .056, .04); C.cone(el, wr, .057, .047, .03); u = (wr - el) / np.linalg.norm(wr - el); ua = (el - sh) / np.linalg.norm(el - sh)
         def sleeve(g, a=sh, b=el, c=wr, u=u, v=ua):                      # rings of folds, tight at the elbow
             t1, t2 = (g - a) @ v, (g - b) @ u; L1, L2 = np.linalg.norm(b - a), np.linalg.norm(c - b); d1 = np.linalg.norm(g - a - np.clip(t1, 0, L1)[:, None] * v, axis=1); d2 = np.linalg.norm(g - b - np.clip(t2, 0, L2)[:, None] * u, axis=1); m = (np.minimum(d1, d2) < .085) * 1.
             e = np.linalg.norm(g - b, axis=1); w1 = np.maximum(0, np.sin(e * 95 + 2.2 * np.sin(g[:, 1] * 40 + g[:, 2] * 33 + seed))) ** 1.6; return m * w1 * (1 - _st(.05, .20, e)) + .45 * m * np.maximum(0, np.sin((t1 * 30 + g[:, 0] * 24 + g[:, 2] * 18))) ** 2 * (d1 < d2)
