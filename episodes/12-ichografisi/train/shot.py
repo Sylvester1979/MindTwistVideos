@@ -12,8 +12,8 @@ if PEOPLE:
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)
         for n, m, V, F in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')):
             me = bpy.data.meshes.new(n); me.from_pydata(np.stack([x + V[:, 0] * c - V[:, 1] * s_, y + V[:, 0] * s_ + V[:, 1] * c, V[:, 2] + .011], 1).tolist(), [], F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = obj('man_' + w_ + n, me, 'g_' + m)
-            if n in ('jacket', 'trousers', 'skin'): b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 1
-            if n in ('jacket', 'collar', 'scollar'): b = o.modifiers.new('t', 'SOLIDIFY'); b.thickness = .0022; b.offset = -1
+            if len(V) < 20000 and n in ('jacket', 'trousers', 'skin'): b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 1
+            if len(V) < 20000 and n in ('jacket', 'collar', 'scollar'): b = o.modifiers.new('t', 'SOLIDIFY'); b.thickness = .0022; b.offset = -1
     VIEW_ = VIEW; VIEW = 'wide' if VIEW.split('_')[1] not in ('mic', 'ref') else VIEW.split('_')[1]
 R = S.render; R.engine = 'CYCLES'; C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'
 C.max_bounces = 7; C.diffuse_bounces = 4; C.glossy_bounces = 3; C.transmission_bounces = 5; C.sample_clamp_indirect = 6; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True
@@ -63,6 +63,7 @@ if PEOPLE:
 if VIEW == 'gear': look((.95, -1.35, .86), (-.02, -.02, .20), 40 if RW > RH else 46, (.05, -.1, .32), 5.6)
 if VIEW == 'reels': look((-.42, -.52, .62), (.03, .0, .30), 40, (0, -.05, .32), 4)
 if PEOPLE:
+    if VIEW_.split('_')[1] == 'feet': look((3.18, 1.74, .56), (1.70, 1.93, .40), 17, (1.9, 1.93, .4), 8); S.view_settings.exposure = 1.1      # low, along the table: every shoe and boot
     if VIEW_.split('_')[1] == 'full': look((3.52, .34, 1.12), (1.98, 1.98, .60), 23, (1.75, 1.7, .9), 8)
     from bpy_extras.object_utils import world_to_camera_view as wc; import json; bpy.context.view_layer.update(); A = {}
     for w_ in who:                                    # where the heads are in the picture, for the name tags

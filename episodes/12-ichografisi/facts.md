@@ -67,6 +67,7 @@
 | aeg40 | AEG tape recorder, 1940s, Yle Archives | PD |
 | mic43 | Battery amplifier PVE2 … microphone by Telefunken, 1943, Yle Archives | PD |
 | flag | Bundesarchiv Bild 101I-164-0368-04, Ακρόπολη, Μάιος 1941 | CC BY-SA 3.0 de |
+| φιγούρες | «Executive Portrait in a Navy Suit» by restore50, https://sketchfab.com/3d-models/3984256d592b437c8da74c0145232da6 (φτιαγμένο με AI, αλλαγμένο από εμάς) | CC BY 4.0, **υποχρεωτική αναφορά** |
 | film | Why We Fight: The Battle of Russia (US Army, 1943) | PD (ΗΠΑ) |
 
 Το μαγνητόφωνο και το μικρόφωνο είναι του φινλανδικού ραδιοφώνου **της εποχής**, όχι αποδεδειγμένα τα ίδια εκείνης της μέρας. Δεν το λέμε στο βίντεο.

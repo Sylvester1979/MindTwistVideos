@@ -266,7 +266,7 @@ move(g.o, (TX, TY, .011))
 PEOPLE = globals().get('PEOPLE', False)
 # where they sit: end of the table (towards the sofa), window side, door side twice
 SEATS = [(TX - .95, 1.93, 2), (TX - .02, 2.585, 270), (TX - .33, 1.255, 90), (TX + .30, 1.255, 90)] if PEOPLE else [(TX - .92, 2.04, 4), (TX - .02, 2.50, 268), (TX - .33, 1.32, 90), (TX + .30, 1.27, 86)]
-for (x, y, r), b_ in zip(SEATS, (.135, .160, .145, .175) if PEOPLE else (0, 0, 0, 0)): move(chair(), (x - b_ * cos(radians(r)), y - b_ * sin(radians(r)), .011), radians(r))   # the chair back goes behind his back
+for (x, y, r), b_ in zip(SEATS, (.195, .200, .195, .200) if PEOPLE else (0, 0, 0, 0)): move(chair(), (x - b_ * cos(radians(r)), y - b_ * sin(radians(r)), .011), radians(r))   # the chair back goes behind his back
 # wall lamps over the sofa
 for y in (1.38, 2.10):
     with group() as g:

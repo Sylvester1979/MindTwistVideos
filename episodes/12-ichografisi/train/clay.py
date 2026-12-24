@@ -1,6 +1,8 @@
 """soft solids as distance fields (used for shoes and boots)"""
 try: import openvdb as vdb
-except ImportError: import pyopenvdb as vdb
+except ImportError:
+    try: import pyopenvdb as vdb
+    except ImportError: vdb = None                                       # the pip build of Blender has none: marching cubes instead
 def _u(q): return q / np.linalg.norm(q)
 class Clay:
     def __init__(s, lo, hi, h=.0035):
@@ -41,4 +43,5 @@ class Clay:
         g = vdb.FloatGrid.createLevelSetFromPolygons(((P - s.lo) / s.h - a).astype(np.float32), triangles=T.astype(np.uint32), transform=vdb.createLinearTransform(1.0), halfWidth=float(max(7, round(.022 / s.h)))); d = np.full(b - a, float(max(7, round(.022 / s.h))), np.float32); g.copyToArray(d); d *= s.h
         sl = tuple(slice(i, j) for i, j in zip(a, b)); q = np.stack(np.meshgrid(*[np.arange(i, j, dtype=np.float32) * s.h + l for i, j, l in zip(a, b, s.lo)], indexing='ij'), -1); s._put(sl, np.maximum(d, cut(q)), k, '+'); return s
     def mesh(s):
+        if vdb is None: from skimage.measure import marching_cubes; v, t, *_ = marching_cubes(s.D, 0.); return v * s.h + s.lo, np.c_[t, t[:, 2]].astype(int)
         g = vdb.FloatGrid(); g.background = .2; g.copyFromArray(s.D); v, q = g.convertToQuads(0.0); return v * s.h + s.lo, q
