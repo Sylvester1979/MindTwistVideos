@@ -19,14 +19,14 @@ def look(loc, at, mm, focus=None, f=2.8):
     return o
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; N, K = w.node_tree.nodes, w.node_tree.links; bg = N['Background']
 co = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); ra = N.new('ShaderNodeValToRGB'); K.new(co.outputs['Generated'], sp.inputs[0]); K.new(sp.outputs[2], ra.inputs[0]); K.new(ra.outputs[0], bg.inputs[0])
-e = ra.color_ramp.elements; e[0].position = 0; e[0].color = (.10, .13, .07, 1); e[1].position = .5; e[1].color = (.62, .74, .92, 1); q = e.new(.09); q.color = (.92, .90, .80, 1); bg.inputs[1].default_value = 5.5
+e = ra.color_ramp.elements; e[0].position = 0; e[0].color = (.30, .33, .24, 1); e[1].position = .5; e[1].color = (.62, .74, .92, 1); q = e.new(.09); q.color = (.95, .93, .86, 1); bg.inputs[1].default_value = 19
 room = VIEW in ('ref', 'wide', 'seat', 'mic', 'plan')
 if room:
-    sd = Vector((.42, -.80, -.42)).normalized(); light('SUN', (0, 5, 4), sd.to_track_quat('-Z', 'Y').to_euler(), 11, (1, .86, .66))
+    sd = Vector((.42, -.80, -.42)).normalized(); light('SUN', (0, 5, 4), sd.to_track_quat('-Z', 'Y').to_euler(), 30, (1, .85, .64))
     for c in WIN:
         light('AREA', (c, W + .11, (WZ0 + WZ1) / 2), (radians(-90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True); light('AREA', (c, -.11, (WZ0 + WZ1) / 2), (radians(90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True)
     for y in (1.38, 2.10): light('SPOT', (.135, y, 1.77), (0, radians(-12), 0), 16, (1, .55, .22), .015).data.spot_size = radians(120)
-    light('POINT', (-2.4, .5, 1.9), (0, 0, 0), 16, (1, .72, .45), .08)
+    light('POINT', (-2.4, .5, 1.9), (0, 0, 0), 30, (1, .72, .45), .08)
     if VIEW == 'plan':
         for o in list(S.objects):
             if o.name.startswith('ceiling'): o.hide_render = True

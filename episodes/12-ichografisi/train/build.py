@@ -49,15 +49,21 @@ def image(name, arr, uv=True, scale=1):
 def upholstery():                                     # pale violet cloth, small woven diamonds
     n = 256; y, x = np.mgrid[0:n, 0:n] / n; d = lambda k: np.abs(((x * k) % 1) - .5) + np.abs(((y * k) % 1) - .5)
     a = d(4); ring = np.exp(-((a - .40) / .035) ** 2) + .8 * np.exp(-((a - .22) / .05) ** 2); g = np.random.default_rng(1).normal(0, .03, (n, n))
-    base = np.array([.40, .345, .40]); return np.clip(base * (1 + g[..., None]) * (1 - .38 * ring[..., None]), 0, 1).astype(np.float32)
-def rug(w, h, field, border, line, motif, seed):      # own design in the manner of a Persian carpet: borders, medallion, small flowers
+    base = np.array([.56, .485, .55]); return np.clip(base * (1 + g[..., None]) * (1 - .38 * ring[..., None]), 0, 1).astype(np.float32)
+def rug(w, h, field, border, line, motif, seed, medal=True):      # own design in the manner of a Persian carpet: borders, medallion, small flowers
     rng = np.random.default_rng(seed); y, x = np.mgrid[0:h, 0:w].astype(np.float32); e = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)); u = min(w, h)
     X = np.abs(x - w / 2); Y = np.abs(y - h / 2); out = np.ones((h, w, 3), np.float32) * field
     def paint(mask, c, k=1): out[:] = out * (1 - (mask * k)[..., None]) + np.array(c, np.float32) * (mask * k)[..., None]
-    r = np.hypot(X / (w * .30), Y / (h * .27)); a = np.arctan2(Y, X); s = 1 + .10 * np.cos(a * 16) + .06 * np.cos(a * 8)
-    for lim, c in ((1.0, line), (.95, border), (.74, line), (.70, field), (.40, motif), (.34, line), (.28, border)): paint((r < lim * s).astype(np.float32), c)
+    if medal:                                         # lobed medallion with pendants
+        Xn, Yn = X / (w * .20), Y / (h * .27); r = np.hypot(Xn, Yn); a = np.arctan2(Yn, Xn); s = 1 + .055 * np.abs(np.cos(a * 6)) ** .6 - .03
+        r = np.minimum(r, np.hypot((X - w * .245) / (w * .035), Y / (h * .07)))
+        for lim, c in ((1.0, line), (.955, border), (.80, line), (.775, motif), (.60, line), (.58, field), (.36, border), (.20, line), (.15, motif)): paint((r < lim * s).astype(np.float32), c)
+        fl = np.abs(np.sin(a * 12)) * .10; paint(((r > .66 + fl) & (r < .72 + fl) & (r < .775)).astype(np.float32), line, .8); paint(((r > .84 + fl * .4) & (r < .88 + fl * .4)).astype(np.float32), motif, .9)
+        ca = np.hypot((w / 2 - X) / (w * .19), (h / 2 - Y) / (h * .30)); at = np.arctan2(h / 2 - Y, w / 2 - X); sc = 1 + .05 * np.abs(np.cos(at * 8)) ** .6
+        for lim, c in ((1.0, line), (.965, border), (.86, motif), (.82, border)): paint(((ca < lim * sc) & (e > u * .16)).astype(np.float32), c)
+    else: r = np.full_like(X, 9); s = 1; ca = r
     gx, gy = X % 46, Y % 46; q = np.hypot(gx - 23, gy - 23); t = np.arctan2(gy - 23, gx - 23)
-    inside = (e > u * .17) & (r > 1.05 * s)
+    inside = (e > u * .17) & (r > 1.05 * s) & (ca > 1.08)
     paint((inside & (q < 10 + 4 * np.cos(5 * t))).astype(np.float32), motif, .8); paint((inside & (q < 4)).astype(np.float32), line)
     paint((inside & (np.abs(np.sin((X + 9 * np.sin(Y / 17)) / 15)) < .10)).astype(np.float32), line, .55)
     b0, b1 = u * .045, u * .155; paint(((e > b0) & (e < b1)).astype(np.float32), border)
@@ -72,14 +78,14 @@ M = dict(
     mahogz=mat('mahogany_z', (.12, .03, .012), .26, coat=.7, tex=wood((.040, .010, .005), (.155, .042, .016), axis='Z')),
     oak=mat('sash', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065))),
     oakz=mat('sash_z', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065), axis='Z')),
-    table=mat('table', (.4, .17, .06), .16, coat=1, tex=wood((.135, .045, .014), (.30, .115, .036), .8)),
+    table=mat('table', (.4, .17, .06), .16, coat=1, tex=wood((.17, .058, .018), (.37, .145, .046), .8)),
     tablein=mat('table_inlay', (.5, .22, .08), .16, coat=1, tex=wood((.30, .12, .035), (.50, .23, .08), 1.3)),
-    rib=mat('ribbed', (.066, .040, .032), .55, bump=('noise', 220, .15, .002)),
+    rib=mat('ribbed', (.088, .052, .040), .55, bump=('noise', 220, .15, .002)),
     blue=mat('blue', (.020, .036, .058), .62, bump=('noise', 160, .2, .002)),
     white=mat('ceiling', (.70, .69, .66), .48, bump=('noise', 9, .05, .01)),
-    floor=mat('floor', (.17, .045, .026), .38, bump=('noise', 40, .06, .004)),
+    floor=mat('floor', (.24, .060, .034), .38, bump=('noise', 40, .06, .004)),
     cloth=mat('cloth', (.4, .34, .4), .92, sheen=.35, tex=image('uph', upholstery(), uv=False, scale=5.2), spec=.25),
-    curt=mat('curtain', (.135, .022, .010), .85, sheen=.5, spec=.2, bump=('noise', 400, .2, .001)),
+    curt=mat('curtain', (.19, .030, .013), .85, sheen=.5, spec=.2, bump=('noise', 400, .2, .001)),
     brass=mat('brass', (.42, .29, .12), .34, metal=1), chrome=mat('chrome', (.72, .72, .70), .16, metal=1), steel=mat('steel', (.45, .45, .45), .32, metal=1),
     alu=mat('alu', (.80, .80, .78), .30, metal=1), radiator=mat('radiator', (.17, .115, .06), .42, metal=.85, bump=('noise', 30, .08, .004)),
     black=mat('bakelite', (.012, .012, .012), .22, coat=.5), leather=mat('leatherette', (.014, .013, .013), .42, bump=('voronoi', 520, .55, .0012)),
@@ -88,9 +94,9 @@ M = dict(
     tape=mat('tape', (.145, .040, .016), .36, spec=.6), paper=mat('paper', (.75, .72, .62), .8), glassw=mat('globe', (.85, .82, .72), .25, emit=((1, .60, .28), 9)),
     cable=mat('cable', (.015, .014, .013), .6), ceramic=mat('ceramic', (.8, .8, .76), .15, coat=.6), shade=mat('lampshade', (.012, .016, .012), .2, coat=.8),
     crystal=mat('glass', (1, 1, 1), .02, trans=1), coffee=mat('coffee', (.02, .008, .003), .08), needle=mat('needle', (.5, .03, .02), .4),
-    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=image('rugA', rug(1500, 1000, (.40, .185, .175), (.030, .042, .085), (.55, .49, .39), (.42, .10, .09), 3)), bump=('noise', 700, .5, .003)),
-    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=image('rugB', rug(1100, 460, (.44, .37, .25), (.115, .050, .018), (.50, .41, .27), (.030, .040, .090), 5)), bump=('noise', 700, .5, .003)),
-    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=image('runner', rug(2400, 420, (.24, .012, .022), (.10, .010, .016), (.42, .30, .20), (.04, .02, .03), 8)), bump=('noise', 700, .5, .003)),
+    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=image('rugA', rug(1500, 1000, (.52, .245, .225), (.045, .065, .125), (.66, .58, .46), (.50, .13, .11), 3)), bump=('noise', 700, .5, .003)),
+    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=image('rugB', rug(1100, 460, (.54, .46, .31), (.20, .095, .035), (.62, .52, .34), (.045, .060, .125), 5, False)), bump=('noise', 700, .5, .003)),
+    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=image('runner', rug(2400, 420, (.34, .016, .030), (.14, .012, .020), (.55, .40, .27), (.05, .02, .03), 8, False)), bump=('noise', 700, .5, .003)),
 )
 
 # ---------------------------------------------------------------- shapes
