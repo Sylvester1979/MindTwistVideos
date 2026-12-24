@@ -199,7 +199,7 @@ def footwear(boot, D, H, sd, k):
     m = 1 if sd == 'L' else -1; Rz = D['foot' + sd]; A = H['foot' + sd]; kn = Rz.T @ (H['shin' + sd] - A); a0 = np.array([0, 0, A[2]]) / k; kn = kn / k; ud = _nz(kn); C = Clay((-.13, -.11, -.01), (.25, .11, .50 if boot else .16), .0026); C.D[:] = .2; at = lambda t: a0 + ud * t
     C.cone((-.034, 0, .054), (.090, 0, .050), .035, .045, .02, (1, 1, .95)); C.cone((.090, 0, .050), (.150, -m * .005, .040), .045, .041, .02, (1, 1, .78)); C.ell((.158, -m * .007, .036), (.062, .037, .026), .02); C.cone(at(.022), (.100, 0, .066), .043, .031, .03)
     if boot:
-        C.cone((-.020, 0, .055), at(.03), .038, .047, .02); C.cone(at(.02), at(.17), .048, .064, .03); C.cone(at(.17), at(.36), .066, .072, .03)
+        C.cone((-.020, 0, .055), at(.03), .038, .047, .02); bk = np.array([-.012, 0, 0]); C.cone(at(.02), at(.19) + bk, .048, .069, .03); C.cone(at(.19) + bk, at(.36) + bk * .6, .070, .073, .03)
         C.relief(lambda g: np.maximum(0, np.sin((g[:, 2] + .35 * g[:, 0]) * 230 + 1.3 * np.sin(g[:, 1] * 60))) ** 1.5 * _st(.075, .11, g[:, 2]) * (1 - _st(.16, .24, g[:, 2])), .0032, deep=.012)
     else:
         C.cone((-.020, 0, .055), at(.0), .037, .041, .02)
@@ -229,7 +229,12 @@ def figure(kind, p, size, table=None, cache=None):
     for sd in 'LR': out += footwear(kind == 'uniform', D, H, sd, size)
     for n, (x, f, i, P0) in X.items() if False else [(n, X[n]) for n in ('jacket', 'trousers')]:
         x = _smooth(_rimsmooth(x, f), _edges(f), 3 if n == 'jacket' else 1, .8)
-        if table: q = (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
+        el = lambda A: np.linalg.norm(A[f] - A[np.roll(f, -1, 1)], axis=2); f = f[(el(x) / np.maximum(el(P0), .002)).max(1) < (2.4 if n == 'jacket' else 9)]           # torn threads at the vent
+        if n == 'trousers':
+            cr = _st(.72, .78, P0[:, 2]) * (1 - _st(.94, .98, P0[:, 2])) * (1 - _st(.07, .12, np.abs(P0[:, 1]))); x = _smooth(x, _edges(f), 45, cr)
+            if kind == 'uniform': f = f[(P0[f][:, :, 2] > .352).all(1)]
+        up = np.where(P0[:, 1] > 0, p['armL']['w'][2] > .75, p['armR']['w'][2] > .75)
+        if table: q = up & (x[:, 0] > table) & (x[:, 2] < .772) & (x[:, 2] > .66) & (n == 'jacket') & (_V[i, 2] < 1.25) & (np.abs(_V[i, 1]) > .2); x[q, 2] = .772
         if n == 'jacket':                                                # calm the front, where things are sewn on
             y0, z0 = np.abs(P0[:, 1]), P0[:, 2]; fr = (P0[:, 0] > .02) * _st(1.07, 1.12, z0) * (1 - _st(1.36, 1.40, z0)); x = _smooth(x, _edges(f), 34 if kind == 'uniform' else 14, .6 * fr * (1 - _st(.15, .19, y0)))
             if kind != 'uniform': x = _smooth(x, _edges(f), 60, fr * (1 - _st(.055, .11, y0)))
