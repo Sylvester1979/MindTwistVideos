@@ -45,15 +45,15 @@ EXPOSURE = dict(men=.85, gone=.85, empty=.90, gear=.80)
 COOL = [((.98, 2.80, 1.50), (1.24, 1.94, 1.27), 2.4, .40, (.80, .90, 1)), ((2.93, 2.80, 1.50), (2.2, 1.7, 1.15), 1.6, .55, (.80, .90, 1))]
 def fill(a, b, w, size=.5, c=(1, .86, .70)): return (a, b, w, size, c)
 LOOK = {                                                # shots that need more: exposure, then their own lamps on top of COOL (from, to, watts, size, colour)
- '05': (1.15, [fill((2.6, 1.9, 1.95), (4.6, 1.2, .9), 2.0)]), '07': (1.05, [fill((2.2, .7, 1.85), (2.8, 2.8, .9), 3.2, .6)]), '08': (.95, [fill((1.35, 1.62, 1.72), (2.05, 2.50, 1.25), 2.4, .25)]), '10': (.95, [fill((1.45, 2.25, 1.75), (1.9, 1.30, 1.22), 1.0, .3), fill((3.4, 1.9, 1.9), (2.2, .1, 1.3), 1.6)]),
+ '05': (.90, [fill((2.6, 1.9, 1.95), (4.6, 1.2, .9), 2.0)]), '07': (1.05, [fill((2.2, .7, 1.85), (2.8, 2.8, .9), 3.2, .6)]), '08': (.95, [fill((1.35, 1.62, 1.72), (2.05, 2.50, 1.25), 2.4, .25)]), '10': (.95, [fill((1.45, 2.25, 1.75), (1.9, 1.30, 1.22), 1.0, .3), fill((3.4, 1.9, 1.9), (2.2, .1, 1.3), 1.6)]),
  '17': (1.55, [fill((3.0, 1.9, 1.9), (4.9, .95, 1.1), 3.2)]), '21': (1.3, []), '22': (1.0, [fill((1.8, .7, 1.85), (1.1, 2.8, 1.0), 2.2, .6)]), '23': (1.25, [fill((2.2, .7, 1.85), (2.2, 2.8, 1.2), 2.6, .6)]), '24': (1.35, [fill((3.6, .8, 1.9), (2.4, 2.2, .8), 3.0, .6)]), '25': (1.35, [fill((3.3, 2.7, .55), (2.0, 1.8, .1), 2.6, .3)]),
  '26': (1.0, []), '28': (1.0, []), '30': (1.0, [])}
 def look_of(name, kind): e, L = LOOK.get(name, (EXPOSURE[kind], [])); return e, (COOL if kind != 'gear' else []) + L
 # what moves besides the camera. haze: the sun in the air (beam.py), from, to · steam: cups that steam (0-3, 3 is his) · tags: who, name, second it appears
-HAZE = {'02': (2.0, 1.6), '03': (2.0, .7), '05': (1.0, 1.0), '24': (.6, 2.2), '29': (2.4, 2.0), '33': (2.0, .4)}
+HAZE = {'02': (.75, .6), '03': (1.1, .3), '05': (.5, .5), '24': (.3, 1.1), '29': (1.1, .9), '33': (.9, .2)}
 STEAM = {'03': (3,), '13': (2,), '33': (3,), '34': (3,), '35': (3,)}; CUPS = ((1.86, 1.87), (2.23, 1.62), (1.86, 2.07), (1.59, 1.78))
-TAGS = {'03': [(H, 'ADOLF HITLER', .8, 99)], '08': [(MA, 'GUSTAF MANNERHEIM', 1.3, 5.2)], '10': [(RY, 'RISTO RYTI', .5, 2.9), (KE, 'WILHELM KEITEL', 4.1, 99)]}
-WALL = {'06': ('35.000', 4.3, 7.2)}                     # words that stand in the room, on the wall behind him: once in the whole film
+TAGS = {'03': [(H, 'ADOLF HITLER', .8, 99, 'right')], '08': [((2.05, 2.563, 1.491), 'GUSTAF MANNERHEIM', 1.3, 5.2, 'up')], '10': [((1.733, 1.294, 1.401), 'RISTO RYTI', .5, 2.9, 'up'), ((2.371, 1.243, 1.452), 'WILHELM KEITEL', 4.1, 99, 'up')]}      # up: from the crown (measured), where there is room over the head
+WALL = {'06': ('35.000', 4.3, 7.2, 2.17, 1.80, .62)}                     # words that stand in the room, on the wall behind him, once in the whole film: from, to, left edge, top, width in metres
 REELS = ((-.165, .058, .068), (.165, .058, .112)); STOP = {'19': 2.75, '26': 1.7}      # hub x, y, radius of the wound tape; the second at which the machine is switched off
 def spin(name, t, r, v=.77):                            # angle of a reel: 77 cm of tape a second; switched off, it runs out in half a second
     a = STOP.get(name, 1e9); u = min(max(t - a, 0), .5); return -v / r * (min(t, a) + u - u * u)

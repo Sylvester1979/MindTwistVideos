@@ -17,8 +17,12 @@ def wrap(t, f, width):
 def bar(s, f0):                                          # the text under the picture and the line on top, as rgba
     im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 44), fill=(0, 0, 0, 150)); d.text((16, 10), 'ΠΛΑΝΟ ' + s[0], font=FS, fill=(255, 255, 255, 255)); d.text((W / 2, 10), 'ΠΡΟΧΕΙΡΟ', font=FS, fill=(255, 255, 255, 130), anchor='ma'); return im
-def tag(im, cam, a, HEAD, name):                         # a name, a thin line to the head
+def tag(im, cam, a, HEAD, name, way='right'):                         # a name, a thin line to the head
     p = np.array(HEAD) + (0, 0, .06) - cam[:3]; z = p @ cam[9:12]; k = cam[12] * W / w; x, y = W / 2 + p @ cam[3:6] / z * k, HH / 2 - p @ cam[6:9] / z * k; r = .105 / z * k; q = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(q); c = (250, 246, 238, int(255 * a)); tw = FG.getlength(name) + 11 * 3
+    if way == 'up':
+        p = np.array(HEAD) + (0, 0, .012) - cam[:3]; z = p @ cam[9:12]; x, y = W / 2 + p @ cam[3:6] / z * k, HH / 2 - p @ cam[6:9] / z * k; y1 = max(y - 40, 92); u = float(np.clip(x - tw / 2, 28, W - 28 - tw)); d.line([(x, y - 4), (x, y1)], fill=c, width=2); d.ellipse((x - 4, y - 8, x + 4, y), fill=c)
+        for ch in name: d.text((u, y1 - 10), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
+        return Image.alpha_composite(im, q)
     x0 = x + r; x1 = min(x0 + 30, W - 24 - tw); y1 = y - 46; d.line([(x0, y), (x1, y1), (x1 + tw, y1)], fill=c, width=2); d.ellipse((x0 - 4, y - 4, x0 + 4, y + 4), fill=c); u = x1 + 4
     for ch in name: d.text((u, y1 - 7), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
     return Image.alpha_composite(im, q)
@@ -55,18 +59,18 @@ for s, (f0, NF) in zip(SHOTS, T):
         if END: a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
         elif p:
             a = np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3); z = np.frombuffer(p.stdout.read(w * h * 4), np.float32).reshape(h, w); a = cv2.resize(a, (W, HH), interpolation=cv2.INTER_CUBIC).astype(np.float32); c_ = cam[f].copy(); c_[12] *= W / w; z = cv2.resize(z, (W, HH), interpolation=cv2.INTER_NEAREST) if s[0] in HAZE or s[0] in STEAM or s[0] in WALL else None
-            if s[0] in WALL: x, t0, t1 = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.sign(a, z, c_, SG, 2.40 - .62, 2.02, 1.24, .9 * k) if k > 0 else a
-            if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=4); a = beam.motes(a, z, c_, t, min(1, q))
-            for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .8, seed=i)
+            if s[0] in WALL: x, t0, t1, *pos = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.sign(a, z, c_, SG, *pos, .9 * k) if k > 0 else a
+            if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=4); a = beam.motes(a, z, c_, t, min(1, 1.6 * q))
+            for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .65, seed=i)
         else: a = dust(t, NF / FPS, s[0] != '01') if s[1] == 'dust' else dots(t, NF / FPS) if s[1] == 'dots' else np.zeros((HH, W, 3))
         a = np.array(a, np.float32)
         for u_, v_, tp, who, q in SP:
             if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, (t - u_) / (v_ - u_) * 1.12)) if tp else 0), k)
         if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'), top)
-        for hd, nm, t0, t1 in TAGS.get(s[0], ()):
+        for hd, nm, t0, t1, way in TAGS.get(s[0], ()):
             k = float(st(t0, t0 + .4, t) * (1 - st(t1 - .3, t1, t)))
-            if k > 0: im = tag(im, cam[f], k, hd, nm)
+            if k > 0: im = tag(im, cam[f], k, hd, nm, way)
         c = (f0 + f) / FPS; ImageDraw.Draw(im).text((W - 16, 10), '%d:%04.1f' % (c // 60, c % 60), font=FS, fill=(255, 255, 255, 255), anchor='ra'); v.stdin.write(np.asarray(im.convert('RGB')).tobytes())
     if p: p.wait()
     print(s[0], flush=True)

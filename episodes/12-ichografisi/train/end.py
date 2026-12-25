@@ -9,7 +9,7 @@ ZB = np.fromfile(D + '/zb.f32', np.float32).reshape(H, W); CAM = np.fromfile(D +
 wave = np.clip(np.abs(np.convolve(rng.normal(0, 1, 90), np.ones(3) / 3, 'same')) * np.abs(np.sin(np.linspace(.3, 9, 90))) ** .6 * 1.4, .04, 1)      # drawn, until the sound of the tape is here
 for f in range(*R):
     t = f / FPS; im = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).astype(np.float32); k = st(.05, .3, t) * (1 - st(3.1, 3.7, t)); said = .5 * st(.2, 1.0, t) * 1 + .5 * np.clip((t - 1.35) / 1.0, 0, 1)
-    im = beam.steam(im, ZB, CAM, t + 3, CUPS[3], .8, seed=3, blur=2.5)                                    # the only thing that goes on moving when he is gone
+    im = beam.steam(im, ZB, CAM, t + 3, CUPS[3], .65, seed=3, blur=2.5)                                    # the only thing that goes on moving when he is gone
     if k > 0: im = tape(im, ['«Είστε τρελός.', 'Βλέπετε φαντάσματα.»'], said, wave, k=k, y=1440)
     lum = im.mean(2, keepdims=True) / 255; im = im + GR[f % 6][..., None] * (.35 + 2.2 * lum * (1 - lum)); v.stdin.write(np.clip(im, 0, 255).astype(np.uint8).tobytes())
 v.stdin.close(); v.wait(); p.wait(); print('done', R)
