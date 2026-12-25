@@ -125,9 +125,9 @@ M = dict(
     tape=mat('tape', (.145, .040, .016), .36, spec=.6), paper=mat('paper', (.75, .72, .62), .8), glassw=mat('globe', (.85, .82, .72), .25, emit=((1, .60, .28), 9)),
     cable=mat('cable', (.015, .014, .013), .6), ceramic=mat('ceramic', (.8, .8, .76), .15, coat=.6), shade=mat('lampshade', (.012, .016, .012), .2, coat=.8),
     crystal=mat('glass', (1, 1, 1), .02, trans=1), coffee=mat('coffee', (.02, .008, .003), .08), needle=mat('needle', (.5, .03, .02), .4),
-    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugA', rug(1500, 1000, (.52, .245, .225), (.045, .065, .125), (.66, .58, .46), (.50, .13, .11), 3)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
-    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugB', rug(1100, 460, (.54, .46, .31), (.20, .095, .035), (.62, .52, .34), (.045, .060, .125), 5, False)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
-    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('runner', rug(2400, 420, (.34, .016, .030), (.14, .012, .020), (.55, .40, .27), (.05, .02, .03), 8, False)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
+    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugA', rug(1500, 1000, (.52, .245, .225), (.045, .065, .125), (.66, .58, .46), (.50, .13, .11), 3)), .75, .0016, (.96, 1), False, 2.6), bump=('noise', 700, .5, .003)),
+    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugB', rug(1100, 460, (.54, .46, .31), (.20, .095, .035), (.62, .52, .34), (.045, .060, .125), 5, False)), .75, .0016, (.96, 1), False, 2.6), bump=('noise', 700, .5, .003)),
+    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('runner', rug(2400, 420, (.34, .016, .030), (.14, .012, .020), (.55, .40, .27), (.05, .02, .03), 8, False)), .75, .0016, (.96, 1), False, 2.6), bump=('noise', 700, .5, .003)),
 )
 
 # ---------------------------------------------------------------- shapes
