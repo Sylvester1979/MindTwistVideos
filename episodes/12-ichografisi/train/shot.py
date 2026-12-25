@@ -17,7 +17,7 @@ if PEOPLE:
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
     for w_ in who:
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)
-        for n, m, V, F in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')):
+        for n, m, V, F in pickle.load(open(os.environ.get('EP12', '/home/user/ep12') + '/fig/%s.pkl' % w_, 'rb')):
             me = bpy.data.meshes.new(n); me.from_pydata(np.stack([x + V[:, 0] * c - V[:, 1] * s_, y + V[:, 0] * s_ + V[:, 1] * c, V[:, 2] + .011], 1).tolist(), [], F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = obj('man_' + w_ + n, me, 'clay'); n == 'head' and me.attributes.new('tone', 'FLOAT', 'POINT').data.foreach_set('value', np.load('/home/user/ep12/fig/%s_tone.npy' % w_))
             if len(V) < 20000 and n in ('jacket', 'trousers', 'skin'): b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 1
             if len(V) < 20000 and n in ('jacket', 'collar', 'scollar'): b = o.modifiers.new('t', 'SOLIDIFY'); b.thickness = .0022; b.offset = -1
@@ -80,6 +80,6 @@ if PEOPLE:
     if VIEW_.split('_')[1] == 'full': look((3.52, .34, 1.12), (1.98, 1.98, .60), 23, (1.75, 1.7, .9), 8)
     from bpy_extras.object_utils import world_to_camera_view as wc; import json; bpy.context.view_layer.update(); A = {}
     for w_ in who:                                    # where the heads are in the picture, for the name tags
-        x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); V = next(q[2] for q in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')) if q[0] == 'head'); V = V[V[:, 2] > V[:, 2].max() - .24]; P2 = [wc(S, S.camera, Vector((x + q[0] * cos(r) - q[1] * sin(r), y + q[0] * sin(r) + q[1] * cos(r), q[2] + .011))) for q in V[::40]]; A[w_] = [min(q.x for q in P2), 1 - max(q.y for q in P2), max(q.x for q in P2), 1 - min(q.y for q in P2)]
+        x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); V = next(q[2] for q in pickle.load(open(os.environ.get('EP12', '/home/user/ep12') + '/fig/%s.pkl' % w_, 'rb')) if q[0] == 'head'); V = V[V[:, 2] > V[:, 2].max() - .24]; P2 = [wc(S, S.camera, Vector((x + q[0] * cos(r) - q[1] * sin(r), y + q[0] * sin(r) + q[1] * cos(r), q[2] + .011))) for q in V[::40]]; A[w_] = [min(q.x for q in P2), 1 - max(q.y for q in P2), max(q.x for q in P2), 1 - min(q.y for q in P2)]
     json.dump(A, open(OUT.replace('.png', '.json'), 'w'))
 bpy.ops.render.render(write_still=True); print('DONE', VIEW)
