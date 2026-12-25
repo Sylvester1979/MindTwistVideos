@@ -1,8 +1,7 @@
 """Ep. 12, the shot list: one row per shot, in order. Drives previz.py (camera moves) and, later, the final render.
 name, set, kind, spoken text, camera keys [(t, position, look-at, lens)], focus [(t, point)], note
 set: men = the four at the table · gone = without him, only for the end (vanish.py) · empty = the same saloon, nobody there · gear = tape machine · dust / dots / black = not Blender
-kind: voice = narrator (length from the text until the recording comes) · a number = seconds of the original tape"""
-CPS = 15.1                                              # narrator: characters per second with the pauses, measured on the v3 recording
+kind: voice = narrator · a number = the original tape (the real lengths of both come from times.py)"""
 H, MA, KE, RY = (1.20, 1.92, 1.29), (2.07, 2.52, 1.33), (2.39, 1.32, 1.33), (1.76, 1.32, 1.28); MIC = (3.06, 2.36, 1.28); DOOR = (4.90, .92, 1.10)
 SHOTS = [
  ('01', 'dust', 5.6, '[Χίτλερ, Βερολίνο] «Αυτός ο εχθρός έχει ήδη συντριβεί, και δεν θα ξανασηκωθεί ποτέ!»', [], [], 'Σκόνη ταινίας σε μαύρο. Σηκώνεται σε κύματα με τη φωνή του.'),
@@ -52,14 +51,14 @@ def look_of(name, kind): e, L = LOOK.get(name, (EXPOSURE[kind], [])); return e, 
 # what moves besides the camera. haze: the sun in the air (beam.py), from, to · steam: cups that steam (0-3, 3 is his) · tags: who, name, second it appears
 HAZE = {'02': (.75, .6), '03': (1.1, .3), '05': (.5, .5), '24': (.3, 1.1), '29': (1.1, .9), '33': (.9, .2)}
 STEAM = {'03': (3,), '13': (2,), '33': (3,), '34': (3,), '35': (3,)}; CUPS = ((1.86, 1.87), (2.23, 1.62), (1.86, 2.07), (1.59, 1.78))
-TAGS = {'03': [(H, 'ADOLF HITLER', .8, 99, 'right')], '08': [((2.05, 2.563, 1.491), 'GUSTAF MANNERHEIM', 1.3, 5.2, 'up')], '10': [((1.733, 1.294, 1.401), 'RISTO RYTI', .5, 2.9, 'up'), ((2.371, 1.243, 1.452), 'WILHELM KEITEL', 4.1, 99, 'up')]}      # up: from the crown (measured), where there is room over the head
-WALL = {'06': ('35.000', 4.3, 7.2, 2.17, 1.80, .62)}                     # words that stand in the room, on the wall behind him, once in the whole film: from, to, left edge, top, width in metres
-REELS = ((-.165, .058, .068), (.165, .058, .112)); STOP = {'19': 2.75, '26': 1.7}      # hub x, y, radius of the wound tape; the second at which the machine is switched off
+TAGS = {'03': [(H, 'ADOLF HITLER', .8, 99, 'right')], '08': [((2.05, 2.563, 1.491), 'GUSTAF MANNERHEIM', 1.3, 5.2, 'up')], '10': [((1.733, 1.294, 1.401), 'RISTO RYTI', .5, 3.1, 'up'), ((2.371, 1.243, 1.452), 'WILHELM KEITEL', 4.4, 99, 'up')]}      # up: from the crown (measured), where there is room over the head
+WALL = {'06': ('35.000', 3.2, 6.1, 2.17, 1.80, .62)}                     # words that stand in the room, on the wall behind him, once in the whole film: from, to, left edge, top, width in metres
+REELS = ((-.165, .058, .068), (.165, .058, .112)); STOP = {'19': 3.45, '26': 1.75}      # hub x, y, radius of the wound tape; the second at which the machine is switched off
 def spin(name, t, r, v=.77):                            # angle of a reel: 77 cm of tape a second; switched off, it runs out in half a second
     a = STOP.get(name, 1e9); u = min(max(t - a, 0), .5); return -v / r * (min(t, a) + u - u * u)
-def seconds(k, text): return k if not isinstance(k, str) else len(text) / CPS
-FPS = 30; T = []; _t = 0
-for s in SHOTS: n = round(seconds(s[2], s[3]) * FPS); T.append((_t, n)); _t += n
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from times import clock, TAPE, FPS
+LEN, SAID = clock([s[0] for s in SHOTS]); T = []; _t = 0      # lengths and breaths come from the voice and the tape: times.py
+for s in SHOTS: T.append((_t, LEN[s[0]])); _t += LEN[s[0]]
 TOTAL = _t
 if __name__ == '__main__':
     for s, (a, n) in zip(SHOTS, T): print(s[0], s[1].ljust(6), '%d:%04.1f' % (a // 1800, a % 1800 / 30), '%4.1f' % (n / 30))

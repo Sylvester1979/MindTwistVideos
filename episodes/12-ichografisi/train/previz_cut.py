@@ -1,8 +1,8 @@
-"""Cuts the previz together: warp for the camera moves, plain drawings for dust and dots, the words in the two looks of words.py, shot number and clock on top. No sound.
-python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
+"""Cuts the previz together: warp for the camera moves, plain drawings for dust and dots, the words in the two looks of words.py, shot number and clock on top. The sound is laid under it afterwards (mix.py).
+ENV=env.npy python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
 import sys, os, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL, SAID, TAPE
 D, w, h, STEP, OUT, WARP, FT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:8]; R = sys.argv[8:10]; W, HH = 720, 1280
 def font(s, k=500):
     f = ImageFont.truetype(FT, s)
@@ -27,26 +27,32 @@ def tag(im, cam, a, HEAD, name, way='right'):                         # a name, 
     for ch in name: d.text((u, y1 - 7), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
     return Image.alpha_composite(im, q)
 import functools, words, beam
-RW = np.random.default_rng(8); WAVE = np.clip(np.abs(np.convolve(RW.normal(0, 1, 90), np.ones(3) / 3, 'same')) * np.abs(np.sin(np.linspace(.3, 9, 90))) ** .6 * 1.4, .04, 1)      # drawn, until the sound of the tape is here
-def spoken(s, NF):                                       # [(from, to, tape?, who, text)] in seconds; the pieces share the time by their length
-    t, tp = s[3], not isinstance(s[2], str); who = 'ΧΙΤΛΕΡ, ΒΕΡΟΛΙΝΟ' if 'Βερολίνο' in t else 'Η ΤΑΙΝΙΑ' if s[0] == '05' else 'ΧΙΤΛΕΡ'; t = '(ανοίγει μια πόρτα)' if s[0] == '05' else t.split('] ', 1)[-1] if '] ' in t else '' if t[0] == '[' else t
-    if not t: return []
-    L = words.phrases(t, 82, True, 860) if tp else words.phrases(t); n = np.cumsum([0] + [len(q) + 4 for q in L]) / sum(len(q) + 4 for q in L); D_ = NF / FPS - .1; return [(.05 + a * D_, .05 + b * D_, tp, who, q) for a, b, q in zip(n, n[1:], L)]
+ENV = np.load(os.environ['ENV']) if os.environ.get('ENV') else np.abs(np.random.default_rng(8).normal(0, .1, round(TOTAL / FPS * 100) + 1))      # loudness of the speech, 100 a second (mix.py)
+def line(a, b, m=90):                                    # the sound line of a phrase: the real loudness between two moments of the film
+    q = np.array_split(ENV[int(a * 100):max(int(b * 100), int(a * 100) + m)], m); q = np.array([x.max() for x in q]); return np.clip((q / (np.percentile(q, 97) + 1e-9)) ** .8, .04, 1)
+def spoken(s, NF, f0):                                   # [(from, to, tape?, who, text, said from, said to)] in seconds of the shot: the breaths of times.py; a long breath shares its time by length and stays until the next begins
+    tp = s[0] in TAPE; Q = [(a - TAPE[s[0]][1], b - TAPE[s[0]][1], w, x) for a, b, w, x in TAPE[s[0]][4]] if tp else [(a, b, '', x) for a, b, _, x in SAID.get(s[0], ())]; o = []
+    for a, b, who, x in Q:
+        L = words.phrases(x, 82, True, 860) if tp else words.phrases(x); n = np.cumsum([0] + [len(q) + 2 for q in L]) / sum(len(q) + 2 for q in L); o += [[a + (b - a) * u, 0, tp, who, q, a + (b - a) * u, a + (b - a) * v] for u, v, q in zip(n, n[1:], L)]
+    for q, r in zip(o, o[1:] + [None]): q[1] = min(r[0] if r else NF / FPS, q[6] + .45); q[0] = max(0, q[0] - .06); q.append(f0 / FPS)
+    return o
 @functools.lru_cache(4)
-def plate(tp, who, q, said):
+def plate(tp, who, q, said, a, b):
     if not tp: return words.plate(lambda i: words.narr(i, q), W, HH)
-    L = words.balance(q, words.font(82, 520, True), 860); return words.plate(lambda i: words.tape(i, L, said / 24, WAVE, who, y=1590 - 92 * (len(L) - 1)), W, HH)
+    L = words.balance(q, words.font(82, 520, True), 860); return words.plate(lambda i: words.tape(i, L, said / 24, line(a, b), who, y=1590 - 92 * (len(L) - 1)), W, HH)
 rng = np.random.default_rng(3); PX, PZ = rng.uniform(-1.6, 1.6, 60000), rng.uniform(.5, 4, 60000); PJ = rng.normal(0, 1, 60000)
-def dust(t, dur, fall):                                  # a field of grains that rises with the voice; here the voice is only invented
-    im = np.zeros((HH // 2, W // 2), np.float32); v = (.55 + .45 * np.sin(t * 7.1) * np.sin(t * 3.3 + 1)) * st(0, .5, t) * (1 if not fall else 1 - st(dur * .45, dur * .85, t)); r = np.hypot(PX, PZ - 2.2); y = -.42 + v * .55 * np.exp(-r * .9) * np.cos(r * 9 - t * 11) + .02 * PJ * (1 + 4 * v); x = PX; k = 330
+SM = np.convolve(ENV, np.ones(12) / 12, 'same'); SM = np.clip(SM / np.percentile(SM, 95), 0, 1.15)
+def dust(t, dur, fall, t0):                              # a field of grains that rises with the voice
+    im = np.zeros((HH // 2, W // 2), np.float32); v = (.12 + .88 * SM[min(len(SM) - 1, int((t0 + t) * 100))]) * st(0, .2, t) * (1 if not fall else 1 - st(dur * .45, dur * .85, t)); r = np.hypot(PX, PZ - 2.2); y = -.42 + v * .55 * np.exp(-r * .9) * np.cos(r * 9 - t * 11) + .02 * PJ * (1 + 4 * v); x = PX; k = 330
     X, Y = (W / 4 + x / PZ * k).astype(int), (HH / 4 - y / PZ * k - 40).astype(int); m = (X >= 0) & (X < W // 2) & (Y >= 0) & (Y < HH // 2); np.add.at(im, (Y[m], X[m]), 1.1 / PZ[m]); im = np.clip(cv2.GaussianBlur(im, (0, 0), .7), 0, 1); a = cv2.resize(im, (W, HH)); return np.clip(a[..., None] * np.float32((214, 122, 70)), 0, 255)
 def dots(t, dur):                                        # 35.000 grains; how many are lit is the number he said
-    n = 10000 * st(.1, 1.2, t) + 25000 * st(dur * .36, dur * .56, t) - 12000 * st(dur * .74, dur * .90, t); c = 150; i = np.arange(35000); X = (i % c) * 4 + 62; Y = 230 + (i // c) * 3; a = np.zeros((HH, W), np.float32); m = PJ[:35000].argsort().argsort() < n if t > dur * .72 else i < n; a[Y[m].astype(int), X[m].astype(int)] = 1; a = np.clip(cv2.GaussianBlur(a, (0, 0), .9) * 3.2, 0, 1)
+    (_, _, *_), (b, *_), (c_, *_) = SAID['31']; n = 10000 * st(.8, 1.9, t) + 25000 * st(b + .5, b + 1.4, t) - 12000 * st(c_ + 1.4, c_ + 2.3, t)      # on the words
+    c = 150; i = np.arange(35000); X = (i % c) * 4 + 62; Y = 230 + (i // c) * 3; a = np.zeros((HH, W), np.float32); m = PJ[:35000].argsort().argsort() < n if t > c_ + 1.2 else i < n; a[Y[m].astype(int), X[m].astype(int)] = 1; a = np.clip(cv2.GaussianBlur(a, (0, 0), .9) * 3.2, 0, 1)
     im = Image.fromarray((a[..., None] * np.float32((214, 122, 70))).astype(np.uint8)); ImageDraw.Draw(im).text((W / 2, 150), f'{int(round(n, -2)):,}'.replace(',', '.'), font=font(76, 600), fill=(250, 246, 238), anchor='mm'); return np.asarray(im).astype(np.float32)
 v = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '21', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 for s, (f0, NF) in zip(SHOTS, T):
     if R and not R[0] <= s[0] <= R[1]: continue
-    top = bar(s, f0); d = os.path.join(D, s[0]); p = None; END = os.environ.get('END') if s[0] in ('34', '35') else None; SP = [] if END else spoken(s, NF)
+    top = bar(s, f0); d = os.path.join(D, s[0]); p = None; END = os.environ.get('END') if s[0] in ('34', '35') else None; SP = [] if END else spoken(s, NF, f0)
     if END: p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', END, '-vf', f'trim=start_frame={0 if s[0] == "34" else T[-2][1]}:end_frame={T[-2][1] if s[0] == "34" else T[-2][1] + T[-1][1]},setpts=PTS-STARTPTS,scale={W}:{HH}:flags=area:in_color_matrix=bt709:out_range=pc', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     elif s[1] in ('men', 'empty', 'gone', 'gear'):
         for q in os.listdir(d):
@@ -62,10 +68,10 @@ for s, (f0, NF) in zip(SHOTS, T):
             if s[0] in WALL: x, t0, t1, *pos = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.sign(a, z, c_, SG, *pos, .9 * k) if k > 0 else a
             if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=4); a = beam.motes(a, z, c_, t, min(1, 1.6 * q))
             for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .65, seed=i)
-        else: a = dust(t, NF / FPS, s[0] != '01') if s[1] == 'dust' else dots(t, NF / FPS) if s[1] == 'dots' else np.zeros((HH, W, 3))
+        else: a = dust(t, NF / FPS, s[0] != '01', f0 / FPS) if s[1] == 'dust' else dots(t, NF / FPS) if s[1] == 'dots' else np.zeros((HH, W, 3))
         a = np.array(a, np.float32)
-        for u_, v_, tp, who, q in SP:
-            if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, (t - u_) / (v_ - u_) * 1.12)) if tp else 0), k)
+        for u_, v_, tp, who, q, a_, b_, t_ in SP:
+            if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, max(0, t - a_) / (b_ - a_) * 1.08)) if tp else 0, t_ + a_, t_ + b_), k)
         if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'), top)
         for hd, nm, t0, t1, way in TAGS.get(s[0], ()):
