@@ -23,7 +23,7 @@ def mat(name, color, rough=.5, metal=0, coat=0, bump=None, tex=None, spec=.5, sh
     b.inputs['Sheen Weight'].default_value = sheen; b.inputs['Transmission Weight'].default_value = trans
     if emit: b.inputs['Emission Color'].default_value = (*emit[0], 1); b.inputs['Emission Strength'].default_value = emit[1]
     if tex: tex(N, K, b, m)
-    if bump:
+    if bump and not b.inputs['Normal'].links:
         kind, scale, strength, dist = bump
         t = N.new('ShaderNodeTexNoise' if kind == 'noise' else 'ShaderNodeTexVoronoi'); t.inputs['Scale'].default_value = scale
         c = N.new('ShaderNodeTexCoord'); K.new(c.outputs['Object'], t.inputs['Vector'])
@@ -45,6 +45,37 @@ def image(name, arr, uv=True, scale=1):
         K.new(c.outputs['UV' if uv else 'Object'], mp.inputs['Vector']); K.new(mp.outputs[0], t.inputs['Vector'])
         if not uv: t.projection = 'BOX'; t.projection_blend = .15
         K.new(t.outputs[0], b.inputs['Base Color'])
+    return f
+# scanned surfaces (tex.py, Poly Haven, CC0). Our colours and patterns stay; grain, weave, pile, gloss and relief come from the scan
+TEX = os.environ.get('EP12', '/home/user/ep12') + '/tex/'; import json as _j; DIM = _j.load(open(TEX + 'dims.json')) if os.path.exists(TEX + 'dims.json') else None
+def pic(N, K, vec, name, kind, box=False):
+    p = TEX + f'{name}_{kind}.jpg'; im = bpy.data.images.get(os.path.basename(p)) or bpy.data.images.load(p); im.colorspace_settings.name = 'Non-Color'; t = N.new('ShaderNodeTexImage'); t.image = im; t.interpolation = 'Cubic'; K.new(vec, t.inputs['Vector'])
+    if box: t.projection = 'BOX'; t.projection_blend = .15
+    lo, mid, hi = [sum(q) / 3 for q in DIM[name][kind]]; r = N.new('ShaderNodeMapRange'); r.clamp = True; r.inputs['From Min'].default_value = lo; r.inputs['From Max'].default_value = max(hi, lo + .01); K.new(t.outputs[0], r.inputs['Value']); return r.outputs[0]      # 0 dark end, 1 light end
+def relief(N, K, b, h, dist):
+    u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = 1; u.inputs['Distance'].default_value = dist; K.new(h, u.inputs['Height']); old = b.inputs['Normal'].links
+    K.new(u.outputs[0], b.inputs['Normal'])
+def spread(N, K, v, a, c): r = N.new('ShaderNodeMapRange'); r.inputs['To Min'].default_value = a; r.inputs['To Max'].default_value = c; K.new(v, r.inputs['Value']); return r.outputs[0]
+def veneer(name, dark, light, axis='X', gloss=(.2, .4), size=1., along='X', depth=.00025, wear=0):
+    def f(N, K, b, m):                                 # the grain runs along `axis`; across it the two other coordinates are added, so every face of a board gets a true picture and edges carry on round the corner
+        c = N.new('ShaderNodeTexCoord'); x = N.new('ShaderNodeSeparateXYZ'); K.new(c.outputs['Object'], x.inputs[0]); i = 'XYZ'.index(axis); o = [q for q in range(3) if q != i]; w = [q / size for q in DIM[name]['size']]; info = N.new('ShaderNodeObjectInfo')
+        def math(op, a, v): q = N.new('ShaderNodeMath'); q.operation = op; K.new(a, q.inputs[0]); (K.new(v, q.inputs[1]) if hasattr(v, 'links') else setattr(q.inputs[1], 'default_value', v)); return q.outputs[0]
+        nn = N.new('ShaderNodeSeparateXYZ'); K.new(c.outputs['Normal'], nn.inputs[0]); end = math('GREATER_THAN', math('ABSOLUTE', nn.outputs[i], 0.), .75); a, e = (o[0], o[1]) if o[0] != 2 else (o[1], o[0])      # on the end face of a board the picture lies flat, along the longer edge
+        def pick(p_, q_): m_ = N.new('ShaderNodeMix'); K.new(end, m_.inputs[0]); K.new(p_, m_.inputs[2]); K.new(q_, m_.inputs[3]); return m_.outputs[0]
+        rnd = math('MULTIPLY', info.outputs['Random'], 7.3); u = math('ADD', math('DIVIDE', pick(x.outputs[i], x.outputs[a]), w[0]), rnd); v = math('ADD', math('DIVIDE', pick(math('ADD', x.outputs[o[0]], x.outputs[o[1]]), x.outputs[e]), w[1]), math('MULTIPLY', rnd, 1.7)); co = N.new('ShaderNodeCombineXYZ'); K.new(u, co.inputs[0 if along == 'X' else 1]); K.new(v, co.inputs[1 if along == 'X' else 0]); vec = co.outputs[0]
+        g = pic(N, K, vec, name, 'col'); r = N.new('ShaderNodeMix'); r.data_type = 'RGBA'; r.inputs[6].default_value = (*dark, 1); r.inputs[7].default_value = (*light, 1); K.new(g, r.inputs[0]); K.new(r.outputs[2], b.inputs['Base Color'])
+        K.new(spread(N, K, pic(N, K, vec, name, 'rough'), *gloss), b.inputs['Roughness']); relief(N, K, b, g, depth)
+        if wear:                                       # the polish: hand marks and fine scratches, from the scan of a used table
+            wv = N.new('ShaderNodeMapping'); wv.inputs['Scale'].default_value = (.9, .9, .9); K.new(c.outputs['Object'], wv.inputs['Vector']); K.new(spread(N, K, pic(N, K, wv.outputs[0], 'wood_table_001', 'rough'), .05, .05 + wear), b.inputs['Coat Roughness'])
+    return f
+def woven(name, tint, amount, depth, gloss=(.8, 1), box=True, size=1.):      # tint: a colour, or one of our pictures: its colours, crossed by real threads
+    def f(N, K, b, m):
+        if callable(tint): tint(N, K, b, m); src = b.inputs['Base Color'].links[0].from_socket
+        c = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = [size / DIM[name]['size'][0]] * 3; K.new(c.outputs['Object'], mp.inputs['Vector']); vec = mp.outputs[0]; g = spread(N, K, pic(N, K, vec, name, 'col', box), 1 - amount, 1 + amount * .6)
+        x = N.new('ShaderNodeVectorMath'); x.operation = 'SCALE'; K.new(g, x.inputs['Scale'])
+        if callable(tint): K.new(src, x.inputs[0])
+        else: x.inputs[0].default_value = tint
+        K.new(x.outputs[0], b.inputs['Base Color']); K.new(spread(N, K, pic(N, K, vec, name, 'rough', box), *gloss), b.inputs['Roughness']); relief(N, K, b, pic(N, K, vec, name, 'disp', box), depth)
     return f
 def upholstery():                                     # pale violet cloth, small woven diamonds
     n = 256; y, x = np.mgrid[0:n, 0:n] / n; d = lambda k: np.abs(((x * k) % 1) - .5) + np.abs(((y * k) % 1) - .5)
@@ -73,19 +104,19 @@ def rug(w, h, field, border, line, motif, seed, medal=True):      # own design i
     out *= (1 + rng.normal(0, .07, (h, w, 1)) + .05 * np.sin(y * pi / 2)[..., None]); return np.clip(out, 0, 1).astype(np.float32)
 
 M = dict(
-    mahog=mat('mahogany', (.12, .03, .012), .26, coat=.7, tex=wood((.040, .010, .005), (.155, .042, .016))),
-    mahogy=mat('mahogany_y', (.12, .03, .012), .26, coat=.7, tex=wood((.040, .010, .005), (.155, .042, .016), axis='Y')),
-    mahogz=mat('mahogany_z', (.12, .03, .012), .26, coat=.7, tex=wood((.040, .010, .005), (.155, .042, .016), axis='Z')),
-    oak=mat('sash', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065))),
-    oakz=mat('sash_z', (.5, .22, .07), .32, coat=.5, tex=wood((.24, .085, .022), (.50, .215, .065), axis='Z')),
-    table=mat('table', (.4, .17, .06), .16, coat=1, tex=wood((.17, .058, .018), (.37, .145, .046), .8)),
-    tablein=mat('table_inlay', (.5, .22, .08), .16, coat=1, tex=wood((.30, .12, .035), (.50, .23, .08), 1.3)),
+    mahog=mat('mahogany', (.12, .03, .012), .26, coat=.7, tex=veneer('sapele_veneer_02', (.034, .009, .005), (.150, .043, .018))),
+    mahogy=mat('mahogany_y', (.12, .03, .012), .26, coat=.7, tex=veneer('sapele_veneer_02', (.034, .009, .005), (.150, .043, .018), axis='Y')),
+    mahogz=mat('mahogany_z', (.12, .03, .012), .26, coat=.7, tex=veneer('sapele_veneer_02', (.034, .009, .005), (.150, .043, .018), axis='Z')),
+    oak=mat('sash', (.5, .22, .07), .32, coat=.5, tex=veneer('oak_veneer_01', (.20, .070, .018), (.52, .225, .070), along='Y', gloss=(.28, .5))),
+    oakz=mat('sash_z', (.5, .22, .07), .32, coat=.5, tex=veneer('oak_veneer_01', (.20, .070, .018), (.52, .225, .070), axis='Z', along='Y', gloss=(.28, .5))),
+    table=mat('table', (.4, .17, .06), .16, coat=1, tex=veneer('rosewood_veneer_02', (.115, .036, .012), (.40, .160, .054), gloss=(.22, .42), wear=.24)),
+    tablein=mat('table_inlay', (.5, .22, .08), .16, coat=1, tex=veneer('oak_veneer_01', (.24, .09, .026), (.52, .24, .085), along='Y', wear=.24)),
     rib=mat('ribbed', (.088, .052, .040), .55, bump=('noise', 220, .15, .002)),
     blue=mat('blue', (.020, .036, .058), .62, bump=('noise', 160, .2, .002)),
     white=mat('ceiling', (.70, .69, .66), .48, bump=('noise', 9, .05, .01)),
     floor=mat('floor', (.24, .060, .034), .38, bump=('noise', 40, .06, .004)),
-    cloth=mat('cloth', (.4, .34, .4), .92, sheen=.35, tex=image('uph', upholstery(), uv=False, scale=5.2), spec=.25),
-    curt=mat('curtain', (.19, .030, .013), .85, sheen=.5, spec=.2, bump=('noise', 400, .2, .001)),
+    cloth=mat('cloth', (.4, .34, .4), .92, sheen=.35, tex=woven('poly_wool_herringbone', image('uph', upholstery(), uv=False, scale=5.2), .55, .0009), spec=.25),
+    curt=mat('curtain', (.19, .030, .013), .85, sheen=.5, spec=.2, tex=woven('velour_velvet', (.19, .030, .013), .45, .0010)),
     brass=mat('brass', (.42, .29, .12), .34, metal=1), chrome=mat('chrome', (.72, .72, .70), .16, metal=1), steel=mat('steel', (.45, .45, .45), .32, metal=1),
     alu=mat('alu', (.80, .80, .78), .30, metal=1), radiator=mat('radiator', (.17, .115, .06), .42, metal=.85, bump=('noise', 30, .08, .004)),
     black=mat('bakelite', (.012, .012, .012), .22, coat=.5), leather=mat('leatherette', (.014, .013, .013), .42, bump=('voronoi', 520, .55, .0012)),
@@ -94,9 +125,9 @@ M = dict(
     tape=mat('tape', (.145, .040, .016), .36, spec=.6), paper=mat('paper', (.75, .72, .62), .8), glassw=mat('globe', (.85, .82, .72), .25, emit=((1, .60, .28), 9)),
     cable=mat('cable', (.015, .014, .013), .6), ceramic=mat('ceramic', (.8, .8, .76), .15, coat=.6), shade=mat('lampshade', (.012, .016, .012), .2, coat=.8),
     crystal=mat('glass', (1, 1, 1), .02, trans=1), coffee=mat('coffee', (.02, .008, .003), .08), needle=mat('needle', (.5, .03, .02), .4),
-    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=image('rugA', rug(1500, 1000, (.52, .245, .225), (.045, .065, .125), (.66, .58, .46), (.50, .13, .11), 3)), bump=('noise', 700, .5, .003)),
-    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=image('rugB', rug(1100, 460, (.54, .46, .31), (.20, .095, .035), (.62, .52, .34), (.045, .060, .125), 5, False)), bump=('noise', 700, .5, .003)),
-    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=image('runner', rug(2400, 420, (.34, .016, .030), (.14, .012, .020), (.55, .40, .27), (.05, .02, .03), 8, False)), bump=('noise', 700, .5, .003)),
+    rugA=mat('rugA', (.5, .3, .3), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugA', rug(1500, 1000, (.52, .245, .225), (.045, .065, .125), (.66, .58, .46), (.50, .13, .11), 3)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
+    rugB=mat('rugB', (.4, .3, .2), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('rugB', rug(1100, 460, (.54, .46, .31), (.20, .095, .035), (.62, .52, .34), (.045, .060, .125), 5, False)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
+    runner=mat('runner', (.3, .02, .03), .97, sheen=.25, spec=.1, tex=woven('dirty_carpet', image('runner', rug(2400, 420, (.34, .016, .030), (.14, .012, .020), (.55, .40, .27), (.05, .02, .03), 8, False)), .60, .0035, (.9, 1), False), bump=('noise', 700, .5, .003)),
 )
 
 # ---------------------------------------------------------------- shapes

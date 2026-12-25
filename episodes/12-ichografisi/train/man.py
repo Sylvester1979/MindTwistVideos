@@ -159,6 +159,24 @@ PALM = {}
 # ---------------------------------------------------------------- clothes and sewn-on pieces, placed at rest and carried by the surface
 _src = open(os.path.join(HERE, 'figure.py')).read(); _cut = lambda a, b: _src[_src.index(a):_src.index(b)]                 # Bind, footwear and their helpers come from figure.py
 _st, _nz = st, nz; exec(open(os.path.join(HERE, 'clay.py')).read()); exec(_cut('def _edges', 'def _cut(')); exec(_cut('class Bind', 'def collar(').replace("np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])", "np.asarray(f)").replace("l.x < 0)", "l.x < -.1)")); exec(_cut('def footwear', 'def figure('))
+_put = Bind.put
+def put(s, q, h):                                                       # s.rig: a stiff piece (a pocket) keeps its cut when the arm pulls the cloth; it only lies down on the surface
+    if getattr(s, 'rig', None) is None: return _put(s, q, h)
+    R, c0, c1, n, b = s.rig; o = R @ (np.array(q) - c0) + c1; o -= n * ((o - c1) @ n); l, *_ = b.ray_cast(Vector(o + n * .05), Vector(-n)); return (np.array(l) if l is not None else o) + n * h
+_cast = Bind.cast
+def cast(s, u, v, ax='x'): l = _cast(s, u, v, ax); return np.array((s.rig[1][0], u, v)) if l is None and getattr(s, 'rig', None) is not None else l
+def stiff(s, y, z, a, b, body):
+    s.rig = None; Q = [s.cast(u, v) for u in np.linspace(y - a, y + a, 7) for v in np.linspace(z - b, z + b, 7)]; Q = np.array([q for q in Q if q is not None]); X = np.array([_put(s, q, 0) for q in Q]); c0, c1 = Q.mean(0), X.mean(0)
+    U, _, Vt = np.linalg.svd((Q - c0).T @ (X - c1)); R = Vt.T @ np.diag((1, 1, np.sign(np.linalg.det(Vt.T @ U.T)))) @ U.T; n = np.linalg.svd(X - c1)[2][2]; n = n * np.sign(n @ R[:, 0]); s.rig = (R, c0, c1, n, body)
+Bind.put, Bind.cast, Bind.stiff = put, cast, stiff
+def pack(parts, c, r=.015, h=.0015, box=(.13, .13, .10)):                # clay pressed into the narrow gaps round the neck (behind an open collar): the closing of the surfaces by a ball of radius r, behind the point c
+    from scipy.ndimage import distance_transform_edt as edt, gaussian_filter; from skimage.measure import marching_cubes
+    P = []; lo = np.array(c) - box; n = (2 * np.array(box) / h).astype(int)
+    for V, F in parts:
+        T = V[np.asarray(F)]; T = T[(np.abs(T.mean(1) - c) < np.array(box) - .003).all(1)]; k = 6; u = [(i / k, j / k) for i in range(k + 1) for j in range(k + 1 - i)]; P += [T[:, 0] * (1 - a - b) + T[:, 1] * a + T[:, 2] * b for a, b in u]
+    P = np.concatenate(P); g = np.ones(n, bool); i = ((P - lo) / h).astype(int); i = i[((i >= 0) & (i < n)).all(1)]; g[tuple(i.T)] = False
+    e = edt(edt(g) * h < r) * h - r - h * 1.1; q = np.stack(np.meshgrid(*[lo[k] + h * (np.arange(n[k]) + .5) for k in range(3)], indexing='ij'), -1); e = np.minimum(e, c[0] + .022 - q[..., 0]); e = gaussian_filter(e, 1.6); e[[0, -1]] = -1; e[:, [0, -1]] = -1; e[:, :, [0, -1]] = -1
+    v, f, *_ = marching_cubes(e, 0); return v * h + lo + h / 2, f[:, ::-1]
 def mirror(P): return [(-y, z) for y, z in P][::-1]
 def plate(V, F, m):                                                     # thin-plate fill: a dent becomes a smooth, full surface
     from scipy.sparse.linalg import splu
@@ -196,7 +214,8 @@ def figure(kind, p, size=(1, 1, 1), flip=False, who=None):
     V, F, lab, fl, W, part = base(); Jt = dict(J); a_ = lambda n: W[:, IX[n + 'L']] + W[:, IX[n + 'R']]; V, F, fl, new, n0 = unstick(V, F, fl, part, (a_('arm') + a_('fore') + a_('hand')) > .5); more = len(V) - n0
     if more:                                                             # new points take weight and label from their neighbours, then relax into a smooth patch
         W = np.concatenate([W, np.zeros((more, W.shape[1]))]); lab = np.concatenate([lab, np.zeros(more, int)]); part = np.concatenate([part, np.zeros(more)]); isn = np.arange(len(V)) >= n0; P, dg = lap(F, len(V)); W = fair(W, P, dg, isn); W /= W.sum(1, keepdims=True); used = np.zeros(len(V), bool); used[F.ravel()] = True; V = plate(fair(V, P, dg, isn), F, (new & used & ((lab != 2) | isn))); q = np.zeros((len(V), 4)); np.add.at(q, F.ravel(), np.eye(4)[np.repeat(fl, 3)]); lab[n0:] = q[n0:].argmax(1)
-    v = (lab == 2) & (V[:, 2] > 1.) & (V[:, 2] < 1.165) & (V[:, 0] > 0); fl = np.where((fl == 2) & v[F].all(1), 1, fl); lab[v] = 1; Q1, G1, w1, d1, f1 = cuff(V, F, fl, W, part); Q2, G2, w2 = clayhead(who) if who else dummy(); g = ~d1 & ~((fl == 2) & (V[F][:, :, 2].mean(1) > 1.)); e = np.concatenate([F[g][:, [0, 1]], F[g][:, [1, 2]]]); _, cc = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2), directed=False); sz = np.bincount(cc[F[g][:, 0]], minlength=cc.max() + 1); g &= (sz[cc[F[:, 0]]] > 900) | (V[F][:, :, 2].mean(1) < .2); n1 = len(V); n2 = n1 + len(Q1)
+    v = (lab == 2) & (V[:, 2] > 1.) & (V[:, 2] < 1.165) & (V[:, 0] > 0); fl = np.where((fl == 2) & v[F].all(1), 1, fl); lab[v] = 1; k_ = v * st(1.115, 1.150, V[:, 2]) * bool(who); r_ = np.hypot(V[:, 0] + .040, V[:, 1]); q_ = np.minimum(1, .052 / np.maximum(r_, 1e-6)); q_ = 1 - k_ * (1 - q_); V[:, 0] = -.040 + (V[:, 0] + .040) * q_; V[:, 1] *= q_      # its torn upper edge sinks into the clay of the neck
+    Q1, G1, w1, d1, f1 = cuff(V, F, fl, W, part); Q2, G2, w2 = clayhead(who) if who else dummy(); g = ~d1 & ~((fl == 2) & (V[F][:, :, 2].mean(1) > 1.)); e = np.concatenate([F[g][:, [0, 1]], F[g][:, [1, 2]]]); _, cc = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2), directed=False); sz = np.bincount(cc[F[g][:, 0]], minlength=cc.max() + 1); g &= (sz[cc[F[:, 0]]] > 900) | (V[F][:, :, 2].mean(1) < .2); n1 = len(V); n2 = n1 + len(Q1)
     V = np.concatenate([V, Q1, Q2]); W = np.concatenate([W, w1, w2]); F = np.concatenate([F[g], G1 + n1, G2 + n2]); fl = np.concatenate([fl[g], f1, np.full(len(G2), 2)]); lab = np.concatenate([lab, np.full(len(Q1), 1), np.full(len(Q2), 2)]); part = np.concatenate([part, np.full(len(Q1), 1), np.zeros(len(Q2))]); hands = (lab == 2) & (V[:, 2] < 1.)
     if flip: V, F, W, Jt = mirrored(V, F, W, Jt)
     P, dg = lap(F, len(V)); arm = a_('arm') + a_('fore') + a_('hand'); x, y, z = V.T; uni = kind == 'uniform'
@@ -229,8 +248,11 @@ def figure(kind, p, size=(1, 1, 1), flip=False, who=None):
     cw = np.zeros((1, len(BONES))); cw[0, IX['chest']] = .75; cw[0, IX['neck']] = .25; band = lambda q: (skin(q[0], np.repeat(cw, len(q[0]), 0), D, H, Jt), q[1])
     if uni:
         add('front', 'cloth', B.patch([(-.020, .70), (.012, .70), (.012, 1.120), (-.020, 1.120)], .0035)); [add('b', 'metal', B.button(-.004, z_, h=.006)) for z_ in np.linspace(1.095, .755, 5)]
-        y0, z0, a, b = .092, .965, .050, .055; both('pocket', 'cloth', [(y0 - a, z0 - b), (y0 + a, z0 - b), (y0 + a, z0 + b), (y0 - a, z0 + b)], .004); both('pleat', 'cloth', [(y0 - .012, z0 - b + .004), (y0 + .012, z0 - b + .004), (y0 + .012, z0 + b * .4), (y0 - .012, z0 + b * .4)], .0025, base=.004)
-        both('flap', 'cloth', [(y0 - a - .003, z0 + b * .46), (y0, z0 + b * .18), (y0 + a + .003, z0 + b * .46), (y0 + a + .003, z0 + b + .005), (y0 - a - .003, z0 + b + .005)], .004, base=.0045); [add('b', 'metal', B.button(q, z0 + b * .42, .007, .010)) for q in (y0, -y0)]
+        y0, z0, a, b = .081, .965, .043, .052; body = BVHTree.FromPolygons(X.tolist(), F[lab[F].max(1) < 2].tolist())
+        for sd, sg in (('L', 1), ('R', -1)):
+            one = lambda n, P_, h, **k: add(n + sd, 'cloth', B.patch(P_ if sg > 0 else mirror(P_), h, **k)); B.stiff(sg * y0, z0, a, b, body)
+            one('pocket', [(y0 - a, z0 - b), (y0 + a, z0 - b), (y0 + a, z0 + b), (y0 - a, z0 + b)], .004); one('pleat', [(y0 - .012, z0 - b + .004), (y0 + .012, z0 - b + .004), (y0 + .012, z0 + b * .4), (y0 - .012, z0 + b * .4)], .0025, base=.004)
+            one('flap', [(y0 - a - .003, z0 + b * .46), (y0, z0 + b * .18), (y0 + a + .003, z0 + b * .46), (y0 + a + .003, z0 + b + .005), (y0 - a - .003, z0 + b + .005)], .004, base=.0045); add('b', 'metal', B.button(sg * y0, z0 + b * .42, .007, .010)); B.rig = None
         add('collar', 'cloth', band(ring(Vr, F[(lab[F] == 2).all(1) & (Vr[F][:, :, 2].min(1) > 1.05)], [(.006, -.045), (.006, .022), (.008, .030), (.012, .032), (.016, .028), (.021, .008), (.028, -.016), (.029, -.019), (.025, -.019)], .03, 1.118, 1.176)))
     else:
         add('blade', 'dark', B.patch([(-.013, 1.088), (.013, 1.088), (.026, .915), (0, .893), (-.026, .915)], .006)); add('knot', 'dark', B.patch([(-.020, 1.122), (.020, 1.122), (.013, 1.080), (-.013, 1.080)], .011, base=.002))
@@ -244,6 +266,7 @@ def figure(kind, p, size=(1, 1, 1), flip=False, who=None):
         g = (fl == k) & ~drop
         if k == 2: hd = V[F][:, :, 2].mean(1) > 1.; i, f = sub(X, F, g & hd); hi = X[i]; c = H['head']; L.append(('head', 'skin', hi, f)); globals().update(HEADTONE=np.r_[np.zeros(len(V) - len(TONE)), TONE][i] if who else None); g &= ~hd
         i, f = sub(X, F, g); L.append((n, m, X[i], f)) if len(f) else None
+    if who and not uni: ck = skin(np.array([(-.040, 0, 1.125)]), cw, D, H, Jt)[0]; near = (np.abs(X - ck) < .16).all(1); L.append(('fill', 'cloth', *pack([(X, F[near[F].all(1)])], ck)))
     G = np.array(size); return [(n, m, np.asarray(q, float) * G, [list(map(int, dict.fromkeys(map(int, t)))) for t in f]) for n, m, q, f in L]
 # who, garment, mirrored?, size, pose. The table edge is .24-.27 in front of the seat, its top at .755
 down = (0, 0, -1); MEN = dict(

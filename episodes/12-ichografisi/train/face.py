@@ -42,7 +42,7 @@ def head(who):
     # below the collar line only a plain neck, so that shirt and tunic close round it
     def cap(a, b, ra, rb): a, b = np.array(a), np.array(b); u = b - a; t = np.clip(((x - a[0]) * u[0] + (y - a[1]) * u[1] + (z - a[2]) * u[2]) / (u @ u), 0, 1); return np.sqrt((x - a[0] - t * u[0]) ** 2 + (y - a[1] - t * u[1]) ** 2 + (z - a[2] - t * u[2]) ** 2) - (ra + (rb - ra) * t)
     N = np.minimum(cap((-.046, 0, 1.12), (-.030, 0, 1.235), .060, .055), cap(*(((-.062, 0, 1.06), (-.055, 0, 1.15), .092, .068) if who in 'hr' else ((-.056, 0, 1.05), (-.050, 0, 1.13), .078, .058))))
-    if who in 'hr': N = np.minimum(N, cap((-.046, 0, 1.10), (-.040, 0, 1.168), .074, .067)); e = np.sqrt(((x + .055) / .072) ** 2 + (y / .105) ** 2 + ((z - 1.092) / .062) ** 2); N = np.minimum(N, (e - 1) * .062)      # shoulders of clay inside the open collar
+    if who in 'hr': N = np.minimum(N, cap((-.046, 0, 1.10), (-.040, 0, 1.168), .074, .067)); N = np.minimum(N, cap((-.072, 0, 1.10), (-.064, 0, 1.178), .080, .064)); e = np.sqrt(((x + .055) / .072) ** 2 + (y / .105) ** 2 + ((z - 1.092) / .062) ** 2); N = np.minimum(N, (e - 1) * .062)      # shoulders of clay inside the open collar
     t = np.clip(.5 + .5 * (N - D) / .014, 0, 1); D = N + (D - N) * t - .014 * t * (1 - t); P = (1.258 - .72 * (x + .09) - z) * .81; Q = np.minimum(N, P); t = np.clip(.5 - .5 * (Q - D) / .016, 0, 1); D = Q * (1 - t) + D * t + .016 * t * (1 - t); low = 1 - st(.012, .030, np.abs(P)); D = D * (1 - low) + gaussian_filter(D, 2.5) * low
     line = lambda x_, a, b: st(-.004, .004, x_ - x) * st(a, b, z)          # hair: behind the hairline, fading out over the ears
     if who == 'h': tone = np.maximum(tone, np.maximum(fringe, line(.046 - .9 * np.maximum(ay - .058, 0) * 0, 1.300, 1.330)))

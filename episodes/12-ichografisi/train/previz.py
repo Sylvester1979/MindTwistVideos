@@ -1,7 +1,7 @@
 """Previz of the whole film from shots.py: Cycles renders every STEPth frame small, with depth; warp makes the frames between (previz_cut.py).
 python previz.py outdir W H samples step SET [stills] [names,...]      SET: men | empty | gear · stills = only first, middle, last frame of each shot"""
 import sys, os; D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
-from shots import SHOTS, T
+from shots import SHOTS, T, LOOK, EXPOSURE
 a = sys.argv[1:]; OD, w_, h_, spp, STEP, SET = a[0], a[1], a[2], a[3], int(a[4]), a[5]; STILLS = 'stills' in a[6:]; ONLY = next((q.split(',') for q in a[6:] if q != 'stills'), None)
 sys.argv = ['x', '--', '/tmp/none.png', {'men': 'men_wide', 'empty': 'men_wide_', 'gear': 'gear'}[SET], w_, h_, spp]
 src = open(os.path.join(D, 'shot.py')).read().replace("os.path.dirname(os.path.abspath(__file__))", repr(D)); exec(src.split('bpy.ops.render.render(')[0].split('    from bpy_extras.object_utils')[0])
@@ -18,7 +18,7 @@ def point(K, t):                                        # focus: straight from p
 def setcam(s, t): v = curve(s[4], t); cam.location = v[:3]; cam.rotation_euler = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = v[6]
 for s, (_, NF) in zip(SHOTS, T):
     if s[1] != SET or (ONLY and s[0] not in ONLY): continue
-    d = os.path.join(OD, s[0]); os.makedirs(d, exist_ok=True); rows, fo_ = [], []
+    ex, la = LOOK.get(s[0], (EXPOSURE[SET], [])); S.view_settings.exposure = ex; lamps(la); d = os.path.join(OD, s[0]); os.makedirs(d, exist_ok=True); rows, fo_ = [], []
     for f in range(NF):
         t = f / (NF - 1); setcam(s, t); m = Matrix.LocRotScale(cam.location, cam.rotation_euler, None); rows.append([*m.translation, *m.col[0][:3], *m.col[1][:3], *(-m.col[2])[:3], cam.data.lens / 36 * max(RW, RH)]); fo_.append(max(.05, float((point(s[5], t) - np.array(cam.location)) @ np.array(rows[-1][9:12]))))
     np.array(rows, np.float32).tofile(d + '/cam.f32'); np.array(fo_, np.float32).tofile(d + '/focus.f32'); q = time.time()
