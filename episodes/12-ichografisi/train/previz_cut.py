@@ -2,7 +2,7 @@
 python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
 import sys, os, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, H as HEAD
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL
 D, w, h, STEP, OUT, WARP, FT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:8]; R = sys.argv[8:10]; W, HH = 720, 1280
 def font(s, k=500):
     f = ImageFont.truetype(FT, s)
@@ -17,12 +17,12 @@ def wrap(t, f, width):
 def bar(s, f0):                                          # the text under the picture and the line on top, as rgba
     im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 44), fill=(0, 0, 0, 150)); d.text((16, 10), 'ΠΛΑΝΟ ' + s[0], font=FS, fill=(255, 255, 255, 255)); d.text((W / 2, 10), 'ΠΡΟΧΕΙΡΟ', font=FS, fill=(255, 255, 255, 130), anchor='ma'); return im
-def tag(im, cam, a):                                     # ADOLF HITLER, a thin line to the head
-    p = np.array(HEAD) + (0, 0, .06) - cam[:3]; z = p @ cam[9:12]; k = cam[12] * W / w; x, y = W / 2 + p @ cam[3:6] / z * k, HH / 2 - p @ cam[6:9] / z * k; r = .105 / z * k; q = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(q); c = (250, 246, 238, int(255 * a)); tw = FG.getlength('ADOLF HITLER') + 11 * 3
+def tag(im, cam, a, HEAD, name):                         # a name, a thin line to the head
+    p = np.array(HEAD) + (0, 0, .06) - cam[:3]; z = p @ cam[9:12]; k = cam[12] * W / w; x, y = W / 2 + p @ cam[3:6] / z * k, HH / 2 - p @ cam[6:9] / z * k; r = .105 / z * k; q = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(q); c = (250, 246, 238, int(255 * a)); tw = FG.getlength(name) + 11 * 3
     x0 = x + r; x1 = min(x0 + 30, W - 24 - tw); y1 = y - 46; d.line([(x0, y), (x1, y1), (x1 + tw, y1)], fill=c, width=2); d.ellipse((x0 - 4, y - 4, x0 + 4, y + 4), fill=c); u = x1 + 4
-    for ch in 'ADOLF HITLER': d.text((u, y1 - 7), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
+    for ch in name: d.text((u, y1 - 7), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
     return Image.alpha_composite(im, q)
-import functools, words
+import functools, words, beam
 RW = np.random.default_rng(8); WAVE = np.clip(np.abs(np.convolve(RW.normal(0, 1, 90), np.ones(3) / 3, 'same')) * np.abs(np.sin(np.linspace(.3, 9, 90))) ** .6 * 1.4, .04, 1)      # drawn, until the sound of the tape is here
 def spoken(s, NF):                                       # [(from, to, tape?, who, text)] in seconds; the pieces share the time by their length
     t, tp = s[3], not isinstance(s[2], str); who = 'ΧΙΤΛΕΡ, ΒΕΡΟΛΙΝΟ' if 'Βερολίνο' in t else 'Η ΤΑΙΝΙΑ' if s[0] == '05' else 'ΧΙΤΛΕΡ'; t = '(ανοίγει μια πόρτα)' if s[0] == '05' else t.split('] ', 1)[-1] if '] ' in t else '' if t[0] == '[' else t
@@ -47,17 +47,26 @@ for s, (f0, NF) in zip(SHOTS, T):
     elif s[1] in ('men', 'empty', 'gone', 'gear'):
         for q in os.listdir(d):
             if q[0] == 'k' and q.endswith('.png'): cv2.cvtColor(cv2.imread(f'{d}/{q}'), cv2.COLOR_BGR2RGB).tofile(f'{d}/{q[:-4]}.rgb')
-        cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE)
+        cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE, env=dict(os.environ, DEPTH='1'))
+    if s[0] in WALL: f_ = words.font(300, 600); w_ = int(f_.getlength(WALL[s[0]][0])) + 40; SG = Image.new('L', (w_, 330), 0); ImageDraw.Draw(SG).text((20, 270), WALL[s[0]][0], font=f_, fill=255, anchor='ls'); SG = np.asarray(SG, np.float32) / 255
+    LB = words.plate(lambda i: words.label(i), W, HH) if s[0] == '02' else None
     for f in range(NF):
-        t = f / FPS
+        t = f / FPS; u = f / max(1, NF - 1)
         if END: a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
-        elif p: a = cv2.resize(np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3), (W, HH), interpolation=cv2.INTER_CUBIC)
+        elif p:
+            a = np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3); z = np.frombuffer(p.stdout.read(w * h * 4), np.float32).reshape(h, w); a = cv2.resize(a, (W, HH), interpolation=cv2.INTER_CUBIC).astype(np.float32); c_ = cam[f].copy(); c_[12] *= W / w; z = cv2.resize(z, (W, HH), interpolation=cv2.INTER_NEAREST) if s[0] in HAZE or s[0] in STEAM or s[0] in WALL else None
+            if s[0] in WALL: x, t0, t1 = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.sign(a, z, c_, SG, 2.40 - .62, 2.02, 1.24, .9 * k) if k > 0 else a
+            if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=4); a = beam.motes(a, z, c_, t, min(1, q))
+            for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .8, seed=i)
         else: a = dust(t, NF / FPS, s[0] != '01') if s[1] == 'dust' else dots(t, NF / FPS) if s[1] == 'dots' else np.zeros((HH, W, 3))
-        for u, v_, tp, who, q in SP:
-            if u <= t < v_:
-                k = float(st(u, u + .1, t) * (1 - st(v_ - .1, v_, t))); m, c = plate(tp, who, q, round(24 * min(1, (t - u) / (v_ - u) * 1.12)) if tp else 0); a = a * (1 - k + k * m) + k * c
+        a = np.array(a, np.float32)
+        for u_, v_, tp, who, q in SP:
+            if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, (t - u_) / (v_ - u_) * 1.12)) if tp else 0), k)
+        if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'), top)
-        if s[0] == '03': im = tag(im, cam[f], float(st(.8, 1.2, t)))
+        for hd, nm, t0, t1 in TAGS.get(s[0], ()):
+            k = float(st(t0, t0 + .4, t) * (1 - st(t1 - .3, t1, t)))
+            if k > 0: im = tag(im, cam[f], k, hd, nm)
         c = (f0 + f) / FPS; ImageDraw.Draw(im).text((W - 16, 10), '%d:%04.1f' % (c // 60, c % 60), font=FS, fill=(255, 255, 255, 255), anchor='ra'); v.stdin.write(np.asarray(im.convert('RGB')).tobytes())
     if p: p.wait()
     print(s[0], flush=True)

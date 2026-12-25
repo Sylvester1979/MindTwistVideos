@@ -275,7 +275,7 @@ down = (0, 0, -1); MEN = dict(
     r=('suit', True, (.98, .98, .98), dict(spine=(4, 0), chest=(4, 4), neck=(-2, 12), head=(-1, 24), legL=(-.05, .01, 0), legR=(.03, 0, 0))),
     k=('uniform', False, (1.03, 1.05, 1.015), dict(spine=(-1, 0), chest=(1, 4), neck=(-2, 14), head=(0, 26), armR=dict(w=(.30, -.12, .795), e=(-.2, -.8, -.5), f=(.9, .45, -.05), n=down), legR=(0, 0, 0), legL=(.03, .02, 0))))
 def make(w):
-    os.makedirs(E12 + 'fig', exist_ok=True); kind, flip, size, p = MEN[w]; L = figure(kind, p, size, flip, w); np.save(E12 + 'fig/%s_tone.npy' % w, HEADTONE.astype(np.float32)); pickle.dump([(n, m, np.asarray(v, np.float32), f) for n, m, v, f in L], open(E12 + 'fig/%s.pkl' % w, 'wb')); return L
+    os.makedirs(E12 + 'fig', exist_ok=True); kind, flip, size, p = MEN[w]; from mend import mend; L = mend(figure(kind, p, size, flip, w), w); np.save(E12 + 'fig/%s_tone.npy' % w, HEADTONE.astype(np.float32)); pickle.dump([(n, m, np.asarray(v, np.float32), f) for n, m, v, f in L], open(E12 + 'fig/%s.pkl' % w, 'wb')); return L
 def sheet(w, L, out, spp=10, res=(460, 660)):                              # grey check sheet: front, two sides, back, always down to the feet
     bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = dict(skin=.24, cloth=.11, shirt=.36, dark=.035, metal=.32, leather=.03, sole=.015)
     for n, m, V, F in L:

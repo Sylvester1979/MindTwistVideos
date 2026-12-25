@@ -57,6 +57,7 @@ if room:
             if o.name.startswith('ceiling'): o.hide_render = True
 else:
     cur = CUR; CUR = 'gear'; r = move(recorder(), (0, 0, 0)); a = move(amplifier(), (-.62, .06, 0), radians(12)); m = move(microphone(), (.60, -.22, .034), radians(150)); m.rotation_euler = (0, radians(90), radians(38)); 
+    M['back'] = mat('back', (.085, .055, .038), .9); box((-5, 1.75, -1), (5, 1.80, 4), 'back', 0); light('AREA', (-1.3, 1.1, 1.7), Vector((.7, .65, -1.0)).to_track_quat('-Z', 'Y').to_euler(), 16, (1, .62, .34), .7); light('AREA', (1.9, 1.0, 1.2), Vector((-.5, .8, -.4)).to_track_quat('-Z', 'Y').to_euler(), 7, (.55, .72, 1), .7)      # a plain wall far behind, so that the machine does not float in black
     box((-1.6, -.75, -.05), (1.6, .75, 0), 'table', .01, 3); bg.inputs[1].default_value = .035
     for c in ('room',): COL[c].hide_render = True
     COL['mic'].hide_render = True
