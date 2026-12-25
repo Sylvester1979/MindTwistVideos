@@ -44,7 +44,8 @@ def head(who):
     N = np.minimum(cap((-.046, 0, 1.12), (-.030, 0, 1.235), .060, .055), cap(*(((-.062, 0, 1.06), (-.055, 0, 1.15), .092, .068) if who in 'hr' else ((-.056, 0, 1.05), (-.050, 0, 1.13), .078, .058))))
     if who in 'hr': N = np.minimum(N, cap((-.046, 0, 1.10), (-.040, 0, 1.168), .074, .067)); N = np.minimum(N, cap((-.072, 0, 1.10), (-.064, 0, 1.178), .080, .064)); e = np.sqrt(((x + .055) / .072) ** 2 + (y / .105) ** 2 + ((z - 1.092) / .062) ** 2); N = np.minimum(N, (e - 1) * .062)      # shoulders of clay inside the open collar
     t = np.clip(.5 + .5 * (N - D) / .014, 0, 1); D = N + (D - N) * t - .014 * t * (1 - t); P = (1.258 - .72 * (x + .09) - z) * .81; Q = np.minimum(N, P); t = np.clip(.5 - .5 * (Q - D) / .016, 0, 1); D = Q * (1 - t) + D * t + .016 * t * (1 - t); low = 1 - st(.012, .030, np.abs(P)); D = D * (1 - low) + gaussian_filter(D, 2.5) * low
-    line = lambda x_, a, b: st(-.004, .004, x_ - x) * st(a, b, z)          # hair: behind the hairline, fading out over the ears
+    def line(x_, a, b):                                                  # hair: a hairline with temples and a sideburn before the ear, lower at the nape, its edge a little uneven
+        X = np.interp(z, (1.285, 1.305, 1.330, 1.352, 1.375, 1.400), (.012, .017, .034, .029, .040, .054)) + x_ - .046 + .0016 * np.sin(z * 900 + y * 500) * np.sin(z * 370); Z = np.interp(x, (-.10, -.055, -.022, -.004, .010, .030), (1.252, 1.262, 1.296, 1.322, 1.300, 1.296)) + .0014 * np.sin(x * 800 + y * 300); return st(-.0045, .0045, X - x) * st(-.005, .007, z - Z)
     if who == 'h': tone = np.maximum(tone, np.maximum(fringe, line(.046 - .9 * np.maximum(ay - .058, 0) * 0, 1.300, 1.330)))
     if who == 'm': tone = np.maximum(tone, np.maximum(.8 * line(.040, 1.305, 1.335), front * (1 - st(.029, .033, ay)) * np.exp(-(np.abs(z - zm) / (th * 1.1)) ** 6)))
     if who == 'r': tone = np.maximum(tone, line(.045, 1.300, 1.330))

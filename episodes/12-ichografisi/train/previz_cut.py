@@ -1,5 +1,5 @@
-"""Cuts the previz together: warp for the camera moves, plain drawings for dust and dots, the text to be spoken at the bottom, shot number and clock on top. No sound.
-python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]"""
+"""Cuts the previz together: warp for the camera moves, plain drawings for dust and dots, the words in the two looks of words.py, shot number and clock on top. No sound.
+python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
 import sys, os, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, H as HEAD
@@ -15,14 +15,23 @@ def wrap(t, f, width):
     for q in t.split(): L = L[:-1] + [(L[-1] + ' ' + q).strip()] if f.getlength((L[-1] + ' ' + q).strip()) < width else L + [q]
     return L
 def bar(s, f0):                                          # the text under the picture and the line on top, as rgba
-    im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im); L = wrap(s[3], F, W - 70); tape = not isinstance(s[2], str); y = HH - 46 - 42 * len(L); d.rectangle((0, y - 22, W, HH), fill=(0, 0, 0, 150))
-    for i, l in enumerate(L): d.text((W / 2, y + 42 * i), l, font=F, fill=(255, 205, 120, 255) if tape else (255, 255, 255, 255), anchor='ma')
+    im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 44), fill=(0, 0, 0, 150)); d.text((16, 10), 'ΠΛΑΝΟ ' + s[0], font=FS, fill=(255, 255, 255, 255)); d.text((W / 2, 10), 'ΠΡΟΧΕΙΡΟ', font=FS, fill=(255, 255, 255, 130), anchor='ma'); return im
 def tag(im, cam, a):                                     # ADOLF HITLER, a thin line to the head
     p = np.array(HEAD) + (0, 0, .06) - cam[:3]; z = p @ cam[9:12]; k = cam[12] * W / w; x, y = W / 2 + p @ cam[3:6] / z * k, HH / 2 - p @ cam[6:9] / z * k; r = .105 / z * k; q = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(q); c = (250, 246, 238, int(255 * a)); tw = FG.getlength('ADOLF HITLER') + 11 * 3
     x0 = x + r; x1 = min(x0 + 30, W - 24 - tw); y1 = y - 46; d.line([(x0, y), (x1, y1), (x1 + tw, y1)], fill=c, width=2); d.ellipse((x0 - 4, y - 4, x0 + 4, y + 4), fill=c); u = x1 + 4
     for ch in 'ADOLF HITLER': d.text((u, y1 - 7), ch, font=FG, fill=c, anchor='ls'); u += FG.getlength(ch) + 3
     return Image.alpha_composite(im, q)
+import functools, words
+RW = np.random.default_rng(8); WAVE = np.clip(np.abs(np.convolve(RW.normal(0, 1, 90), np.ones(3) / 3, 'same')) * np.abs(np.sin(np.linspace(.3, 9, 90))) ** .6 * 1.4, .04, 1)      # drawn, until the sound of the tape is here
+def spoken(s, NF):                                       # [(from, to, tape?, who, text)] in seconds; the pieces share the time by their length
+    t, tp = s[3], not isinstance(s[2], str); who = 'ΧΙΤΛΕΡ, ΒΕΡΟΛΙΝΟ' if 'Βερολίνο' in t else 'Η ΤΑΙΝΙΑ' if s[0] == '05' else 'ΧΙΤΛΕΡ'; t = '(ανοίγει μια πόρτα)' if s[0] == '05' else t.split('] ', 1)[-1] if '] ' in t else '' if t[0] == '[' else t
+    if not t: return []
+    L = words.phrases(t, 82, True, 860) if tp else words.phrases(t); n = np.cumsum([0] + [len(q) + 4 for q in L]) / sum(len(q) + 4 for q in L); D_ = NF / FPS - .1; return [(.05 + a * D_, .05 + b * D_, tp, who, q) for a, b, q in zip(n, n[1:], L)]
+@functools.lru_cache(4)
+def plate(tp, who, q, said):
+    if not tp: return words.plate(lambda i: words.narr(i, q), W, HH)
+    L = words.balance(q, words.font(82, 520, True), 860); return words.plate(lambda i: words.tape(i, L, said / 24, WAVE, who, y=1590 - 92 * (len(L) - 1)), W, HH)
 rng = np.random.default_rng(3); PX, PZ = rng.uniform(-1.6, 1.6, 60000), rng.uniform(.5, 4, 60000); PJ = rng.normal(0, 1, 60000)
 def dust(t, dur, fall):                                  # a field of grains that rises with the voice; here the voice is only invented
     im = np.zeros((HH // 2, W // 2), np.float32); v = (.55 + .45 * np.sin(t * 7.1) * np.sin(t * 3.3 + 1)) * st(0, .5, t) * (1 if not fall else 1 - st(dur * .45, dur * .85, t)); r = np.hypot(PX, PZ - 2.2); y = -.42 + v * .55 * np.exp(-r * .9) * np.cos(r * 9 - t * 11) + .02 * PJ * (1 + 4 * v); x = PX; k = 330
@@ -33,15 +42,20 @@ def dots(t, dur):                                        # 35.000 grains; how ma
 v = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '21', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 for s, (f0, NF) in zip(SHOTS, T):
     if R and not R[0] <= s[0] <= R[1]: continue
-    top = bar(s, f0); d = os.path.join(D, s[0]); p = None
-    if s[1] in ('men', 'empty', 'gear'):
+    top = bar(s, f0); d = os.path.join(D, s[0]); p = None; END = os.environ.get('END') if s[0] in ('34', '35') else None; SP = [] if END else spoken(s, NF)
+    if END: p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', END, '-vf', f'trim=start_frame={0 if s[0] == "34" else T[-2][1]}:end_frame={T[-2][1] if s[0] == "34" else T[-2][1] + T[-1][1]},setpts=PTS-STARTPTS,scale={W}:{HH}:flags=area:in_color_matrix=bt709:out_range=pc', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    elif s[1] in ('men', 'empty', 'gone', 'gear'):
         for q in os.listdir(d):
             if q[0] == 'k' and q.endswith('.png'): cv2.cvtColor(cv2.imread(f'{d}/{q}'), cv2.COLOR_BGR2RGB).tofile(f'{d}/{q[:-4]}.rgb')
         cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE)
     for f in range(NF):
         t = f / FPS
-        if p: a = cv2.resize(np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3), (W, HH), interpolation=cv2.INTER_CUBIC)
+        if END: a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
+        elif p: a = cv2.resize(np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3), (W, HH), interpolation=cv2.INTER_CUBIC)
         else: a = dust(t, NF / FPS, s[0] != '01') if s[1] == 'dust' else dots(t, NF / FPS) if s[1] == 'dots' else np.zeros((HH, W, 3))
+        for u, v_, tp, who, q in SP:
+            if u <= t < v_:
+                k = float(st(u, u + .1, t) * (1 - st(v_ - .1, v_, t))); m, c = plate(tp, who, q, round(24 * min(1, (t - u) / (v_ - u) * 1.12)) if tp else 0); a = a * (1 - k + k * m) + k * c
         im = Image.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'), top)
         if s[0] == '03': im = tag(im, cam[f], float(st(.8, 1.2, t)))
         c = (f0 + f) / FPS; ImageDraw.Draw(im).text((W - 16, 10), '%d:%04.1f' % (c // 60, c % 60), font=FS, fill=(255, 255, 255, 255), anchor='ra'); v.stdin.write(np.asarray(im.convert('RGB')).tobytes())

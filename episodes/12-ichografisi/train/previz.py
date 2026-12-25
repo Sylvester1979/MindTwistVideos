@@ -1,9 +1,9 @@
 """Previz of the whole film from shots.py: Cycles renders every STEPth frame small, with depth; warp makes the frames between (previz_cut.py).
-python previz.py outdir W H samples step SET [stills] [names,...]      SET: men | empty | gear · stills = only first, middle, last frame of each shot"""
+python previz.py outdir W H samples step SET [stills] [names,...]      SET: men | empty | gone | gear · stills = only first, middle, last frame of each shot"""
 import sys, os; D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 from shots import SHOTS, T, LOOK, EXPOSURE
 a = sys.argv[1:]; OD, w_, h_, spp, STEP, SET = a[0], a[1], a[2], a[3], int(a[4]), a[5]; STILLS = 'stills' in a[6:]; ONLY = next((q.split(',') for q in a[6:] if q != 'stills'), None)
-sys.argv = ['x', '--', '/tmp/none.png', {'men': 'men_wide', 'empty': 'men_wide_', 'gear': 'gear'}[SET], w_, h_, spp]
+sys.argv = ['x', '--', '/tmp/none.png', {'men': 'men_wide', 'empty': 'men_wide_', 'gone': 'men_wide_mrk', 'gear': 'gear'}[SET], w_, h_, spp]
 src = open(os.path.join(D, 'shot.py')).read().replace("os.path.dirname(os.path.abspath(__file__))", repr(D)); exec(src.split('bpy.ops.render.render(')[0].split('    from bpy_extras.object_utils')[0])
 import time; cam = S.camera; cam.data.dof.use_dof = False; cam.data.sensor_width = cam.data.sensor_height = 36; COL['mic'].hide_render = SET == 'gear'; C.max_bounces = 4; C.diffuse_bounces = 3
 g = bpy.data.node_groups.new('z', 'CompositorNodeTree'); S.view_layers[0].use_pass_z = True; S.compositing_node_group = g; rl = g.nodes.new('CompositorNodeRLayers'); fo = g.nodes.new('CompositorNodeOutputFile'); g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); go = g.nodes.new('NodeGroupOutput'); g.links.new(rl.outputs['Image'], go.inputs[0])
