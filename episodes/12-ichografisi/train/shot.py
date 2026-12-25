@@ -5,13 +5,20 @@ PEOPLE = VIEW.startswith('men')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).read())
 if PEOPLE:
     import pickle                                       # grey stand-ins, made by fig_make.py
-    def grey(n, c, rough=.72, weave=0, spec=.35): M['g_' + n] = mat('g_' + n, (c, c, c * 1.02), rough, spec=spec, sheen=.12 if weave else 0, bump=('noise', weave, .25, .0006) if weave else None)
-    grey('skin', .235); grey('cloth', .105, .86, 900); grey('shirt', .33, .8, 900); grey('dark', .040, .6); grey('metal', .30, .38, 0, .6); grey('leather', .035, .34, 0, .5); grey('sole', .018, .6); CUR = 'men'
+    def clay(n, c=(.255, .235, .215), marks=.6):          # one clay for everything they are made of: skin, cloth, buttons, boots (user, 25/12)
+        m = bpy.data.materials.new(n); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = .74; b.inputs['Specular IOR Level'].default_value = .32; tc = N.new('ShaderNodeTexCoord'); last = None
+        for sc, di, det, ro in ((38, .0032 * marks, 2, .4), (130, .0009 * marks, 3, .6), (900, .00012, 2, .5)):      # thumb, tool, grain
+            q = N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = sc; q.inputs['Detail'].default_value = det; q.inputs['Roughness'].default_value = ro; q.inputs['Distortion'].default_value = .8; K.new(tc.outputs['Object'], q.inputs['Vector']); B = N.new('ShaderNodeBump'); B.inputs['Distance'].default_value = di; B.inputs['Strength'].default_value = 1; K.new(q.outputs[0], B.inputs['Height'])
+            if last: K.new(last.outputs[0], B.inputs['Normal'])
+            last = B
+        at = N.new('ShaderNodeAttribute'); at.attribute_name = 'tone'; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*c, 1); mx.inputs[7].default_value = (*[q * .30 for q in c], 1); K.new(at.outputs['Fac'], mx.inputs[0]); K.new(mx.outputs[2], b.inputs['Base Color'])      # hair and moustache: a darker clay
+        K.new(last.outputs[0], b.inputs['Normal']); return m
+    M['clay'] = clay('clay'); CUR = 'men'
     who = VIEW.split('_')[2] if VIEW.count('_') > 1 else 'hmrk'
     for w_ in who:
         x, y, r = SEATS['hmrk'.index(w_)]; r = radians(r); c, s_ = cos(r), sin(r)
         for n, m, V, F in pickle.load(open('/home/user/ep12/fig/%s.pkl' % w_, 'rb')):
-            me = bpy.data.meshes.new(n); me.from_pydata(np.stack([x + V[:, 0] * c - V[:, 1] * s_, y + V[:, 0] * s_ + V[:, 1] * c, V[:, 2] + .011], 1).tolist(), [], F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = obj('man_' + w_ + n, me, 'g_' + m)
+            me = bpy.data.meshes.new(n); me.from_pydata(np.stack([x + V[:, 0] * c - V[:, 1] * s_, y + V[:, 0] * s_ + V[:, 1] * c, V[:, 2] + .011], 1).tolist(), [], F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); o = obj('man_' + w_ + n, me, 'clay'); n == 'head' and me.attributes.new('tone', 'FLOAT', 'POINT').data.foreach_set('value', np.load('/home/user/ep12/fig/%s_tone.npy' % w_))
             if len(V) < 20000 and n in ('jacket', 'trousers', 'skin'): b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 1
             if len(V) < 20000 and n in ('jacket', 'collar', 'scollar'): b = o.modifiers.new('t', 'SOLIDIFY'); b.thickness = .0022; b.offset = -1
     VIEW_ = VIEW; VIEW = 'wide' if VIEW.split('_')[1] not in ('mic', 'ref') else VIEW.split('_')[1]
@@ -32,13 +39,13 @@ def look(loc, at, mm, focus=None, f=2.8):
     return o
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; N, K = w.node_tree.nodes, w.node_tree.links; bg = N['Background']
 co = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); ra = N.new('ShaderNodeValToRGB'); K.new(co.outputs['Generated'], sp.inputs[0]); K.new(sp.outputs[2], ra.inputs[0]); K.new(ra.outputs[0], bg.inputs[0])
-e = ra.color_ramp.elements; e[0].position = 0; e[0].color = (.30, .33, .24, 1); e[1].position = .5; e[1].color = (.62, .74, .92, 1); q = e.new(.09); q.color = (.95, .93, .86, 1); bg.inputs[1].default_value = 19
+e = ra.color_ramp.elements; e[0].position = 0; e[0].color = (.30, .33, .24, 1); e[1].position = .5; e[1].color = (.62, .74, .92, 1); q = e.new(.09); q.color = (.95, .93, .86, 1); bg.inputs[1].default_value = 19 * float(os.environ.get('SKY', 1))
 room = VIEW in ('ref', 'wide', 'seat', 'mic', 'plan')
 if room:
-    sd = Vector((.42, -.80, -.42)).normalized(); light('SUN', (0, 5, 4), sd.to_track_quat('-Z', 'Y').to_euler(), 30, (1, .85, .64))
+    sd = Vector((.42, -.80, -.42)).normalized(); light('SUN', (0, 5, 4), sd.to_track_quat('-Z', 'Y').to_euler(), 30 * float(os.environ.get('SUN', 1)), (1, .85, .64))
     for c in WIN:
         light('AREA', (c, W + .11, (WZ0 + WZ1) / 2), (radians(-90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True); light('AREA', (c, -.11, (WZ0 + WZ1) / 2), (radians(90), 0, 0), 1, (1, 1, 1), WW, WZ1 - WZ0, True)
-    for y in (1.38, 2.10): light('SPOT', (.135, y, 1.77), (0, radians(-12), 0), 16, (1, .55, .22), .015).data.spot_size = radians(120)
+    for y in (1.38, 2.10): light('SPOT', (.135, y, 1.77), (0, radians(-12), 0), 16 * float(os.environ.get('LAMP', 1)), (1, .55, .22), .015).data.spot_size = radians(120)
     light('POINT', (-2.4, .5, 1.9), (0, 0, 0), 30, (1, .72, .45), .08)
     if VIEW == 'plan':
         for o in list(S.objects):

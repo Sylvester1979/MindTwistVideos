@@ -1,4 +1,4 @@
-"""The four men from one ready-made seated figure (CC BY 4.0, see facts.md): our own stand-in head, bones, new poses, and for the two officers a closed tunic, breeches and boots.
+"""The four men from one ready-made seated figure (CC BY 4.0, see facts.md): clay heads (face.py), bones, new poses, and for the two officers a closed tunic, breeches and boots.
 python man.py prep model.glb   -> base/raw.npz      python man.py h m r k   -> fig/<who>.pkl  (same format as fig_make.py, read by shot.py)
 Local frame: facing +x, his left +y, floor z = 0, metres. Needs: bpy, numpy, scipy, scikit-image."""
 import sys, os, pickle, numpy as np, scipy.sparse as sp, scipy.sparse.csgraph
@@ -183,6 +183,8 @@ def dummy(h=.0028):                                                     # the st
     d = un(d, cap((-.046, 0, 1.12), (-.030, 0, 1.235), .060, .055), .025); d = un(d, cap((-.056, 0, 1.05), (-.050, 0, 1.13), .078, .058), .02); e = ell((-.016, .0745, 1.274), (.019, .0085, .030), -.22); e = cut(e, ell((-.010, .0835, 1.278), (.0105, .0060, .018), -.22), .005); d = un(d, e, .010)
     V, F, *_ = marching_cubes(d, 0., spacing=(h,) * 3); V = V + [a[0] for a in g]; F = F[:, ::-1] if ((normals(V, F) * (V - V.mean(0))).sum(1) > 0).mean() < .5 else F; F = F[V[F][:, :, 2].min(1) > 1.075]; i, F = sub(V, F, np.ones(len(F), bool)); V = V[i]; P, dg = lap(F, len(V)); V = smooth(V, P, dg, np.full(len(V), 1.2) * (dg > 4)); w = np.zeros((len(V), len(BONES)))
     t = st(1.145, 1.215, V[:, 2] + .3 * (V[:, 0] + .03)); c = st(1.165, 1.095, V[:, 2]) * (1 - t); w[:, IX['head']] = t; w[:, IX['chest']] = c; w[:, IX['neck']] = 1 - t - c; return V, F, w
+def clayhead(w):                                                        # a modelled face (face.py), hung on the same bones
+    import face; global TONE; V, F, TONE = face.head(w); W = np.zeros((len(V), len(BONES))); t = st(1.145, 1.215, V[:, 2] + .3 * (V[:, 0] + .03)); c = st(1.165, 1.095, V[:, 2]) * (1 - t); W[:, IX['head']] = t; W[:, IX['chest']] = c; W[:, IX['neck']] = 1 - t - c; return V, F, W
 def cuff(V, F, fl, W, part, s='L', i=1, n=72):                            # the wristwatch goes, a plain shirt cuff takes its place
     A = J['wri' + s]; ax = nz(J['hnd' + s] - J['elb' + s]); u = nz(np.cross(ax, (0, 0, 1))); v = np.cross(ax, u); q = V - A; t = q @ ax; own = part == i; fo = own[F].all(1); ft = t[F].mean(1); drop = fo & ((fl == 1) | ((fl == 0) & (ft > .030))); th = np.linspace(0, 2 * pi, n, endpoint=False)
     def shape(k, a, b, g, qn): f = F[fo & (fl == k) & (ft > a) & (ft < b)]; w = q[np.unique(f)]; c = np.array([w @ u, w @ v]); m = c.mean(1); an, r = np.arctan2(c[1] - m[1], c[0] - m[0]), np.hypot(*(c - m[:, None])); B = lambda x: np.stack([np.ones_like(x), np.cos(x), np.sin(x), np.cos(2 * x), np.sin(2 * x)], -1); y = B(an); co = np.linalg.lstsq(y, r, rcond=None)[0]; e = np.quantile(r - y @ co, qn); return m, B(th) @ co + e + g
@@ -190,11 +192,11 @@ def cuff(V, F, fl, W, part, s='L', i=1, n=72):                            # the 
     for a, k, o in prof: m = m0 + (m1 - m0) * k; r = np.maximum(r0 + (r1 - r0) * k + o, .004); Q.append(A + ax * a + np.outer(m[0] + np.cos(th) * r, u) + np.outer(m[1] + np.sin(th) * r, v))
     for j in range(len(prof) - 1): a = j * n + np.arange(n); b = j * n + (np.arange(n) + 1) % n; G += [np.c_[a, b, b + n], np.c_[a, b + n, a + n]]
     Q, G = np.concatenate(Q), np.concatenate(G); o = own & (np.abs(t - .03) < .05); w = W[o]; _, k = cKDTree(V[o]).query(Q, k=60); return Q, G, w[k].mean(1), drop, np.full(len(G), 1)
-def figure(kind, p, size=(1, 1, 1), flip=False, head=1.):
+def figure(kind, p, size=(1, 1, 1), flip=False, who=None):
     V, F, lab, fl, W, part = base(); Jt = dict(J); a_ = lambda n: W[:, IX[n + 'L']] + W[:, IX[n + 'R']]; V, F, fl, new, n0 = unstick(V, F, fl, part, (a_('arm') + a_('fore') + a_('hand')) > .5); more = len(V) - n0
     if more:                                                             # new points take weight and label from their neighbours, then relax into a smooth patch
         W = np.concatenate([W, np.zeros((more, W.shape[1]))]); lab = np.concatenate([lab, np.zeros(more, int)]); part = np.concatenate([part, np.zeros(more)]); isn = np.arange(len(V)) >= n0; P, dg = lap(F, len(V)); W = fair(W, P, dg, isn); W /= W.sum(1, keepdims=True); used = np.zeros(len(V), bool); used[F.ravel()] = True; V = plate(fair(V, P, dg, isn), F, (new & used & ((lab != 2) | isn))); q = np.zeros((len(V), 4)); np.add.at(q, F.ravel(), np.eye(4)[np.repeat(fl, 3)]); lab[n0:] = q[n0:].argmax(1)
-    v = (lab == 2) & (V[:, 2] > 1.) & (V[:, 2] < 1.165) & (V[:, 0] > 0); fl = np.where((fl == 2) & v[F].all(1), 1, fl); lab[v] = 1; Q1, G1, w1, d1, f1 = cuff(V, F, fl, W, part); Q2, G2, w2 = dummy(); g = ~d1 & ~((fl == 2) & (V[F][:, :, 2].mean(1) > 1.)); e = np.concatenate([F[g][:, [0, 1]], F[g][:, [1, 2]]]); _, cc = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2), directed=False); sz = np.bincount(cc[F[g][:, 0]], minlength=cc.max() + 1); g &= (sz[cc[F[:, 0]]] > 900) | (V[F][:, :, 2].mean(1) < .2); n1 = len(V); n2 = n1 + len(Q1)
+    v = (lab == 2) & (V[:, 2] > 1.) & (V[:, 2] < 1.165) & (V[:, 0] > 0); fl = np.where((fl == 2) & v[F].all(1), 1, fl); lab[v] = 1; Q1, G1, w1, d1, f1 = cuff(V, F, fl, W, part); Q2, G2, w2 = clayhead(who) if who else dummy(); g = ~d1 & ~((fl == 2) & (V[F][:, :, 2].mean(1) > 1.)); e = np.concatenate([F[g][:, [0, 1]], F[g][:, [1, 2]]]); _, cc = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2), directed=False); sz = np.bincount(cc[F[g][:, 0]], minlength=cc.max() + 1); g &= (sz[cc[F[:, 0]]] > 900) | (V[F][:, :, 2].mean(1) < .2); n1 = len(V); n2 = n1 + len(Q1)
     V = np.concatenate([V, Q1, Q2]); W = np.concatenate([W, w1, w2]); F = np.concatenate([F[g], G1 + n1, G2 + n2]); fl = np.concatenate([fl[g], f1, np.full(len(G2), 2)]); lab = np.concatenate([lab, np.full(len(Q1), 1), np.full(len(Q2), 2)]); part = np.concatenate([part, np.full(len(Q1), 1), np.zeros(len(Q2))]); hands = (lab == 2) & (V[:, 2] < 1.)
     if flip: V, F, W, Jt = mirrored(V, F, W, Jt)
     P, dg = lap(F, len(V)); arm = a_('arm') + a_('fore') + a_('hand'); x, y, z = V.T; uni = kind == 'uniform'
@@ -240,7 +242,7 @@ def figure(kind, p, size=(1, 1, 1), flip=False, head=1.):
         drop = leg & (zf < .405); L += [q for sd in 'LR' for q in footwear(True, D, H, sd, 1.0)]
     for n, k, m in (('jacket', 0, 'cloth'), ('shirt', 1, 'shirt'), ('hand', 2, 'skin'), ('shoe', 3, 'leather')):
         g = (fl == k) & ~drop
-        if k == 2: hd = V[F][:, :, 2].mean(1) > 1.; i, f = sub(X, F, g & hd); hi = X[i]; c = H['head']; L.append(('head', 'skin', hi, f)); g &= ~hd
+        if k == 2: hd = V[F][:, :, 2].mean(1) > 1.; i, f = sub(X, F, g & hd); hi = X[i]; c = H['head']; L.append(('head', 'skin', hi, f)); globals().update(HEADTONE=np.r_[np.zeros(len(V) - len(TONE)), TONE][i] if who else None); g &= ~hd
         i, f = sub(X, F, g); L.append((n, m, X[i], f)) if len(f) else None
     G = np.array(size); return [(n, m, np.asarray(q, float) * G, [list(map(int, dict.fromkeys(map(int, t)))) for t in f]) for n, m, q, f in L]
 # who, garment, mirrored?, size, pose. The table edge is .24-.27 in front of the seat, its top at .755
@@ -250,7 +252,7 @@ down = (0, 0, -1); MEN = dict(
     r=('suit', True, (.98, .98, .98), dict(spine=(4, 0), chest=(4, 4), neck=(-2, 12), head=(-1, 24), legL=(-.05, .01, 0), legR=(.03, 0, 0))),
     k=('uniform', False, (1.03, 1.05, 1.015), dict(spine=(-1, 0), chest=(1, 4), neck=(-2, 14), head=(0, 26), armR=dict(w=(.30, -.12, .795), e=(-.2, -.8, -.5), f=(.9, .45, -.05), n=down), legR=(0, 0, 0), legL=(.03, .02, 0))))
 def make(w):
-    kind, flip, size, p = MEN[w]; L = figure(kind, p, size, flip); os.makedirs(E12 + 'fig', exist_ok=True); pickle.dump([(n, m, np.asarray(v, np.float32), f) for n, m, v, f in L], open(E12 + 'fig/%s.pkl' % w, 'wb')); return L
+    os.makedirs(E12 + 'fig', exist_ok=True); kind, flip, size, p = MEN[w]; L = figure(kind, p, size, flip, w); np.save(E12 + 'fig/%s_tone.npy' % w, HEADTONE.astype(np.float32)); pickle.dump([(n, m, np.asarray(v, np.float32), f) for n, m, v, f in L], open(E12 + 'fig/%s.pkl' % w, 'wb')); return L
 def sheet(w, L, out, spp=10, res=(460, 660)):                              # grey check sheet: front, two sides, back, always down to the feet
     bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = dict(skin=.24, cloth=.11, shirt=.36, dark=.035, metal=.32, leather=.03, sole=.015)
     for n, m, V, F in L:
