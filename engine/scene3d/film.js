@@ -58,10 +58,10 @@ float d=texture2D(D,u).r;bool sky=d>.99999;float z=iz(u),dist=1./z;vec3 p=P(u),V
    float ed=(abs(iz(us+xx)+iz(us-xx)-2.*z1)+abs(iz(us+yy)+iz(us-yy)-2.*z1))/z1,sil=smoothstep(.03,.12,ed)*soft*(1.-smoothstep(50.,190.,dist));
    float g=abs(Lm(us+x)-Lm(us-x))+abs(Lm(us+y)-Lm(us-y)),tx=smoothstep(.06,.26,g)*(1.-smoothstep(18.,80.,dist))*mix(.25,1.,soft);
    vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.72;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
-   float sp=dist*.0054,T1=L*1.25-.04-(1.-ao)*mix(.18,.34,soft);if(A<.7)T1*=.92;T1*=1.-tx*.7;
+   float sp=dist*.0054,T1=pow(L,.86)*1.42-.02-(1.-ao)*mix(.18,.34,soft);if(A<.7)T1*=.92;T1*=1.-tx*.7;
    float h1=hat(mat2(.82,-.57,.57,.82)*co,sp,clamp(T1*1.05,0.,.86))*step(.05,T1),h2=hat(mat2(.5,.866,-.866,.5)*co,sp*.95,clamp((T1-.42)*1.4,0.,.9))*step(.42,T1);
-   a=max(h1,h2)*(.55+.45*smoothstep(.05,.5,T1));a=max(a,smoothstep(.74,.92,L)*(1.-tx*.6));a=max(a,sil*(.18+.5*L));a*=mix(1.,.62,smoothstep(70.,420.,dist));}
-  else{vec2 co=vec2(atan(V.x,V.z),V.y)*100.;a=hat(co,.58,clamp(L*1.1-.04,0.,.7))*.62;}
+   a=max(h1,h2)*(.62+.38*smoothstep(.05,.5,T1));if(A<.7)a=mix(a,clamp(T1*T1*1.15,0.,.95),.8);a=max(a,smoothstep(.74,.92,L)*(1.-tx*.6));a=max(a,sil*(.18+.5*L));a*=mix(1.,.62,smoothstep(70.,420.,dist));}
+  else{vec2 co=vec2(atan(V.x,V.z),V.y)*100.;a=hat(co,.36,clamp(L*1.05-.05,0.,.7))*.55;}
   float wm=smoothstep(.42,.80,1.-raw.b/max(raw.r,1e-3))*smoothstep(.10,.42,L)*nt;vec3 cut=mix(vec3(.86,.85,.81),vec3(1.,.72,.34),wm);
   c=mix(vec3(.040,.043,.055),cut,clamp(a,0.,1.)*(.86+.14*N(u*R*.03)));c+=cut*L*L*.10+texture2D(G,u).rgb*vec3(.20,.17,.13)*nt;}
  else{vec2 uo=u;float L=Lm(u);vec3 paper=vec3(.925,.888,.84)*(.95+.06*N(u*R*.35)+.04*N(u*R*.05)+.02*N(u*R*vec2(.02,.9))),ink=vec3(.075,.066,.062);float a=0.;
