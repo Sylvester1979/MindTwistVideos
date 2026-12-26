@@ -1,9 +1,9 @@
 // A hornet crosses a street, flies in through one car window, over the steering wheel, out of the other, and lands on a bench.
-// True scale: the hornet is 3.5 cm long, the camera flies a hand behind it. Models: models/wasp.glb, models/car.glb (Khronos Car Concept, CC BY 4.0, Eric Chadwick)
+// True scale: the hornet is 3.5 cm long, the camera flies a hand behind it. Models (credits in models/README.md): wasp.glb (Vespa Crabro Germana, Nobilis the Palaeovespa, CC BY 4.0), car.glb (Car Concept, Eric Chadwick, CC BY 4.0)
 import {T, V3, seed, rnd, rr, ss, mix, fb, std, tex, mat, add, at, box, crown, plant} from '../kit.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-export const DUR = 10, about = {title: 'Πτήση μιας σφήκας', lead: 'Η σφήκα περνά μέσα από το αυτοκίνητο και κάθεται στο παγκάκι. Σύρε πάνω στην εικόνα για να γυρίσεις εσύ την κάμερα.', wait: 'Φορτώνω τα μοντέλα…', hour: 16.6, plain: true, close: .13, credit: 'Αυτοκίνητο: «Car Concept», Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, με αλλαγές.'};
+export const DUR = 10, about = {title: 'Πτήση μιας σφήκας', lead: 'Η σφήκα περνά μέσα από το αυτοκίνητο και κάθεται στο παγκάκι. Σύρε πάνω στην εικόνα για να γυρίσεις εσύ την κάμερα.', wait: 'Φορτώνω τα μοντέλα…', hour: 16.6, plain: true, close: .13, credit: 'Μοντέλα, CC BY 4.0, με αλλαγές. Σφήκα: «Vespa Crabro Germana», Nobilis the Palaeovespa (Sketchfab). Αυτοκίνητο: «Car Concept», Eric Chadwick, Darmstadt Graphics Group.'};
 const BENCH = new V3(-3.55, 0, .75), SEAT = .462, REAL = .00040;
 export async function build(s, say = () => {}) {
   seed(11); const L = new GLTFLoader(); say('Φορτώνω το αυτοκίνητο…'); const car = (await L.loadAsync(new URL('../models/car.glb', import.meta.url).href)).scene; say('Φορτώνω το έντομο…'); const wg = await L.loadAsync(new URL('../models/wasp.glb', import.meta.url).href); say('Στήνω τον δρόμο…');
