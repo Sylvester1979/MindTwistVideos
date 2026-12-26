@@ -88,5 +88,5 @@ async function record({n=4,frames=Math.round(o.DUR*FPS),say=()=>{},bar=()=>{}}={
  got.forEach((g,i)=>mx.addVideoChunkRaw(g.d,g.key?'key':'delta',g.t,fd,i?undefined:{decoderConfig:head},lag?g.t-ord[i]+lag:undefined));mx.finalize();
  const s1=(performance.now()-t0)/1000;return {blob:new Blob([target.buffer],{type:'video/mp4'}),s1,frames:got.length,n,codec:pick[1]}}
   const gl = r.getContext(), gi = gl.getExtension('WEBGL_debug_renderer_info');
-  return {st, cam, frame, relight, record, renderer: r, gpu: gi ? gl.getParameter(gi.UNMASKED_RENDERER_WEBGL) : 'άγνωστη'};
+  return {st, cam, pose: t => o.drone(t, cam), frame, relight, record, renderer: r, gpu: gi ? gl.getParameter(gi.UNMASKED_RENDERER_WEBGL) : 'άγνωστη'};
 }
