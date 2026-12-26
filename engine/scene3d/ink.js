@@ -162,7 +162,7 @@ void main(){vec2 e=1./R;vec4 a0=TX(A,u),b0=TX(B,u);float K=floor(a0.a*255./16.+.
   if(eng<.5){float c=smoothstep(.52,.85,cl)*.16*smoothstep(.02,.16,h)+nt*.30;ink=hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.15,3.)*mix(.5,.58,nt);T=1.-c*.9;}
   else{float c=mix(.62,.05+.34*smoothstep(.42,.02,h)+.16*smoothstep(.45,.75,cl),nt);ink=1.-hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.1,3.)*mix(.9,.62,nt);T=c*.5;}}
  // smoke wipes the strokes and leaves a few curls; snow is bare paper
- float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){vec2 sq=u*R*vec2(.017,.0085)+vec2(-t*.10,-t*.42);float cf=(N(sq)+.45*N(sq*2.1+7.))*5.5+u.x*R.x*.006,cv=abs(fract(cf)-.5),wd=fwidth(cf),curl=(1.-smoothstep(wd*.5,wd*1.5,cv))*sm*(1.-smoothstep(.6,1.,sm)*.35)*step(.42,N(sq*1.7+20.));if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.30;else ink=mix(ink,.80,sm*.9)-curl*.35;}
+ float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){vec2 sq=u*R*vec2(.017,.0085)+vec2(-t*.10,-t*.42);float cf=(N(sq)+.45*N(sq*2.1+7.))*5.5+u.x*R.x*.006,cv=abs(fract(cf)-.5),wd=fwidth(cf),curl=(1.-smoothstep(wd*.5,wd*1.5,cv))*sm*(1.-smoothstep(.6,1.,sm)*.35)*step(.42,N(sq*1.7+20.));if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.30;else ink=mix(ink,mix(.10,.52,nt),sm*.85)+curl*.12;}
  float fl=smoothstep(.12,.5,fx.g);ink*=1.-fl;ink=clamp(ink,0.,1.);
  vec2 P=u*R;vec3 c;float gn=N(P*.35)*.5+N(P*.9)*.5;
  if(eng<.5){vec3 paper=vec3(.945,.915,.862)*(.955+.045*N(P*.012)+.035*(gn-.5));float ws=smoothstep(.22,.95,1.-T)*(1.-fl)*(1.-sm*.7);paper*=mix(vec3(1.),vec3(.70,.655,.60),ws*.62);paper=mix(paper,paper*vec3(1.06,.86,.55),smoothstep(.05,.7,warm)*nt*(1.-ws*.6));c=mix(paper,vec3(.085,.074,.070),ink*(.90+.10*gn));}
