@@ -54,9 +54,10 @@ void main(){vec3 transformed=position,nm=normal;mat4 M=modelMatrix;
 const FRAG = `precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 varying vec3 wp,wn,hn;varying vec2 vU;varying vec4 vI;uniform vec3 sun,lp[4];uniform float uA,uL,uSnow,nt,ht,uE,li[4];uniform sampler2D sm,map;uniform mat4 sM;
 #include <packing>
+#define TX(a,b) textureLod(a,b,0.)
 ${NOISE}
 float shade(vec3 p,vec3 n){vec4 q=sM*vec4(p+n*.07,1.);vec3 c=q.xyz/q.w;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;c.z-=.0006;vec2 g=c.xy*4096.-.5,f=fract(g);g=(floor(g)+.5)/4096.;float e=1./4096.;
- vec4 s;s.x=step(c.z,unpackRGBAToDepth(texture2D(sm,g)));s.y=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(e,0.))));s.z=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(0.,e))));s.w=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(e))));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
+ vec4 s;s.x=step(c.z,unpackRGBAToDepth(TX(sm,g)));s.y=step(c.z,unpackRGBAToDepth(TX(sm,g+vec2(e,0.))));s.z=step(c.z,unpackRGBAToDepth(TX(sm,g+vec2(0.,e))));s.w=step(c.z,unpackRGBAToDepth(TX(sm,g+vec2(e))));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
 vec2 oct(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);}
 void main(){vec3 n=normalize(wn),h=normalize(hn);float own=vI.z,fill=0.,sub=vI.x,dist=distance(cameraPosition,wp),px=ht/dist;
 #if K==9
@@ -108,8 +109,9 @@ export function penOf(m) {
 
 // ---- laying the strokes
 export const LAY = `precision highp float;varying vec2 u;uniform sampler2D A,B,D,O,F;uniform mat4 iv;uniform vec3 eye;uniform vec2 R,nf;uniform float k,w,f,t,nt,hz,pxw;
+#define TX(a,b) textureLod(a,b,0.)
 ${NOISE}
-float iz(vec2 q){float d=texture2D(D,q).r;return ((nf.y+nf.x)-(d*2.-1.)*(nf.y-nf.x))/(2.*nf.x*nf.y);}
+float iz(vec2 q){float d=TX(D,q).r;return ((nf.y+nf.x)-(d*2.-1.)*(nf.y-nf.x))/(2.*nf.x*nf.y);}
 vec3 ray(vec2 q){vec4 a=iv*vec4(q*2.-1.,1.,1.);return a.xyz/a.w-eye;}
 vec3 unoct(vec2 e){vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return normalize(n);}
 // one family of strokes. s runs along them, v across, both in metres; g = metres per pixel across; c = how much of the paper they cover.
@@ -124,12 +126,12 @@ float hatch(float s,float v,float g,float c,float P,float sd){if(c<.015)return 0
  float tp=mix(t1,t2,fr);tp=mix(tp,1.,smoothstep(.42,.75,c));
  float hw=.5*c*P*(1.+.55*fr)*am*tp*(.72+.56*N(vec2(s/(q*5.),i*q*1.7+sd)));
  return smoothstep(-.55,.55,hw-abs(x-i)*q/g)*smoothstep(.12,.55,hw);}
-void main(){vec2 e=1./R;vec4 a0=texture2D(A,u),b0=texture2D(B,u);float K=floor(a0.a*255./16.+.01),z=iz(u),dist=1./z;bool sky=K<.5;vec3 rd=ray(u),V=normalize(rd),p;
- {vec4 q=iv*vec4(u*2.-1.,texture2D(D,u).r*2.-1.,1.);p=q.xyz/q.w;}
+void main(){vec2 e=1./R;vec4 a0=TX(A,u),b0=TX(B,u);float K=floor(a0.a*255./16.+.01),z=iz(u),dist=1./z;bool sky=K<.5;vec3 rd=ray(u),V=normalize(rd),p;
+ {vec4 q=iv*vec4(u*2.-1.,TX(D,u).r*2.-1.,1.);p=q.xyz/q.w;}
  float eng=step(1.5,k),T=a0.r,warm=a0.g,ink=0.,line=0.,fog=0.;vec3 n=unoct(b0.xy);
- vec4 fx=texture2D(F,u);
+ vec4 fx=TX(F,u);
  if(!sky){
-  float ao=0.,aw=0.;for(int i=0;i<4;i++){vec2 q=u+(vec2(i&1,i>>1)-.5)*e*2.;vec2 o=texture2D(O,q).rg;float g=exp(-abs(o.g-z)/z*60.)+1e-3;ao+=o.r*g;aw+=g;}ao/=aw;if(K>7.5&&K<8.5)ao=mix(ao,1.,.6);
+  float ao=0.,aw=0.;for(int i=0;i<4;i++){vec2 q=u+(vec2(i&1,i>>1)-.5)*e*2.;vec2 o=TX(O,q).rg;float g=exp(-abs(o.g-z)/z*60.)+1e-3;ao+=o.r*g;aw+=g;}ao/=aw;if(K>7.5&&K<8.5)ao=mix(ao,1.,.6);
   T*=mix(.38,1.,ao);fog=1.-exp(-dist*hz);float far=1.-exp(-dist/210.);far=max(far,fog);T=mix(T,mix(1.,.10,eng),far*mix(.50,.72,eng));
   T=mix(T,max(T*.80,warm),eng*nt);float Dk=1.-T;
   // metres per pixel on the plane of this surface, exact, so spacing holds on slanted walls and rolling ground
@@ -145,7 +147,7 @@ void main(){vec2 e=1./R;vec4 a0=texture2D(A,u),b0=texture2D(B,u);float K=floor(a
   // pieces and depth around the point, on a ring as wide as the pen
   float press=.70+.60*N(p.xz*.9+p.y*1.3),rw=mix(2.1,.95,smoothstep(6.,130.,dist))*press*mix(.85,1.15,smoothstep(.2,.8,Dk)),cs=0.,ck=0.,cd=0.;
   float sz=b0.w*1920.*1.123/dist,leaf=K>5.5&&K<6.5?1.:0.,ndl=K>6.5&&K<7.5?1.:0.,gr=K>7.5&&K<8.5?1.:0.,thr=mix(1.5,.20,smoothstep(.25,.75,Dk));
-  for(int i=0;i<4;i++){float an=float(i)*.7854+.3;vec2 o=vec2(cos(an),sin(an))*rw*e;vec2 q1=u+o,q2=u-o;vec4 A1=texture2D(A,q1),A2=texture2D(A,q2);float k1=floor(A1.a*255./16.+.01),k2=floor(A2.a*255./16.+.01);vec4 B1=texture2D(B,q1),B2=texture2D(B,q2);
+  for(int i=0;i<4;i++){float an=float(i)*.7854+.3;vec2 o=vec2(cos(an),sin(an))*rw*e;vec2 q1=u+o,q2=u-o;vec4 A1=TX(A,q1),A2=TX(A,q2);float k1=floor(A1.a*255./16.+.01),k2=floor(A2.a*255./16.+.01);vec4 B1=TX(B,q1),B2=TX(B,q2);
    float z1=iz(q1),z2=iz(q2),dp=abs(z1+z2-2.*z)/z*dist;float g=step(7.5,k1)*step(k1,8.5)+step(7.5,k2)*step(k2,8.5)+gr;g=min(g,1.);
    ck+=(step(.5,abs(k1-K))+step(.5,abs(k2-K)))*(1.-g);cs+=step(.002,abs(B1.z-b0.z))*step(abs(k1-K),.5)+step(.002,abs(B2.z-b0.z))*step(abs(k2-K),.5);cs+=step(dot(unoct(B1.xy),n),.75)*step(abs(k1-K),.5)*step(K,4.5)+step(dot(unoct(B2.xy),n),.75)*step(abs(k2-K),.5)*step(K,4.5);
    cd+=2.*step(mix(.35+dist*.012,thr+dist*.010,max(leaf,ndl)),dp)*(1.-g);}
