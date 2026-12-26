@@ -2,7 +2,7 @@
 ENV=env.npy SAND=folder python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
 import sys, os, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL, SAID, TAPE
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL, SAID, TAPE, DARK, parent
 D, w, h, STEP, OUT, WARP, FT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:8]; R = sys.argv[8:10]; FINAL = bool(os.environ.get('FINAL')); W, HH = (1080, 1920) if FINAL else (720, 1280); M = W / 720      # FINAL=1: full size, no draft bar, near-lossless piece for tools/final.sh
 def font(s, k=500):
     f = ImageFont.truetype(FT, s)
@@ -31,10 +31,10 @@ ENV = np.load(os.environ['ENV']) if os.environ.get('ENV') else np.abs(np.random.
 def line(a, b, m=90):                                    # the sound line of a phrase: the real loudness between two moments of the film
     q = np.array_split(ENV[int(a * 100):max(int(b * 100), int(a * 100) + m)], m); q = np.array([x.max() for x in q]); return np.clip((q / (np.percentile(q, 97) + 1e-9)) ** .8, .04, 1)
 def spoken(s, NF, f0):                                   # [(from, to, tape?, who, text, said from, said to)] in seconds of the shot: the breaths of times.py; a long breath shares its time by length and stays until the next begins
-    tp = s[0] in TAPE; Q = [(a - TAPE[s[0]][1], b - TAPE[s[0]][1], w, x) for a, b, w, x in TAPE[s[0]][4]] if tp else [(a, b, '', x) for a, b, _, x in SAID.get(s[0], ())]; o = []
+    tp = s[0] in TAPE; Q = [(a - TAPE[s[0]][1], b - TAPE[s[0]][1], w, x) for a, b, w, x in TAPE[s[0]][4]] if tp else [(a - parent(s[0])[1], b - parent(s[0])[1], '', x) for a, b, _, x in SAID.get(parent(s[0])[0], ())]; o = []      # a split shot goes on with the words of the first piece
     for a, b, who, x in Q:
         L = words.phrases(x, 70, True, 880) if tp else words.phrases(x); n = np.cumsum([0] + [len(q) + 2 for q in L]) / sum(len(q) + 2 for q in L); o += [[a + (b - a) * u, 0, tp, who, q, a + (b - a) * u, a + (b - a) * v] for u, v, q in zip(n, n[1:], L)]
-    for q, r in zip(o, o[1:] + [None]): q[1] = min(r[0] if r else NF / FPS, q[6] + .45); q[0] = max(0, q[0] - .06); q.append(f0 / FPS)
+    for q, r in zip(o, o[1:] + [None]): q[1] = min(r[0] if r else NF / FPS, q[6] + .45); q[0] = q[0] - .06 if q[0] > .03 else q[0] - 1; q.append(f0 / FPS)
     return o
 @functools.lru_cache(4)
 def plate(tp, who, q, said, a, b):
@@ -54,20 +54,22 @@ for s, (f0, NF) in zip(SHOTS, T):
             if q[0] == 'k' and q.endswith('.png'): cv2.cvtColor(cv2.imread(f'{d}/{q}'), cv2.COLOR_BGR2RGB).tofile(f'{d}/{q[:-4]}.rgb')
         FO = np.fromfile(d + '/focus.f32', np.float32); cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE, env=dict(os.environ, DEPTH='1'))
     elif s[1] == 'sand': p = sand(s[0])
-    if s[0] in WALL: SG = words.mask(WALL[s[0]][0], WALL[s[0]][7].get('it'))
+    WL = [(words.etched(*q[0], q[7]['glass']) if 'glass' in q[7] else words.mask(q[0], q[7].get('it')), *q[1:]) for q in WALL.get(s[0], ())]
     LB = words.plate(lambda i: words.label(i), W, HH) if s[0] == '02' else None
     for f in range(NF):
         t = f / FPS; u = f / max(1, NF - 1)
-        if END or s[1] == 'sand': a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
+        if END and f0 + f >= TOTAL - round(DARK * FPS): a = np.zeros((HH, W, 3))      # the recorder is switched off: black
+        elif END or s[1] == 'sand': a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
         elif p:
             a = np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3); z = np.frombuffer(p.stdout.read(w * h * 4), np.float32).reshape(h, w); a = cv2.resize(a, (W, HH), interpolation=cv2.INTER_CUBIC).astype(np.float32); c_ = cam[f].copy(); c_[12] *= W / w; z = cv2.resize(z, (W, HH), interpolation=cv2.INTER_NEAREST) if s[0] in HAZE or s[0] in STEAM or s[0] in WALL else None
-            if s[0] in WALL: _, wl, *pos, t0, t1, o_ = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.write(a, z, c_, SG, wl, *pos, .92 * k, o_.get('ink'), o_.get('glow', 1.), FO[min(f, len(FO) - 1)], .012 if s[1] != 'gear' else .005) if k > 0 else a
+            for SG, wl, *pos, t0, t1, o_ in WL:
+                k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.write(a, z, c_, SG, wl, *pos, .92 * k, o_.get('ink'), o_.get('glow', 1.), FO[min(f, len(FO) - 1)], .012 if s[1] != 'gear' else .005, 'glass' in o_) if k > 0 else a
             if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=round(4 * M)); a = beam.motes(a, z, c_, t, min(1, 1.6 * q))
             for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .65, seed=i)
         else: a = np.zeros((HH, W, 3))
         a = np.array(a, np.float32)
         for u_, v_, tp, who, q, a_, b_, t_ in SP:
-            if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, max(0, t - a_) / (b_ - a_) * 1.08)) if tp else 0, t_ + a_, t_ + b_), k)
+            if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, (24 if q[0] == '(' else round(24 * min(1, max(0, t - a_) / (b_ - a_) * 1.08))) if tp else 0, t_ + a_, t_ + b_), k)
         if s[0] in ('31', '32') and (k := float(st(.55, .85, t)) if s[0] == '31' else float(1 - st(.9, 1.2, t))) > 0: a = words.lay(a, number(CNT[f + (251 if s[0] == '32' else 0)]), k)      # the 23.000 stays up into 32: it is the number that counts
         if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'); im = im if FINAL else Image.alpha_composite(im, top)

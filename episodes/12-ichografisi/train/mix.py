@@ -1,12 +1,12 @@
 """Sound of the locked film (v8 script, the user's voice). Every breath and every piece of tape falls where times.py says, so sound, picture and subtitles share one clock.
-Dead silence at the cut. Under the tape only the pulse of the music is left (its lows): the recording itself stays bare.
+At the cut the music stops dead and only its echo goes on in the dark (user, 26/12). Under the tape only the pulse of the music is left (its lows): the recording itself stays bare.
 Music: «The Carriage», Suno, made and chosen by the user (26/12), 173.2 s, 104 BPM. Nothing in it is heard twice. Three pieces, laid so that its own events fall on the film's:
   M1  36.5-124.6   its own hard stop falls on the word cut in half (shot 19)
   M2   0.0- 36.9   its opening, lean, begins with «δύο ιστορίες» (21); joined to M3 bar on bar
   M3 129.2-169     its low blow on «ταινία είναι ψεύτικη» (28), the bar that opens the climax on the 35.000 tanks (31), its fall on «Σε αυτό το βαγόνι» (33)
 python mix.py folder out.wav      folder: voice.wav tape_b.mp3 sport_clip.wav (Sportpalast from 1700 s) music.wav btn.mp3 · also writes folder/env.npy, the loudness of the speech 100 times a second, for the drawn sound lines"""
 import sys, os, subprocess, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../../engine']; import sound; from sound import *; from shots import SHOTS, T, TOTAL, SAID, TAPE, FPS
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../../engine']; import sound; from sound import *; from shots import SHOTS, T, TOTAL, SAID, TAPE, FPS, DARK
 def box(x, k, mode):                                     # the running means inside sound.speaking, by sums: the same numbers in a second instead of minutes
     c = np.concatenate([[0.], np.cumsum(np.concatenate([np.zeros(len(k) - 1), np.asarray(x, np.float64), np.zeros(len(k) - 1)]))]); f = (c[len(k):] - c[:-len(k)]) * k[0]; i = (len(k) - 1) // 2; return f[i:i + len(x)]
 class NP:                                                # numpy for sound.speaking only, with that convolve
@@ -32,8 +32,8 @@ for i in np.argsort(r):
     if len(idx) == 6: break
 k = int(.25 * SR); e = np.ones(w); e[:k] = np.sin(np.linspace(0, np.pi / 2, k)); e[-k:] = e[:k][::-1]; hiss = np.zeros(n + 2 * w, np.float32); p = q = 0
 while p < n: hiss[p:p + w] += b[idx[(q * 5) % 6] * SR // 5:][:w] * e; p += w - k; q += 1
-tcut = AT['19'] + TAPE['19'][2] - TAPE['19'][1]; t2 = AT['21']; off = END['35'] - .45; te = AT['34']; hiss = hiss[:n] / rms(hiss[:n]) * db(-46)
-hiss *= db(curve([(0, -120), (AT['04'], -120), (AT['05'] - .25, 0), (tcut - .001, 0), (tcut, -120), (te - .3, -120), (te, 0), (off, 0), (off + .02, -120), (n / SR, -120)], n)).astype(np.float32)
+tcut = AT['19'] + TAPE['19'][2] - TAPE['19'][1]; t2 = AT['21']; off = END['35'] - DARK; te = AT['34']; hiss = hiss[:n] / rms(hiss[:n]) * db(-46)
+hiss *= db(curve([(0, -120), (AT['05'] - 2, -120), (AT['05'] - .25, 0), (tcut - .001, 0), (tcut, -120), (te - .3, -120), (te, 0), (off, 0), (off + .02, -120), (n / SR, -120)], n)).astype(np.float32)
 BARE = not os.path.exists(D + '/music.wav')            # no music chosen yet: voices, hiss and the button alone
 mu = np.zeros((300 * SR, 2), np.float32) if BARE else load(D + '/music.wav', ch=2); mu = mu if BARE else mu / active_rms(mu.mean(1)) * db(-17.5); N, Q = -7, -9
 A = AT; BOOM = A['31'] + 2.9; o3 = BOOM - 152.3175; o2 = o3 + 129.2407 - 36.943; o1 = tcut - 124.60      # film second = second of the piece + o; 2.9 is SP in rust/sand.sh, where the 25.000 rise
@@ -46,10 +46,18 @@ k = curve([(0, 0)] + [p for a, b in (('05', '07'), ('14', '15'), ('16', '17')) f
 speech = nar + tape; act = talking(speech, .45); music = make_room(music, act, low=-2, mid=-7, high=-3, gain=0)
 bt = load(D + '/btn.mp3'); vref = active_rms(speech[np.abs(speech) > 1e-4])
 def press(src, t, rel): x = bt[int((src - .06) * SR):int((src + .85) * SR)].copy(); f = int(.12 * SR); x[-f:] *= np.linspace(1, 0, f); o = onset(x); return place(x, t - o, [(t - o, 0), (t - o + len(x) / SR - .01, 0)], rel, vref, n)
+def hall(rt=6.5, sec=4.5, pre=.018):                     # the echo of a large dark room: noise that dies away, the highs first; left and right differ
+    g = np.random.default_rng(12); m = int(sec * SR); t = np.arange(m) / SR; F = np.fft.rfftfreq(m, 1 / SR); o = np.zeros((m, 2))
+    for c in range(2):
+        for lo, hi, r in ((110, 500, 1.), (500, 2000, .85), (2000, 5000, .55), (5000, 11000, .30)): x = np.fft.rfft(g.normal(0, 1, m)); x *= (1 / (1 + (lo / np.maximum(F, 1)) ** 8) / (1 + (F / hi) ** 8)); o[:, c] += np.fft.irfft(x, m) * 10 ** (-3 * t / (rt * r)) * {110: 1., 500: .8, 2000: .5, 5000: .25}[lo]
+    o *= (1 - np.exp(-t / .012))[:, None]; o = np.vstack([np.zeros((int(pre * SR), 2)), o]); return o / np.sqrt((o ** 2).sum(0))
+c0 = round(tcut * SR); dry = music[c0 - int(1.6 * SR):c0]; dry = dry * np.linspace(.25, 1, len(dry))[:, None]; IR = hall(); k = len(dry) + len(IR); wet = np.fft.irfft(np.fft.rfft(dry, k, axis=0) * np.fft.rfft(IR, k, axis=0), k, axis=0)[len(dry):]; wet = wet * np.clip(1 - np.arange(len(wet)) / len(wet), 0, 1)[:, None] ** .25
+TAIL = 2.                                               # dB: the echo begins as loud as the music was just before the cut, so that the ear hears the stop and then the room
+wet = wet * db(TAIL) * rms(music[c0 - int(.4 * SR):c0]) / rms(wet[:int(.25 * SR)]); music[c0:c0 + len(wet)] += wet.astype(np.float32)
 fx = press(8.19, tcut + .30, -13) + press(8.19, A['26'] + 1.75, -20) + press(8.19, off + .02, -13)      # the machine is switched off: after the cut, when Lehmus stops it, and at the very end
 out = wide(speech + pub + hiss) + music + wide(fx); master(out, OUT)
 x = speech + pub; k = SR // 100; np.save(D + '/env.npy', np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1)))
 lv = lambda x, a, b: round(20 * np.log10(rms(x[int(a * SR):int(b * SR)])), 1)
 for s in A:
     if END[s] - A[s] > 1.5: print(s, '%6.2f' % A[s], 'speech', lv(speech + pub, A[s], END[s]), 'music', lv(music.mean(1), A[s], END[s]))
-print('after the cut', lv(out.mean(1), tcut + .02, tcut + .25)); print(subprocess.run(f'ffmpeg -hide_banner -nostats -i {OUT} -af ebur128=peak=true -f null - 2>&1 | tail -12; ffprobe -v error -show_entries format=duration -of csv=p=0 {OUT}', shell=True, capture_output=True, text=True).stdout)
+print('before the cut', lv(music.mean(1), tcut - .3, tcut), 'echo', [lv(music.mean(1), tcut + a, tcut + a + .2) for a in (0, .2, .4, .8, 1.2, 1.6, 2.)]); print(subprocess.run(f'ffmpeg -hide_banner -nostats -i {OUT} -af ebur128=peak=true -f null - 2>&1 | tail -12; ffprobe -v error -show_entries format=duration -of csv=p=0 {OUT}', shell=True, capture_output=True, text=True).stdout)
