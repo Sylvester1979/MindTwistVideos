@@ -59,6 +59,9 @@ float shade(vec3 p,vec3 n){vec4 q=sM*vec4(p+n*.07,1.);vec3 c=q.xyz/q.w;if(any(le
  vec4 s;s.x=step(c.z,unpackRGBAToDepth(texture2D(sm,g)));s.y=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(e,0.))));s.z=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(0.,e))));s.w=step(c.z,unpackRGBAToDepth(texture2D(sm,g+vec2(e))));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
 vec2 oct(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);}
 void main(){vec3 n=normalize(wn),h=normalize(hn);float own=vI.z,fill=0.,sub=vI.x,dist=distance(cameraPosition,wp),px=ht/dist;
+#if K==9
+ if(vI.w<.09&&vI.x<.72)discard;
+#endif
 #if K==6||K==7
  if(texture2D(map,vU).g<.45)discard;
 #elif K!=8
@@ -85,7 +88,7 @@ void main(){vec3 n=normalize(wn),h=normalize(hn);float own=vI.z,fill=0.,sub=vI.x
 #elif K==7
  {float D=clamp(1.-t,0.,1.);fill=step(vI.y,.10+D*1.05)*.92;}
 #elif K==8
- {float D=clamp(1.-t,0.,1.),c=smoothstep(.50,.72,N(wp.xz*.33)+.10);fill=step(vI.y,mix(.05,.42,c)+smoothstep(.2,.8,D)*.42);}
+ {float D=clamp(1.-t,0.,1.),c=smoothstep(.50,.72,N(wp.xz*.33)+.10);fill=step(vI.y,(mix(.05,.42,c)+smoothstep(.2,.8,D)*.42)*mix(1.,.45,smoothstep(22.,75.,dist)));}
 #elif K==10
  t*=.12;
 #elif K==11
@@ -154,10 +157,10 @@ void main(){vec2 e=1./R;vec4 a0=texture2D(A,u),b0=texture2D(B,u);float K=floor(a
    // in the light a line is black, in the dark it is cut white
    cut=mix(max(cut,line*(.22+.5*T)),cut*(1.-line),smoothstep(.34,.52,T));ink=1.-cut;}
  }else{float h=V.y,cl=N(vec2(atan(V.x,V.z)*3.+t*.004,h*9.))*.6+N(vec2(atan(V.x,V.z)*8.,h*22.)+4.)*.4;vec2 co=vec2(atan(V.x,V.z),h)*60.;float g=60./(1920.*1.123);
-  if(eng<.5){float c=smoothstep(.50,.80,cl)*.22*smoothstep(.02,.14,h)+nt*.30;ink=hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.15,3.)*mix(.55,.8,nt);T=1.-c*.9;}
+  if(eng<.5){float c=smoothstep(.52,.85,cl)*.16*smoothstep(.02,.16,h)+nt*.30;ink=hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.15,3.)*mix(.55,.8,nt);T=1.-c*.9;}
   else{float c=mix(.62,.05+.34*smoothstep(.42,.02,h)+.16*smoothstep(.45,.75,cl),nt);ink=1.-hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.1,3.)*mix(.9,.62,nt);T=c*.5;}}
  // smoke wipes the strokes and leaves a few curls; snow is bare paper
- float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){float cv=abs(fract(fx.a*5.+N(u*R*.012+vec2(0.,-t*.35))*1.4)-.5),wd=fwidth(fx.a*5.)*1.2+.05,curl=(1.-smoothstep(wd,wd*2.,cv))*sm*(1.-smoothstep(.55,.95,sm)*.4);if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.45;else ink=mix(ink,.80,sm*.9)-curl*.55;}
+ float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){vec2 sq=u*R*vec2(.017,.0085)+vec2(-t*.10,-t*.42);float cf=(N(sq)+.45*N(sq*2.1+7.))*5.5+u.x*R.x*.006,cv=abs(fract(cf)-.5),wd=fwidth(cf),curl=(1.-smoothstep(wd*.5,wd*1.5,cv))*sm*(1.-smoothstep(.6,1.,sm)*.35)*step(.42,N(sq*1.7+20.));if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.5;else ink=mix(ink,.80,sm*.9)-curl*.55;}
  float fl=smoothstep(.12,.5,fx.g);ink*=1.-fl;ink=clamp(ink,0.,1.);
  vec2 P=u*R;vec3 c;float gn=N(P*.35)*.5+N(P*.9)*.5;
  if(eng<.5){vec3 paper=vec3(.945,.915,.862)*(.955+.045*N(P*.012)+.035*(gn-.5));float ws=smoothstep(.22,.95,1.-T)*(1.-fl)*(1.-sm*.7);paper*=mix(vec3(1.),vec3(.70,.655,.60),ws*.62);paper=mix(paper,paper*vec3(1.06,.86,.55),smoothstep(.05,.7,warm)*nt*(1.-ws*.6));c=mix(paper,vec3(.085,.074,.070),ink*(.90+.10*gn));}
