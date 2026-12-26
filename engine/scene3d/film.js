@@ -57,7 +57,7 @@ float d=texture2D(D,u).r;bool sky=d>.99999;float z=iz(u),dist=1./z;vec3 p=P(u),V
   if(!sky){vec2 j=(vec2(N(u*R*.045),N(u*R*.045+40.))-.5)*e*3.,us=u+j;float z1=iz(us),lw=mix(1.5,1.,smoothstep(12.,90.,dist));vec2 xx=x*lw,yy=y*lw;
    float ed=(abs(iz(us+xx)+iz(us-xx)-2.*z1)+abs(iz(us+yy)+iz(us-yy)-2.*z1))/z1,sil=smoothstep(.03,.12,ed)*soft*(1.-smoothstep(50.,190.,dist));
    float g=abs(Lm(us+x)-Lm(us-x))+abs(Lm(us+y)-Lm(us-y)),tx=smoothstep(.06,.26,g)*(1.-smoothstep(18.,80.,dist))*mix(.25,1.,soft);
-   vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.72;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
+   vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.5;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
    float sp=dist*.0054,T1=pow(L,.86)*1.42-.02-(1.-ao)*mix(.18,.34,soft);if(A<.7)T1*=.92;T1*=1.-tx*.7;
    float h1=hat(mat2(.82,-.57,.57,.82)*co,sp,clamp(T1*1.05,0.,.86))*step(.05,T1),h2=hat(mat2(.5,.866,-.866,.5)*co,sp*.95,clamp((T1-.42)*1.4,0.,.9))*step(.42,T1);
    a=max(h1,h2)*(.62+.38*smoothstep(.05,.5,T1));if(A<.7)a=mix(a,clamp(T1*T1*1.15,0.,.95),.8);a=max(a,smoothstep(.74,.92,L)*(1.-tx*.6));a=max(a,sil*(.18+.5*L));a*=mix(1.,.62,smoothstep(70.,420.,dist));}
@@ -68,7 +68,7 @@ float d=texture2D(D,u).r;bool sky=d>.99999;float z=iz(u),dist=1./z;vec3 p=P(u),V
   if(!sky){vec2 j=(vec2(N(u*R*.045),N(u*R*.045+40.))-.5)*e*3.4,us=u+j;float z1=iz(us),lw=mix(1.7,1.,smoothstep(12.,90.,dist))*(.75+.6*N(u*R*.02+9.));vec2 xx=x*lw,yy=y*lw;
    float ed=(abs(iz(us+xx)+iz(us-xx)-2.*z1)+abs(iz(us+yy)+iz(us-yy)-2.*z1))/z1,soft=smoothstep(.62,.96,A),sil=smoothstep(.022,.10,ed)*mix(1.,.28,smoothstep(25.,170.,dist))*mix(.16,1.,soft);
    float g=abs(Lm(us+x)-Lm(us-x))+abs(Lm(us+y)-Lm(us-y)),tx=smoothstep(.10,.34,g)*.60*(1.-smoothstep(18.,75.,dist))*mix(.12,1.,soft);
-   vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.72;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
+   vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.5;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
    float sp=dist*.0058;mat2 m1=mat2(.82,-.57,.57,.82),m2=mat2(.5,.866,-.866,.5);float far=smoothstep(70.,420.,dist),T1=mix(L*1.5+.10,1.,snow*.12);if(fl)T1+=.07;T1-=(1.-ao)*mix(.24,.50,soft);if(A<.7)T1+=.16;
    float h1=hat(m1*co,sp,clamp((.80-T1)*.95,0.,.78))*step(.02,.80-T1),h2=hat(m2*co,sp*.95,clamp((.44-T1)*1.3,0.,.8))*step(.01,.44-T1);
    a=max(h1*.74,h2*.84);a=1.-(1.-a)*(1.-tx);a*=mix(1.,.34,far);a=1.-(1.-a)*(1.-sil*.95);a=max(a,smoothstep(.14,.02,L)*.88);a*=1.-min(mist*40.,1.2)*smoothstep(30.,240.,dist)*.35;}
