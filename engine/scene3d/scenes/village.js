@@ -1,6 +1,6 @@
 // Three stone houses in a mountain village, 12 s of drone flight. An invented place: the template for the next scene.
 // A scene exports build(s): puts everything in s and returns what film.js needs.
-import {T, V3, seed, rnd, rr, ss, mix, nz, fb, std, tex, mat, wallMat, add, at, box, roof, quoins, win, door, chimney, crown, conifer, plant, grass, stones, dryWall} from '../kit.js';
+import {T, V3, seed, rnd, rr, ss, mix, nz, fb, std, tex, mat, wallMat, add, at, box, roof, quoins, win, door, chimney, crown, conifer, plant, grass, stones, dryWall, bake} from '../kit.js';
 export const DUR = 12;
 export function build(s) {
   seed(7);
@@ -15,13 +15,13 @@ export function build(s) {
   const cs = [0x6b7340, 0x97864f, 0x7d6850, 0x77726a, 0x39452c, 0x58603a].map(x => new T.Color(x)), [cGrass, cDry, cDirt, cRock, cWood, cLush] = cs, col = new T.Color();
   const tint = (c, x, z) => { const k = fb(x * .09, z * .09), l = fb(x * .03 + 20, z * .03); c.copy(cGrass).lerp(cLush, ss(.42, .62, l)).lerp(cDry, ss(.40, .66, k)); return k };
   const tSoil = tex(512, 512, g => { g.fillStyle = '#d8d4cc'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 26000; i++) { const l = rnd() * 255 | 0; g.fillStyle = `rgba(${l},${l * .96 | 0},${l * .9 | 0},.13)`; const q = 1 + rnd() * 3; g.fillRect(rnd() * 512, rnd() * 512, q, q) } }), tBump = tex(512, 512, g => { const d = new ImageData(512, 512); for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const e = (a, b) => fb(a / 26, b / 26, 5), u = x / 512, v = y / 512, h = (e(x, y) * (1 - u) + e(x - 512, y) * u) * (1 - v) + (e(x, y - 512) * (1 - u) + e(x - 512, y - 512) * u) * v, o = (y * 512 + x) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = h * 255; d.data[o + 3] = 255 } g.putImageData(d, 0, 0) }, false);
-  const mGround = std({map: tSoil, bumpMap: tBump, bumpScale: 3.5, vertexColors: true}, {earth: 1});
+  const mGround = std({map: tSoil, bumpMap: tBump, bumpScale: 3.5, vertexColors: true}, {earth: 1, k: 'ground'});
   const ground = (size, n, dig) => { const g = new T.PlaneGeometry(size, size, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv, C = new Float32Array(p.count * 3), c = new T.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), far = Math.hypot(x, z); let y = size < 200 ? gy(x, z) : base(x, z); const k = tint(c, x, z), e = size < 200 ? .5 : 3, sl = Math.hypot(base(x + e, z) - base(x, z), base(x, z + e) - base(x, z)) / e;
       c.lerp(cRock, ss(.45, .9, sl + (k - .45) * .3)); c.lerp(cWood, ss(70, 130, far) * ss(.38, .5, fb(x * .02 + 9, z * .02)) * .85 * (1 - ss(.8, 1.1, sl)));
       if (far < 150) { const d = rd(x, z), q = (1 - ss(1.25, 2.5, d + (k - .5) * 1.8)) * (1 - .45 * (1 - ss(.12, .42, d))); c.lerp(cDirt, q); c.multiplyScalar(1 - .26 * Math.exp(-(((d - .72) / .24) ** 2))); for (const h of HOUSES) c.lerp(cDirt, .8 * (1 - ss(5.2, 8.6, Math.hypot(x - h.x, z - h.z) + (k - .5) * 6))) }
       const v = .84 + .32 * nz(x * 1.7, z * 1.7); C.set([c.r * v, c.g * v, c.b * v], i * 3); if (dig && Math.abs(x) < dig && Math.abs(z) < dig) y -= 3; p.setY(i, y); uv.setXY(i, x / 3.1, z / 3.1) }
-    g.setAttribute('color', new T.BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, mGround); m.receiveShadow = true; m.castShadow = size > 200; s.add(m) };
+    g.setAttribute('color', new T.BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, mGround); m.receiveShadow = true; m.castShadow = size > 200; m.userData.keep = 1; m.renderOrder = 3; s.add(m) };
   ground(130, 430, 0); ground(1500, 340, 60);
   // ---- houses
   const smokeAt = [], lamps = [], mk = i => { const h = HOUSES[i], g = new T.Group(); g.position.set(h.x, h.y, h.z); g.rotation.y = h.r; s.add(g); return [g, wallMat(h.y)] };
@@ -53,9 +53,9 @@ export function build(s) {
   const lawn = (x, z, q) => { const d = rd(x, z); if (d < 1.15 + rnd() * 1.1 && !(d < .3 && rnd() < .5)) return null; if (HOUSES.some(h => { const a = Math.cos(h.r), b = Math.sin(h.r), u = (x - h.x) * a - (z - h.z) * b, v = (x - h.x) * b + (z - h.z) * a; return Math.abs(u) < (h.x === 11 ? 5.9 : h.x === 2 ? 4.4 : 4.9) && Math.abs(v) < 3.5 || h.x === 2 && u > 3 && u < 8.4 && Math.abs(v + .6) < 2.5 })) return null; if (Math.abs(x - mix(2, -1, ss(-21, -12, z))) < .75 + rnd() * .5 && z > -22.5 && z < -10) return null; const y = Math.min(...HOUSES.map(h => Math.hypot(x - h.x, z - h.z))); if (rnd() > ss(4.2, 9.5, y) * .9 + .06 || fb(x * .12 + 4, z * .12) < .16 + rnd() * .28) return null; return [x, z, q] };
   const gt = (c, x, z) => { tint(c, x, z); c.multiplyScalar(rr(.95, 1.55)); if (rnd() > .8) c.lerp(cDry, .6) };
   grass(s, gy, 17000, () => lawn(rr(-16, 13), rr(-24, 2), rr(.6, 1)), gt); grass(s, gy, 34000, () => lawn(rr(-48, 48), rr(-52, 54), rr(1, 1.75)), gt);
-  s.updateMatrixWorld(true);
+  const smokes = smokeAt.map(o => (o.updateWorldMatrix(true, false), o.getWorldPosition(new V3()))); bake(s);
   const pp = new V3(), pl = new V3(), pa = new V3(), pb = new V3();
   // a drone is never quite still, leans into its turns and slows down before it stops
   function drone(t, cam) { const x = Math.min(1, Math.max(0, t / DUR)), u = x < .86 ? x / .93 : 1 - (1 - x) * (1 - x) / (.14 * 2 * .93); cp.getPoint(u, pp); cl.getPoint(u, pl); pp.y += Math.sin(t * 1.1) * .05 + Math.sin(t * 2.3) * .02; pp.x += Math.sin(t * .9 + 1) * .06; cam.up.set(0, 1, 0); cam.position.copy(pp); cam.lookAt(pl); cl.getPoint(Math.max(0, u - .02), pa); cl.getPoint(Math.min(1, u + .02), pb); const w = Math.atan2(pb.x - pp.x, pb.z - pp.z) - Math.atan2(pa.x - pp.x, pa.z - pp.z), yaw = Math.atan2(Math.sin(w), Math.cos(w)); cam.rotateZ(Math.max(-.09, Math.min(.09, yaw * .5))); return Math.max(6, pp.distanceTo(pl) - 2.5) }
-  return {DUR, drone, lamps, smokes: smokeAt.map(o => o.getWorldPosition(new V3())), baseY: 0};
+  return {DUR, drone, lamps, smokes, baseY: 0};
 }
