@@ -9,7 +9,7 @@ const KIND = {ground: 1, wall: 2, block: 3, wood: 4, tile: 5, leaf: 6, needle: 7
 const NOISE = `float H(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float N(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(H(i),H(i+vec2(1,0)),q.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),q.x),q.y);}`;
 // light the pen sees: set by the hour in film.js
-export const L = {sun: {value: new V3()}, uA: {value: .36}, uL: {value: 1}, sm: {value: null}, sM: {value: new T.Matrix4()}, lp: {value: [new V3(), new V3(), new V3(), new V3()]}, li: {value: [0, 0, 0, 0]}, uT: U.t, uSnow: U.snow, nt: {value: 0}, ht: {value: 1920 / 2 / Math.tan(24 * Math.PI / 180)}};
+export const PEN = {sun: {value: new V3()}, uA: {value: .36}, uL: {value: 1}, sm: {value: null}, sM: {value: new T.Matrix4()}, lp: {value: [new V3(), new V3(), new V3(), new V3()]}, li: {value: [0, 0, 0, 0]}, uT: U.t, uSnow: U.snow, nt: {value: 0}, ht: {value: 1920 / 2 / Math.tan(24 * Math.PI / 180)}};
 
 const VERT = `varying vec3 wp,wn,hn;varying vec2 vU;varying vec4 vI;uniform float uT;
 #ifndef USE_INSTANCING
@@ -99,7 +99,7 @@ const cache = new Map();
 export function penOf(m) {
   if (cache.has(m)) return cache.get(m);
   const o = m.userData.o || {}, k = KIND[o.k] || (m.emissive?.getHex() ? 11 : 12), map = {value: k === 2 ? tStoneP : k === 6 ? tClump : k === 7 ? tFrond : k === 11 ? (m.emissiveMap || tClump) : tWood};
-  const q = new T.ShaderMaterial({glslVersion: T.GLSL3, defines: {K: k}, side: m.side, vertexColors: m.vertexColors, uniforms: {...L, map}, vertexShader: VERT, fragmentShader: FRAG});
+  const q = new T.ShaderMaterial({glslVersion: T.GLSL3, defines: {K: k}, side: m.side, vertexColors: m.vertexColors, uniforms: {...PEN, map}, vertexShader: VERT, fragmentShader: FRAG});
   if (k === 6 || (o.wind === 1)) q.defines.WIND = 1; cache.set(m, q); return q;
 }
 
