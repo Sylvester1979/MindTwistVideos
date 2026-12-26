@@ -74,7 +74,7 @@ void main(){vec3 c=lens(iz(u))+texture2D(G,u).rgb*.42;float l0=dot(c,vec3(.3,.6,
   // while the picture stands still, every new drawing adds to the last ones: the frame keeps getting finer for free
   const vdc = (i, b) => { let x = 0, f = 1; while (i) { f /= b; x += f * (i % b); i = Math.floor(i / b) } return x };
   function refine(t, max = 24) { if (stack >= max) return false; if (!stack) clr(ACC); shot(t, 1, ACC, vdc(stack + 1, 2) - .5, vdc(stack + 1, 3) - .5, stack); out(1 / ++stack); return true }
-  const relight = () => { light(); r.shadowMap.needsUpdate = true; stack = 0 }; relight();
+  const relight = () => { light(); sun.updateMatrixWorld(true); r.shadowMap.needsUpdate = true; stack = 0 }; relight();
   // ---- recording: the clock stops, every frame is drawn and handed to the encoder
 // Browsers differ in what the encoder hands back (Firefox may leave out decoderConfig), so the H.264 header is read from the stream itself.
 const nals=d=>{const o1=[],n=d.length;if(d[0]===0&&d[1]===0&&(d[2]===1||(d[2]===0&&d[3]===1))){let i=0,st0=-1;while(i<n-2){if(d[i]===0&&d[i+1]===0&&d[i+2]===1){if(st0>=0)o1.push(d.subarray(st0,d[i-1]===0?i-1:i));st0=i+3;i+=3}else i++}if(st0>=0)o1.push(d.subarray(st0));return o1}
