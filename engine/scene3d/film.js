@@ -49,12 +49,12 @@ void main(){vec3 c;vec2 e=1./R;float d=texture2D(D,u).r;bool sky=d>.99999;float 
    float ed=(abs(iz(us+xx)+iz(us-xx)-2.*z1)+abs(iz(us+yy)+iz(us-yy)-2.*z1))/z1,soft=smoothstep(.62,.96,A),sil=smoothstep(.022,.10,ed)*mix(1.,.28,smoothstep(25.,170.,dist))*mix(.16,1.,soft);
    float g=abs(Lm(us+x)-Lm(us-x))+abs(Lm(us+y)-Lm(us-y)),tx=smoothstep(.10,.34,g)*.60*(1.-smoothstep(18.,75.,dist))*mix(.12,1.,soft);
    vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);bool fl=abs(n.y)>.72;vec2 co=fl?p.xz:vec2(dot(p.xz,tg),p.y);if(A<.9)co=vec2(dot(p.xz,normalize(vec2(-V.z,V.x))),p.y);
-   float sp=dist*.0074;mat2 m1=mat2(.82,-.57,.57,.82),m2=mat2(.5,.866,-.866,.5);float far=smoothstep(70.,420.,dist),T1=mix(L*1.42+.06,1.,snow*.12);if(fl)T1+=.07;T1-=(1.-ao)*mix(.24,.50,soft);if(A<.7)T1+=.16;
+   float sp=dist*.0074;mat2 m1=mat2(.82,-.57,.57,.82),m2=mat2(.5,.866,-.866,.5);float far=smoothstep(70.,420.,dist),T1=mix(L*1.5+.10,1.,snow*.12);if(fl)T1+=.07;T1-=(1.-ao)*mix(.24,.50,soft);if(A<.7)T1+=.16;
    float h1=hat(m1*co,sp,clamp((.80-T1)*.95,0.,.78))*step(.02,.80-T1),h2=hat(m2*co,sp*.95,clamp((.44-T1)*1.3,0.,.8))*step(.01,.44-T1);
    a=max(h1*.74,h2*.84);a=1.-(1.-a)*(1.-tx);a*=mix(1.,.34,far);a=1.-(1.-a)*(1.-sil*.95);a=max(a,smoothstep(.14,.02,L)*.88);a*=1.-mist*22.*smoothstep(30.,240.,dist)*.35;}
   else a=.10*smoothstep(.75,.25,L)+.16*(1.-smoothstep(.0,.5,L));
   float wash=(1.-smoothstep(.0,.62,L))*.28+(1.-ao)*.16;c=mix(paper*(1.-wash),ink,clamp(a,0.,1.)*(.84+.16*N(u*R*.02)));}
- vec2 v=(u-.5)*vec2(.95,1.05);c*=1.-(k<.5?.34:.5)*smoothstep(.12,.62,dot(v,v)*1.6);c+=(H(u*R+f)-.5)*.024;gl_FragColor=vec4(c*w,w);}`});
+ vec2 v=(u-.5)*vec2(.95,1.05);c*=1.-(k<.5?.34:.42)*smoothstep(.12,.62,dot(v,v)*1.6);c+=(H(u*R+f)-.5)*.024;gl_FragColor=vec4(c*w,w);}`});
   // ---- one moment: everything is a function of t, so a frame is the same live or recorded
   let focus = 30;
   function shot(t, w, target, jx, jy) {
