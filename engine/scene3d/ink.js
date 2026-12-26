@@ -133,7 +133,7 @@ void main(){vec2 e=1./R;vec4 a0=TX(A,u),b0=TX(B,u);float K=floor(a0.a*255./16.+.
  if(!sky){
   float ao=0.,aw=0.;for(int i=0;i<4;i++){vec2 q=u+(vec2(i&1,i>>1)-.5)*e*2.;vec2 o=TX(O,q).rg;float g=exp(-abs(o.g-z)/z*60.)+1e-3;ao+=o.r*g;aw+=g;}ao/=aw;if(K>7.5&&K<8.5)ao=mix(ao,1.,.6);
   T*=mix(.38,1.,ao);fog=1.-exp(-dist*hz);float far=1.-exp(-dist/210.);far=max(far,fog);T=mix(T,mix(1.,.10,eng),far*mix(.50,.72,eng));
-  T=mix(T,max(T*.80,warm),eng*nt);float Dk=1.-T;
+  T=mix(T,max(T*mix(.80,(K<1.5||K>5.5?.34:.66),smoothstep(14.,70.,dist)),warm),eng*nt);float Dk=1.-T;
   // metres per pixel on the plane of this surface, exact, so spacing holds on slanted walls and rolling ground
   vec3 m=dot(n,V)>-.10?normalize(n-V*(.10+dot(n,V))*1.05):n;float pl=dot(m,p-eye);vec3 rx=ray(u+vec2(e.x,0.)),ry=ray(u+vec2(0.,e.y)),dx=rx*(pl/dot(m,rx))-rd*(pl/dot(m,rd)),dy=ry*(pl/dot(m,ry))-rd*(pl/dot(m,rd));
   // where the strokes run: along the slope of a roof, slanted on a wall, across the ground like the cuts of a map
