@@ -1,11 +1,11 @@
 """The words on the picture (1080x1920, RGB arrays). Two voices, two looks:
-narr: the narrator, upright serif, white, quiet, at the bottom · tape: what is heard on the recording, italic, the colour of the tape, word by word, with the line of the sound above it
-wall: a few words that stand in the room, behind him (needs the mask of what is in front) · label: small, top left · old: the look of the earlier episodes (render11.subtitles), to compare"""
+Roboto (user, 26/12). narr: the narrator, upright · tape: what Hitler says on the recordings, italic, word by word, with the line of the sound above it · bold (BOLD, and every number) where the sentence leans
+The words that stand in the room are beam.write with the list WALL of shots.py · label: small, top left"""
 import os, functools, numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont
 FD = os.environ.get('EP12', '/home/user/ep12') + '/fonts/'; W, H = 1080, 1920; PAPER, TAPE = (252, 248, 240), (255, 206, 150)
 @functools.lru_cache(None)
 def font(size, wght=500, it=False):
-    f = ImageFont.truetype(FD + ('EBGaramond-Italic.ttf' if it else 'EBGaramond.ttf'), size); f.set_variation_by_axes([wght]); return f
+    f = ImageFont.truetype(FD + ('Roboto-Italic.ttf' if it else 'Roboto.ttf'), size); f.set_variation_by_axes([wght, 100]); return f
 def layer(fn): im = Image.new('L', (W, H), 0); fn(ImageDraw.Draw(im)); return np.asarray(im, np.float32) / 255
 REC = None                                              # when a list: ink() only notes its layers there (see plate)
 def deepen(img, s):                                      # the shade under the letters is stronger where the picture is bright: cups, the lit table, a white sleeve
@@ -27,33 +27,38 @@ def balance(t, f, width):                                # one line, or two of n
     w = t.split(); C = [([' '.join(w[:i]), ' '.join(w[i:])], seam(w[i - 1], w[i])) for i in range(1, len(w))]; C = [(m + bad, q) for q, bad in C if (m := max(f.getlength(z) for z in q)) <= width]
     if not C: raise ValueError('too long for two lines, split the phrase: ' + t)
     return min(C)[1]
-def narr(img, t, k=1., y=1590, size=58):
-    f = font(size, 520); L = balance(t, f, 800); return ink(img, layer(lambda d: [d.text((W / 2, y - (len(L) - 1 - i) * size * 1.22), l, font=f, fill=255, anchor='ms') for i, l in enumerate(L)]), PAPER, k)
-def tape(img, lines, said=1., wave=None, who='ΧΙΤΛΕΡ', k=1., x=96, y=1480, size=82):      # said: how much has been spoken (0..1)
-    f = font(size, 520, True); words = [(i, w) for i, l in enumerate(lines) for w in l.split()]; n = len(words); img = np.asarray(img, np.float32)
-    def head(d): spaced(d, x + 4, y - size * 1.42, who, font(34, 650), 7)
+BOLD = set('Μάνερχαϊμ Κάιτελ Φινλανδία Ελλάδα ηχογραφούν Τορ Ντάμεν Κάλε Λέχμους Μπερντ Βέγκνερ κρυφά ράφι ψεύτικη κόβεται ποτέ τίποτα κανείς συντριβεί πουθενά έτοιμος χιλιάδες τανκς λεπτά χρονών Τρελαθήκατε καλοκαιρία συμφορά τρελός φαντάσματα ίδια πιστέψει γιορτή ευχές αντίλαλο'.split()); NEAR = set('χιλιάδες τανκς λεπτά χρονών'.split())      # NEAR: only beside a number
+def heavy(ws):                                          # which words of a line are bold
+    c = [w.strip('«».,!;:…–') for w in ws]; n = [q[:1].isdigit() for q in c]; return [n[i] or (q in BOLD and (q not in NEAR or (i > 0 and n[i - 1]))) for i, q in enumerate(c)]
+def runs(d, x, y, t, size, it=False, w=(400, 800)):     # a line with its bold words, from x to the right on the base line y; without d only its width
+    ws = t.split(); sp = font(size, w[0], it).getlength(' ')
+    for q, b in zip(ws, heavy(ws)):
+        f = font(size, w[b], it)
+        if d: d.text((x, y), q, font=f, fill=255, anchor='ls')
+        x += f.getlength(q) + sp
+    return x - sp
+def narr(img, t, k=1., y=1590, size=54):
+    L = balance(t, font(size, 470), 820); return ink(img, layer(lambda d: [runs(d, W / 2 - runs(None, 0, 0, l, size) / 2, y - (len(L) - 1 - i) * size * 1.26, l, size) for i, l in enumerate(L)]), PAPER, k)
+def tape(img, lines, said=1., wave=None, who='ΧΙΤΛΕΡ', k=1., x=96, y=1480, size=70):      # said: how much has been spoken (0..1)
+    words = [(i, w, font(size, 800 if b else 400, True)) for i, l in enumerate(lines) for w, b in zip(l.split(), heavy(l.split()))]; sp = font(size, 400, True).getlength(' '); n = len(words); img = np.asarray(img, np.float32)
+    def head(d): spaced(d, x + 4, y - size * 1.42, who, font(32, 700), 7)
     img = ink(img, layer(head), TAPE, k, dark=.95, soft=16)
     if wave is not None:
-        m = len(wave); x0 = x + 4 + sum(font(34, 650).getlength(c) + 7 for c in who) + 26; X = np.linspace(x0, 930, m)
+        m = len(wave); x0 = x + 4 + sum(font(32, 700).getlength(c) + 7 for c in who) + 26; X = np.linspace(x0, 930, m)
         def line(d): [d.line((X[i], y - size * 1.42 - 10 - 26 * wave[i], X[i], y - size * 1.42 - 10 + 26 * wave[i] + 1), fill=255 if i / m <= said else 90, width=3) for i in range(m)]
         img = ink(img, layer(line), TAPE, k * .9, dark=.3)
     cx, row = x, 0; vis = {}
-    for j, (i, w) in enumerate(words):
+    for j, (i, w, f) in enumerate(words):
         if i != row: cx, row = x, i
-        a = float(np.clip((said * n - j) * 2.5, 0, 1)); vis.setdefault(round(a, 2), []).append((cx, y + i * size * 1.12, w)); cx += f.getlength(w + ' ')
+        a = float(np.clip((said * n - j) * 2.5, 0, 1)); vis.setdefault(round(a, 2), []).append((cx, y + i * size * 1.2, w, f)); cx += f.getlength(w) + sp
     for a, q in vis.items():
-        if a > 0: img = ink(img, layer(lambda d: [d.text((u, v), w, font=f, fill=255, anchor='ls') for u, v, w in q]), PAPER, a * k)
+        if a > 0: img = ink(img, layer(lambda d: [d.text((u, v), w, font=f, fill=255, anchor='ls') for u, v, w, f in q]), PAPER, a * k)
     return img
-def wall(img, front, t, y, size=150, k=1., light=None):  # front: 1 where something stands before the wall; light: the wall itself, so that the lamps fall on the letters too
-    L = t if isinstance(t, list) else [t]; size = int(min(size, size * 900 / max(font(size, 600).getlength(l) for l in L))); f = font(size, 600); a = layer(lambda d: [d.text((W / 2, y + i * size * 1.02), l, font=f, fill=255, anchor='ms') for i, l in enumerate(L)]) * (1 - front); sh = cv2.warpAffine(a, np.float32([[1, 0, 3], [0, 1, 7]]), (W, H)); img = img * (1 - .55 * (cv2.GaussianBlur(sh, (0, 0), 5) * (1 - a) * (1 - front))[..., None] * k)
-    c = np.float32((244, 222, 190)); lum = cv2.GaussianBlur(np.asarray(light if light is not None else img, np.float32).mean(2), (0, 0), 30)[..., None] / 105; a = a[..., None] * k * .92; return img * (1 - a) + np.clip(c * np.clip(.35 + .75 * lum, 0, 1.05), 0, 255) * a
-def old(img, t):
-    f = font(58, 500); m = np.zeros((H, 1), np.float32); Y = np.arange(H); m[:, 0] = np.clip(np.minimum((Y - (1610 - 118)) / 70, ((1610 + 118) - Y) / 70), 0, 1); m = m * m * (3 - 2 * m); img = img * (1 - .62 * m[:, None]); return ink(img, layer(lambda d: d.text((W / 2, 1610), t, font=f, fill=255, anchor='mm')), (255, 255, 255), dark=0)
 
 NUM = {'τριανταπέντε χιλιάδες': '35.000', 'δέκα χιλιάδες': '10.000', 'γύρω στις εικοσιτρείς': 'γύρω στις 23.000', 'εβδομηνταπέντε χρονών': '75 χρονών', 'Έντεκα λεπτά': '11 λεπτά'}      # numbers are written with digits, the voice says them in words
-def phrases(t, size=58, it=False, width=800):           # a spoken text -> pieces of one or two lines that end where the voice breathes
+def phrases(t, size=54, it=False, width=820):           # a spoken text -> pieces of one or two lines that end where the voice breathes
     for a, b in NUM.items(): t = t.replace(a, b)
-    w, f, n = t.split(), font(size, 520, it), len(t.split()); best = [(0, [])] + [(1e9, None)] * n
+    w, f, n = t.split(), font(size, 470, it), len(t.split()); best = [(0, [])] + [(1e9, None)] * n
     for j in range(1, n + 1):
         for i in range(j):
             q = ' '.join(w[i:j])
@@ -68,4 +73,17 @@ def plate(fn, w=W, h=H):                                # any of the looks as a 
     y0, y1 = int(min(l[0] for l in L) * h / H), int(np.ceil(max(l[1] for l in L) * h / H)); S, A, C = (cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA)[y0:y1] for q in (S, A, C)); return y0, y1, S, A, C
 def lay(img, P, k=1.):
     y0, y1, S, A, C = P; q = img[y0:y1]; q = q * deepen(q, S * k)[..., None]; img[y0:y1] = q * (1 - A[..., None] * k) + C * k; return img
-def label(img, t='ΑΝΑΠΑΡΑΣΤΑΣΗ', k=1.): return ink(img, layer(lambda d: spaced(d, 60, 190, t, font(30, 600), 7)), PAPER, k * .9, dark=.5, soft=16)
+def label(img, t='ΑΝΑΠΑΡΑΣΤΑΣΗ', k=1.): return ink(img, layer(lambda d: spaced(d, 60, 190, t, font(28, 600), 7)), PAPER, k * .9, dark=.5, soft=16)
+def mask(lines, it=False, px=260):                      # the words of a wall, 0-1: every line as wide as the widest, like a poster
+    B = []
+    for l in lines:
+        f = font(px, 900, it); x0, y0, x1, y1 = f.getbbox(l, anchor='ls'); im = Image.new('L', (x1 - x0, y1 - y0), 0); ImageDraw.Draw(im).text((-x0, -y0), l, font=f, fill=255, anchor='ls'); B.append(np.asarray(im, np.float32) / 255)
+    w = 1400; R = [cv2.resize(b, (w, max(1, round(b.shape[0] * w / b.shape[1]))), interpolation=cv2.INTER_AREA if b.shape[1] > w else cv2.INTER_CUBIC) for b in B]; g = np.zeros((70, w), np.float32); o = [np.zeros((12, w), np.float32)]
+    for r in R: o += [r, g]
+    m = np.vstack(o[:-1] + [o[0]]); return np.clip(np.pad(m, ((0, 0), (12, 12))), 0, 1)
+def number(img, n, y=1330, size=215):                   # the counter over the sand tanks: digits of one width, so that it does not tremble
+    t, f = f'{n:,}'.replace(',', '.'), font(size, 900); w = f.getlength('0'); W_ = [w if c != '.' else f.getlength('.') for c in t]
+    def d(q):
+        x = W / 2 - sum(W_) / 2
+        for c, a in zip(t, W_): q.text((x + a / 2, y), c, font=f, fill=255, anchor='ms'); x += a
+    return ink(img, layer(d), PAPER, dark=.75, soft=30)

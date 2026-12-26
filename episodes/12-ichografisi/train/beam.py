@@ -1,6 +1,6 @@
 """The sun in the air of the carriage, added after the render from the depth of every pixel: march along each ray and gather the light where the sun comes through the panes.
-haze, motes, steam, sign (rgb, z, cam, t, ...) : rgb float 0-255, z metres, cam = 13 numbers of cam.f32 (scaled to this width). t moves the dust.
-motes: grains that light up as they drift through the beam · steam: over a cup · sign: letters on the wall behind him, hidden by whatever stands before them"""
+haze, motes, steam, write (rgb, z, cam, t, ...) : rgb float 0-255, z metres, cam = 13 numbers of cam.f32 (scaled to this width). t moves the dust.
+motes: grains that light up as they drift through the beam · steam: over a cup · write: letters on a wall, hidden by whatever stands before them"""
 import numpy as np, cv2
 SUN = np.float32((.42, -.80, -.42)); WY, PANES, ROWS = 2.88, ((.565, 1.335), (2.545, 3.315)), ((.94, 1.31), (1.37, 1.70))
 def st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -34,6 +34,12 @@ def steam(img, z, cam, t, cup, amount=1., top=.822, seed=0, blur=0.):
     U = U + .015 * (v / .15) * tap(v * 1.1 - t * .060 + seed * .37, v * 0 + .13 + t * .013) + .010 * (v / .1) * tap(U * 1.5 + .4, v * 1.6 - t * .12 + seed * .21)          # the air takes it to one side and the other, more the higher it is
     for i, (x, w, g) in enumerate(((-.010, .010, 1.), (.012, .008, .8), (.001, .014, .6))): b = w + .075 * v; a += g * np.exp(-((U - x) / b) ** 2) * w / b * 1.6 * np.clip(.55 + .55 * tap(U * 2.2 + .31 * i + seed * .1, v * 1.4 - t * .13 + .17 * i), 0, 1.6)
     a *= st(-.004, .018, V) * (1 - st(.12, .31, V)) * np.clip((z[y0:y1, x0:x1] - S * 1.0) / .02, 0, 1) * E; a = cv2.GaussianBlur(a, (0, 0), max(.6, blur)); L = .10 + 1.0 * sun(P[..., 0], P[..., 1], P[..., 2]); al = np.clip(a * .42 * amount, 0, .8)[..., None]; img = np.array(img, np.float32); e = lin(img[y0:y1, x0:x1]); img[y0:y1, x0:x1] = back(e * (1 - al * .55) + al * L[..., None] * np.float32((1., .93, .84))); return img
-def sign(img, z, cam, mask, y0, z1, width, k_=1., x=.030):      # mask: 0-1 picture of the letters, its left edge at y0 and its top at height z1 on the wall x, so many metres wide
-    H, W = z.shape; o, r, u, f, k = cam[:3], cam[3:6], cam[6:9], cam[9:12], cam[12]; X, Y = np.meshgrid(np.arange(W) + .5 - W / 2, H / 2 - np.arange(H) - .5); D = f + (X / k)[..., None] * r + (Y / k)[..., None] * u; S = (x - o[0]) / np.where(np.abs(D[..., 0]) < 1e-6, -1e-6, D[..., 0]); P = o + D * S[..., None]; m = mask.shape[1] / width
-    a = cv2.remap(mask, ((P[..., 1] - y0) * m).astype(np.float32), ((z1 - P[..., 2]) * m).astype(np.float32), cv2.INTER_LINEAR, borderValue=0) * (S > 0) * (z > S - .055); e = lin(img); l = cv2.GaussianBlur(e.mean(2).astype(np.float32), (0, 0), W / 60)[..., None]; a = a[..., None] * k_; return back(e * (1 - a) + a * np.float32((1., .86, .66)) * np.clip(.17 + 3.0 * l, 0, .95))
+# the walls of the two rooms: a point on it, the way the letters run, the way down. E behind Hitler, W the windows, N behind Ryti and Keitel, D the door, F the carpet, P the glass of the windows, G behind the machine
+WALLS = dict(E=((.03, 0, 0), (0, 1, 0), (0, 0, -1)), W=((0, 2.845, 0), (1, 0, 0), (0, 0, -1)), P=((0, 2.80, 0), (1, 0, 0), (0, 0, -1)), N=((0, .04, 0), (-1, 0, 0), (0, 0, -1)), D=((4.89, 0, 0), (0, -1, 0), (0, 0, -1)), F=((0, 0, .03), (0, 1, 0), (1, 0, 0)), G=((0, 1.73, 0), (1, 0, 0), (0, 0, -1)))
+def write(img, z, cam, mask, wall, a, b, width, k_=1., ink=False, glow=1.):      # mask: 0-1 picture of the letters; a: where its left edge is on the wall (metres along the first axis that moves), b: its top (height, or x on the floor); so many metres wide. ink: dark paint, for the pale upper wall
+    H, W = z.shape; O, U, V = (np.float32(q) for q in WALLS[wall]); i, j = int(np.abs(U).argmax()), int(np.abs(V).argmax()); O = O.copy(); O[i], O[j] = a, b; N = np.cross(U, V); o, r, u, f, k = cam[:3], cam[3:6], cam[6:9], cam[9:12], cam[12]
+    X, Y = np.meshgrid(np.arange(W) + .5 - W / 2, H / 2 - np.arange(H) - .5); D = f + (X / k)[..., None] * r + (Y / k)[..., None] * u; q = D @ N; S = ((O - o) @ N) / np.where(np.abs(q) < 1e-6, 1e-6, q); P = o + D * S[..., None] - O; m = mask.shape[1] / width
+    m1 = mask if (g := m * np.median(np.abs(S)) / k / 2) < .7 else cv2.GaussianBlur(mask, (0, 0), float(min(g, 12)))      # small on the screen: no broken edges
+    a = cv2.remap(m1, ((P @ U) * m).astype(np.float32), ((P @ V) * m).astype(np.float32), cv2.INTER_LINEAR, borderValue=0) * (S > 0) * (z > S - .07); a = a[..., None] * k_; e = lin(img)
+    if ink: return back(e * (1 - a * (1 - np.float32((.10, .055, .035)))))
+    l = cv2.GaussianBlur(e.mean(2).astype(np.float32), (0, 0), W / 60)[..., None]; return back(e * (1 - a) + a * np.float32((1., .88, .70)) * np.clip((.22 + 3.0 * l) * glow, 0, .95))

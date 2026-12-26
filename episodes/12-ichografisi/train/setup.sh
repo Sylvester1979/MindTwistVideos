@@ -5,7 +5,7 @@ set -e
 MODEL=$(realpath "$1"); export EP12=${2:-/home/user/ep12}; cd "$(dirname "$0")"; PY=${PY:-python3}
 $PY -c "import bpy, scipy, skimage, cv2, PIL" 2>/dev/null || $PY -m pip install -q -r requirements.txt
 mkdir -p "$EP12/fonts"
-for f in "EBGaramond%5Bwght%5D.ttf EBGaramond.ttf" "EBGaramond-Italic%5Bwght%5D.ttf EBGaramond-Italic.ttf"; do set -- $f; [ -s "$EP12/fonts/$2" ] || curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/ebgaramond/$1" -o "$EP12/fonts/$2"; done
+for f in "Roboto%5Bwdth,wght%5D.ttf Roboto.ttf" "Roboto-Italic%5Bwdth,wght%5D.ttf Roboto-Italic.ttf"; do set -- $f; [ -s "$EP12/fonts/$2" ] || curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/$1" -o "$EP12/fonts/$2"; done
 [ -s "$EP12/tex/dims.json" ] || $PY tex.py
 $PY man.py prep "$MODEL"
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}

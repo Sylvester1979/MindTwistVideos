@@ -1,5 +1,5 @@
 """Sound of the locked film (v8 script, the user's voice). Every breath and every piece of tape falls where times.py says, so sound, picture and subtitles share one clock.
-Same recipe as mix12.py, which the user heard in v3 («αφήγηση και μουσική πολύ καλές»): the tape is bare, music only under the narrator, one swell on «Griechenland», dead silence at the cut.
+The tape is bare, music only under the narrator, dead silence at the cut. The curves g1, g2 and the swell (second 70) belong to the old ElevenLabs piece, which the user threw out on 26/12 («μονότονο ενοχλητικό πράγμα»): they are to be written again for the new one.
 python mix.py folder out.wav      folder: voice.wav tape_b.mp3 sport_clip.wav (Sportpalast from 1700 s) music.mp3 btn.mp3 · also writes folder/env.npy, the loudness of the speech 100 times a second, for the drawn sound lines"""
 import sys, os, subprocess, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../../engine']; import sound; from sound import *; from shots import SHOTS, T, TOTAL, SAID, TAPE, FPS
@@ -30,7 +30,8 @@ k = int(.25 * SR); e = np.ones(w); e[:k] = np.sin(np.linspace(0, np.pi / 2, k));
 while p < n: hiss[p:p + w] += b[idx[(q * 5) % 6] * SR // 5:][:w] * e; p += w - k; q += 1
 tcut = AT['19'] + TAPE['19'][2] - TAPE['19'][1]; t2 = AT['21']; off = END['35'] - .45; te = AT['34']; hiss = hiss[:n] / rms(hiss[:n]) * db(-46)
 hiss *= db(curve([(0, -120), (AT['04'], -120), (AT['05'] - .25, 0), (tcut - .001, 0), (tcut, -120), (te - .3, -120), (te, 0), (off, 0), (off + .02, -120), (n / SR, -120)], n)).astype(np.float32)
-mu = load(D + '/music.mp3', ch=2); mu = mu / active_rms(mu.mean(1)) * db(-17.5); tg = AT['16'] + 676.70 - TAPE['16'][1]; N, Q = -11, -17
+BARE = not os.path.exists(D + '/music.mp3')            # no music chosen yet: voices, hiss and the button alone
+mu = np.zeros((300 * SR, 2), np.float32) if BARE else load(D + '/music.mp3', ch=2); mu = mu if BARE else mu / active_rms(mu.mean(1)) * db(-17.5); tg = AT['16'] + 676.70 - TAPE['16'][1]; N, Q = -11, -17
 def part(t0, at70, t1):                                    # the piece from t0 to t1, its swell (second 70) on at70
     o = np.zeros((n, 2), np.float32); i0, i1, s0 = int(t0 * SR), min(int(t1 * SR), n), int((70 - at70 + t0) * SR); assert s0 >= 0; x = mu[s0:s0 + i1 - i0]; o[i0:i0 + len(x)] = x; return o
 A = AT; m1 = part(max(A['02'], tg - 70), tg, tcut); m2 = part(t2 + .3, A['32'], te)
