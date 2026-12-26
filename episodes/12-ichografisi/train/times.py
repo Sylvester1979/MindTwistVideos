@@ -3,11 +3,10 @@ VOICE: the user's reading of 25/12 (file 2 whole, with one sentence of file 1); 
 TAPE: seconds of the source (b = the Yle copy of the tape, sport = Sportpalast 3/10/1941)."""
 FPS = 30; LEAD = .14                                    # the cut falls this much before the first word
 INSIDE, STOPS = .30, .40                                # longest pause inside a sentence and after one: they bring the film under three minutes
-AIR = {'04': .40, '13': .30, '15': .30, '18': .30, '27': .52, '30': .50, '33': .22}      # pauses that are meant: before the tape, and where the subject changes
+AIR = {'03': .40, '13': .30, '15': .30, '18': .30, '27': .52, '30': .50, '33': .22}      # pauses that are meant: before the tape, and where the subject changes
 VOICE = {
  '02': [(.15, 3.36, 'Έτσι μιλούσε ο Χίτλερ στο πλήθος για τη Σοβιετική Ένωση,'), (3.67, 6.03, 'τον Οκτώβριο του 1941.')],
- '03': [(7.07, 8.29, 'Οκτώ μήνες αργότερα,'), (8.67, 10.11, 'κάθεται σε αυτό το βαγόνι,')],
- '04': [(10.52, 12.24, 'και δεν ξέρει ότι τον ηχογραφούν.')],
+ '03': [(7.07, 8.29, 'Οκτώ μήνες αργότερα,'), (8.67, 10.11, 'κάθεται σε αυτό το βαγόνι,'), (10.52, 12.24, 'και δεν ξέρει ότι τον ηχογραφούν.')],
  '07': [(13.62, 15.46, 'Το τρένο βρίσκεται στη Φινλανδία,'), (15.75, 17.69, 'που πολεμά στο πλευρό της Γερμανίας.')],
  '08': [(18.61, 20.99, 'Το βαγόνι είναι του στρατάρχη Μάνερχαϊμ,'), (21.24, 22.90, 'του αρχηγού του φινλανδικού στρατού.'), (23.65, 25.87, 'Σήμερα γίνεται εβδομηνταπέντε χρονών,'), (26.23, 28.05, 'και ο Χίτλερ ήρθε να του ευχηθεί.')],
  '10': [(28.86, 31.38, 'Δίπλα τους ακούν, σχεδόν αμίλητοι,'), (31.76, 34.91, 'ο Φινλανδός πρόεδρος και ο Γερμανός στρατάρχης Κάιτελ.')],
@@ -39,9 +38,11 @@ TAPE = {                                                 # source, in, out, sile
  '16': ('b', 675.48, 681.55, .48, [(675.52, 678.05, B, '«…στην Αλβανία και στην Ελλάδα.'), (678.15, 679.80, B, 'Μια πολύ μεγάλη συμφορά.'), (679.90, 681.55, B, 'Έπρεπε πια να βοηθήσουμε.»')]),
  '19': ('b', 1017.15, 1020.60, .60, [(1017.25, 1019.25, B, '«Ήθελε να ξέρει ακριβώς'), (1019.30, 1020.60, B, 'αν αυτή η εγγύη–')]),
  '34': ('b', 427.55, 430.55, 0, [(427.95, 428.85, B, '«Είστε τρελός.'), (428.93, 430.50, B, 'Βλέπετε φαντάσματα.»')])}
-FIX = {'20': 1.0, '35': 3.6}                             # black after the cut · the empty chair
+FIX = {'20': 1.0, '35': 4.05}                            # black after the cut · the empty chair, and the black after the last click
+DARK = .90                                              # the recorder is switched off this long before the end of the film: at the click the picture goes black (user, 26/12)
+SPLIT = {'08': (4.75, 7.24), '22': (3.17, 5.62), '24': (1.80,)}      # one stretch of voice, more than one picture: cut at these seconds, the pieces are called 08b, 08c ...
 def clock(names):                                        # -> frames of every shot, breaths {shot: [(from, to, source from, text)]} in seconds of the shot, tape {shot: same with who}
-    n, V = {}, {}
+    n, V = {}, {}; names = [s for s in names if s[2:] == '']
     for i, s in enumerate(names):
         if s in VOICE:
             t, V[s] = LEAD, []; R = VOICE[s]
@@ -51,4 +52,9 @@ def clock(names):                                        # -> frames of every sh
                 else: q = VOICE.get(names[i + 1]); t += AIR.get(s) or min(q[0][0] - b, STOPS if end else INSIDE) - LEAD
             n[s] = round(t * FPS)
         else: n[s] = round((FIX[s] if s in FIX else TAPE[s][2] - TAPE[s][1] + TAPE[s][3]) * FPS)
+    for s, C in SPLIT.items():
+        c = [0] + [round(t * FPS) for t in C] + [n[s]]
+        for k, (a, b) in enumerate(zip(c, c[1:])): n[s + ' bcd'[k].strip()] = b - a
     return n, V
+def parent(name):                                        # a piece of a split shot -> the shot whose voice it carries, and how many seconds in it begins
+    return (name[:2], round(SPLIT[name[:2]]['bcd'.index(name[2:])] * FPS) / FPS) if name[2:] else (name, 0)

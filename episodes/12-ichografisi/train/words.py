@@ -75,6 +75,12 @@ def plate(fn, w=W, h=H):                                # any of the looks as a 
 def lay(img, P, k=1.):
     y0, y1, S, A, C = P; q = img[y0:y1]; q = q * deepen(q, S * k)[..., None]; img[y0:y1] = q * (1 - A[..., None] * k) + C * k; return img
 def label(img, t='ΑΝΑΠΑΡΑΣΤΑΣΗ', k=1.): return ink(img, layer(lambda d: spaced(d, 60, 190, t, font(28, 600), 7)), PAPER, k * .9, dark=.5, soft=16)
+def etched(t, aspect, px=300):                          # one line for the window: letters of one height, spread evenly so that the line is so many times wider than high
+    f = font(px, 900); B = []
+    for c in t: x0, y0, x1, y1 = f.getbbox(c, anchor='ls'); B.append((c, x0, x1))
+    top, bot = min(f.getbbox(c, anchor='ls')[1] for c in t if c != 'Φ'), 0; h = bot - top; w = round(h * aspect); gap = (w - sum(b - a for _, a, b in B)) / max(1, len(t) - 1); assert gap > 0, (t, 'does not fit'); im = Image.new('L', (w + 2, h + 24), 0); d = ImageDraw.Draw(im); x = 0
+    for c, a, b in B: d.text((x - a + 1, 12 - top), c, font=f, fill=255, anchor='ls'); x += b - a + gap
+    return np.pad(np.asarray(im, np.float32) / 255, ((0, 0), (12, 12)))
 def mask(lines, it=False, px=260):                      # the words of a wall, 0-1: every line as wide as the widest, like a poster
     B = []
     for l in lines:
