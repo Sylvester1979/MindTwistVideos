@@ -63,7 +63,7 @@ void main(){vec3 c=lens(iz(u))+texture2D(G,u).rgb*.42;float l0=dot(c,vec3(.3,.6,
     const q = PU, pen = st.look > 0; q.iv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); q.eye.value.copy(cam.position); q.w.value = w; q.f.value = (t * 97) % 61; q.sq.value = ((Math.round(t * FPS) * 5 + i) * .618034) % 1; q.foc.value = focus; q.dof.value = st.dof;
     if (!pen || r.shadowMap.needsUpdate) { usePen(false); cam.layers.enableAll(); r.setRenderTarget(pen ? B2 : RT); r.render(s, cam) }
     q.D.value = pen ? GB.depthTexture : RT.depthTexture;
-    if (pen) { usePen(true); PEN.sm.value = sun.shadow.map.texture; PEN.sM.value = sun.shadow.matrix; r.setClearColor(0, 0); cam.layers.set(0); r.setRenderTarget(GB); r.render(s, cam);
+    if (pen) { usePen(true); PEN.sm.value = sun.shadow.map.texture; PEN.sM.value = sun.shadow.matrix; PEN.uE.value = st.look > 1 ? 1 : 0; r.setClearColor(0, 0); cam.layers.set(0); r.setRenderTarget(GB); r.render(s, cam);
       const a = smoke.material.uniforms, b = flakes.material.uniforms, ca = a.c.value, cb = b.c.value, oa = a.o.value; a.c.value = PENC[0]; b.c.value = PENC[1]; a.o.value = 2.4; a.ps.value = b.ps.value = .5; cam.layers.set(1); r.setRenderTarget(FX); r.render(s, cam); a.c.value = ca; b.c.value = cb; a.o.value = oa; a.ps.value = b.ps.value = 1 }
     draw(ao, O1); draw(aoBlur, O2);
     if (!pen) { draw(air, AIR); draw(bright, B1); for (const m of [1, 2.6]) { blur.uniforms.C.value = B1.texture; blur.uniforms.d.value.set(m * 4 / W, 0); draw(blur, B2); blur.uniforms.C.value = B2.texture; blur.uniforms.d.value.set(0, m * 4 / H); draw(blur, B1) } }

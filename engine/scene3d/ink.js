@@ -9,7 +9,7 @@ const KIND = {ground: 1, wall: 2, block: 3, wood: 4, tile: 5, leaf: 6, needle: 7
 const NOISE = `float H(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float N(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(H(i),H(i+vec2(1,0)),q.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),q.x),q.y);}`;
 // light the pen sees: set by the hour in film.js
-export const PEN = {sun: {value: new V3()}, uA: {value: .36}, uL: {value: 1}, sm: {value: null}, sM: {value: new T.Matrix4()}, lp: {value: [new V3(), new V3(), new V3(), new V3()]}, li: {value: [0, 0, 0, 0]}, uT: U.t, uSnow: U.snow, nt: {value: 0}, ht: {value: 1920 / 2 / Math.tan(24 * Math.PI / 180)}};
+export const PEN = {sun: {value: new V3()}, uA: {value: .36}, uL: {value: 1}, sm: {value: null}, sM: {value: new T.Matrix4()}, lp: {value: [new V3(), new V3(), new V3(), new V3()]}, li: {value: [0, 0, 0, 0]}, uT: U.t, uSnow: U.snow, nt: {value: 0}, uE: {value: 0}, ht: {value: 1920 / 2 / Math.tan(24 * Math.PI / 180)}};
 
 const VERT = `varying vec3 wp,wn,hn;varying vec2 vU;varying vec4 vI;uniform float uT;
 #ifndef USE_INSTANCING
@@ -52,7 +52,7 @@ void main(){vec3 transformed=position,nm=normal;mat4 M=modelMatrix;
  gl_Position=projectionMatrix*viewMatrix*w;}`;
 
 const FRAG = `precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-varying vec3 wp,wn,hn;varying vec2 vU;varying vec4 vI;uniform vec3 sun,lp[4];uniform float uA,uL,uSnow,nt,ht,li[4];uniform sampler2D sm,map;uniform mat4 sM;
+varying vec3 wp,wn,hn;varying vec2 vU;varying vec4 vI;uniform vec3 sun,lp[4];uniform float uA,uL,uSnow,nt,ht,uE,li[4];uniform sampler2D sm,map;uniform mat4 sM;
 #include <packing>
 ${NOISE}
 float shade(vec3 p,vec3 n){vec4 q=sM*vec4(p+n*.07,1.);vec3 c=q.xyz/q.w;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;c.z-=.0006;vec2 g=c.xy*4096.-.5,f=fract(g);g=(floor(g)+.5)/4096.;float e=1./4096.;
@@ -79,7 +79,7 @@ void main(){vec3 n=normalize(wn),h=normalize(hn);float own=vI.z,fill=0.,sub=vI.x
  t*=mix(1.,smoothstep(.02,.16,own)*.35+.72,1.-sn);sub=0.;
 #elif K==2
  {vec4 k=texture2D(map,vU);float d=k.r*24.,w=max(fwidth(d),1e-4),D=1.-t,hint=smoothstep(.44,.60,N(wp.xz*.55+wp.y*vec2(.9,1.3))+.55*smoothstep(.35,.75,D)+.30*smoothstep(26.,8.,dist));
-  float j=1.-smoothstep(.9,2.1,d/w*1.0-.25*(k.g*2.));fill=j*mix(.12,1.,hint)*smoothstep(150.,40.,dist)*.9;sub=0.;
+  float j=1.-smoothstep(.9,2.1,d/w*1.0-.25*(k.g*2.));fill=j*mix(.12+.55*uE,1.,hint)*smoothstep(150.,40.,dist)*.9;sub=0.;
   t*=mix(1.,.80+.30*k.g,.8);t-=.16*step(.80,k.b)*smoothstep(60.,20.,dist);}
 #elif K==4
  {vec2 g=vU*8.;float e=abs(fract(g.x)-.02),w=fwidth(g.x);fill=(1.-smoothstep(w*.6,w*1.6,e))*smoothstep(.45,.12,w)*.8;t*=.86;}
@@ -116,7 +116,7 @@ vec3 unoct(vec2 e){vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(n.y<0.)n.xz=(1.-
 // Lines sit at powers of two: as the surface recedes every second line thins out and dies, nothing slides and nothing cross-fades
 float hatch(float s,float v,float g,float c,float P,float sd){if(c<.015)return 0.;
  float l=log2(max(g*P,1e-6)),e=floor(l),fr=l-e,q=exp2(e);
- float wb=mix(N(vec2(s/(q*9.),v/(q*6.)+sd)),N(vec2(s/(q*18.),v/(q*12.)+sd)),fr)-.5;v+=wb*q*(1.+fr)*.75;
+ float wb=mix(N(vec2(s/(q*9.),v/(q*6.)+sd)),N(vec2(s/(q*18.),v/(q*12.)+sd)),fr)-.5;v+=wb*q*(1.+fr)*.6;
  float x=v/q,i=floor(x+.5),odd=mod(i,2.),am=odd>.5?1.-smoothstep(.12,.9,fr):1.;if(am<.02)return 0.;
  float id=H(vec2(i*q*3.17+sd,7.3)),a1=s/(q*34.)+id*9.,a2=s/(q*68.)+id*9.,u1=fract(a1),u2=fract(a2);
  float r1=H(vec2(floor(a1),id*91.)),r2=H(vec2(floor(a2),id*91.)),ed=.5-.42*smoothstep(.02,.30,c);
@@ -136,12 +136,12 @@ void main(){vec2 e=1./R;vec4 a0=texture2D(A,u),b0=texture2D(B,u);float K=floor(a
   vec3 m=dot(n,V)>-.10?normalize(n-V*(.10+dot(n,V))*1.05):n;float pl=dot(m,p-eye);vec3 rx=ray(u+vec2(e.x,0.)),ry=ray(u+vec2(0.,e.y)),dx=rx*(pl/dot(m,rx))-rd*(pl/dot(m,rd)),dy=ry*(pl/dot(m,ry))-rd*(pl/dot(m,rd));
   // where the strokes run: along the slope of a roof, slanted on a wall, across the ground like the cuts of a map
   vec3 a1,a2,a3;if(K>4.5&&K<5.5){vec3 tg=normalize(vec3(-n.z,0.,n.x)+1e-5);vec3 ds=cross(n,tg);a1=tg;a2=normalize(ds+tg*.55);a3=ds;}
-  else if(abs(n.y)<.5&&(K<1.5||K>1.5&&K<4.5||K>9.5)&&K>1.5){vec3 tg=normalize(vec3(-n.z,0.,n.x)+1e-5);a1=normalize(tg*.80-vec3(0.,.60,0.));a2=normalize(tg*.62+vec3(0.,.78,0.));a3=vec3(0.,1.,0.);}
+  else if(abs(n.y)<.5&&(K<1.5||K>1.5&&K<4.5||K>9.5)&&K>1.5){vec3 tg=normalize(vec3(-n.z,0.,n.x)+1e-5);a1=eng>.5?normalize(tg*.10+vec3(0.,1.,0.)):normalize(tg*.80-vec3(0.,.60,0.));a2=normalize(tg*.62+vec3(0.,.78,0.));a3=vec3(0.,1.,0.);}
   else if(K>5.5&&K<7.5){a1=normalize(vec3(.55,.75,.36));a2=normalize(vec3(-.62,.66,.42));a3=vec3(0.,1.,0.);}
   else{a1=normalize(vec3(.20,.62,.76));a2=normalize(vec3(.74,.50,.45));a3=normalize(vec3(-.55,.5,.67));}
-  #define ST(ax,cv,sd) hatch(dot(p,normalize(cross(n,ax)+1e-5)),dot(p,ax),length(vec2(dot(dx,ax),dot(dy,ax))),cv,pxw,sd)
-  float g1=ST(a1,mix(smoothstep(.20,.70,Dk)*.46,smoothstep(.05,.72,T)*.66,eng),1.),g2=ST(a2,mix(smoothstep(.52,.86,Dk)*.46,smoothstep(.46,.86,T)*.60,eng),5.),g3=ST(a3,mix(smoothstep(.80,1.,Dk)*.60,smoothstep(.78,1.,T)*.8,eng),9.);
-  float hatched=max(max(g1,g2),g3);if(eng<.5)hatched=max(hatched,smoothstep(.93,.99,Dk));else hatched=max(hatched,smoothstep(.90,1.,T));
+  #define ST(ax,cv,sd) hatch(dot(p,normalize(cross(n,ax)+1e-5)),dot(p,ax),length(vec2(dot(dx,ax),dot(dy,ax))),cv,pxw*mix(1.,.74,eng),sd)
+  float g1=ST(a1,mix(smoothstep(.20,.70,Dk)*.46,smoothstep(.03,.60,T)*.84,eng),1.),g2=ST(a2,mix(smoothstep(.52,.86,Dk)*.46,smoothstep(.38,.72,T)*.70,eng),5.),g3=ST(a3,mix(smoothstep(.80,1.,Dk)*.60,smoothstep(.62,.9,T)*.9,eng),9.);
+  float hatched=max(max(g1,g2),g3);if(eng<.5)hatched=max(hatched,smoothstep(.93,.99,Dk));else hatched=max(hatched,smoothstep(.60,.80,T));
   // pieces and depth around the point, on a ring as wide as the pen
   float press=.70+.60*N(p.xz*.9+p.y*1.3),rw=mix(2.1,.95,smoothstep(6.,130.,dist))*press*mix(.85,1.15,smoothstep(.2,.8,Dk)),cs=0.,ck=0.,cd=0.;
   float sz=b0.w*1920.*1.123/dist,leaf=K>5.5&&K<6.5?1.:0.,ndl=K>6.5&&K<7.5?1.:0.,gr=K>7.5&&K<8.5?1.:0.,thr=mix(1.5,.20,smoothstep(.25,.75,Dk));
@@ -155,12 +155,12 @@ void main(){vec2 e=1./R;vec4 a0=texture2D(A,u),b0=texture2D(B,u);float K=floor(a
   if(eng<.5){ink=max(hatched,a0.b);if(ndl+gr>.5)ink=a0.b;ink*=mix(1.,.42,far);ink=max(ink,line);}
   else{float cut=hatched*(1.-a0.b);if(ndl+gr>.5)cut=(1.-a0.b)*smoothstep(.04,.5,T)*mix(.75,1.,T);cut*=mix(1.,.55,far);
    // in the light a line is black, in the dark it is cut white
-   cut=mix(max(cut,line*(.22+.5*T)),cut*(1.-line),smoothstep(.34,.52,T));ink=1.-cut;}
+   cut=mix(max(cut,line*(.22+.5*T)),cut*(1.-line),smoothstep(.24,.42,T));ink=1.-cut;}
  }else{float h=V.y,cl=N(vec2(atan(V.x,V.z)*3.+t*.004,h*9.))*.6+N(vec2(atan(V.x,V.z)*8.,h*22.)+4.)*.4;vec2 co=vec2(atan(V.x,V.z),h)*60.;float g=60./(1920.*1.123);
-  if(eng<.5){float c=smoothstep(.52,.85,cl)*.16*smoothstep(.02,.16,h)+nt*.30;ink=hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.15,3.)*mix(.55,.8,nt);T=1.-c*.9;}
+  if(eng<.5){float c=smoothstep(.52,.85,cl)*.16*smoothstep(.02,.16,h)+nt*.30;ink=hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.15,3.)*mix(.5,.58,nt);T=1.-c*.9;}
   else{float c=mix(.62,.05+.34*smoothstep(.42,.02,h)+.16*smoothstep(.45,.75,cl),nt);ink=1.-hatch(co.x,co.y+.25*sin(co.x*.12),g,c,pxw*1.1,3.)*mix(.9,.62,nt);T=c*.5;}}
  // smoke wipes the strokes and leaves a few curls; snow is bare paper
- float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){vec2 sq=u*R*vec2(.017,.0085)+vec2(-t*.10,-t*.42);float cf=(N(sq)+.45*N(sq*2.1+7.))*5.5+u.x*R.x*.006,cv=abs(fract(cf)-.5),wd=fwidth(cf),curl=(1.-smoothstep(wd*.5,wd*1.5,cv))*sm*(1.-smoothstep(.6,1.,sm)*.35)*step(.42,N(sq*1.7+20.));if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.5;else ink=mix(ink,.80,sm*.9)-curl*.55;}
+ float sm=smoothstep(.05,.55,fx.a*fx.r);if(sm>.0){vec2 sq=u*R*vec2(.017,.0085)+vec2(-t*.10,-t*.42);float cf=(N(sq)+.45*N(sq*2.1+7.))*5.5+u.x*R.x*.006,cv=abs(fract(cf)-.5),wd=fwidth(cf),curl=(1.-smoothstep(wd*.5,wd*1.5,cv))*sm*(1.-smoothstep(.6,1.,sm)*.35)*step(.42,N(sq*1.7+20.));if(eng<.5)ink=mix(ink,0.,sm*.9)+curl*.30;else ink=mix(ink,.80,sm*.9)-curl*.35;}
  float fl=smoothstep(.12,.5,fx.g);ink*=1.-fl;ink=clamp(ink,0.,1.);
  vec2 P=u*R;vec3 c;float gn=N(P*.35)*.5+N(P*.9)*.5;
  if(eng<.5){vec3 paper=vec3(.945,.915,.862)*(.955+.045*N(P*.012)+.035*(gn-.5));float ws=smoothstep(.22,.95,1.-T)*(1.-fl)*(1.-sm*.7);paper*=mix(vec3(1.),vec3(.70,.655,.60),ws*.62);paper=mix(paper,paper*vec3(1.06,.86,.55),smoothstep(.05,.7,warm)*nt*(1.-ws*.6));c=mix(paper,vec3(.085,.074,.070),ink*(.90+.10*gn));}
