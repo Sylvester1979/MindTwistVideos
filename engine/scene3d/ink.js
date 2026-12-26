@@ -135,11 +135,13 @@ void main(){vec2 e=1./R;vec4 a0=TX(A,u),b0=TX(B,u);float K=floor(a0.a*255./16.+.
   T*=mix(.38,1.,ao);fog=1.-exp(-dist*hz);float far=1.-exp(-dist/210.);far=max(far,fog);T=mix(T,mix(1.,.10,eng),far*mix(.50,.72,eng));
   T=mix(T,max(T*mix(.80,(K<1.5||K>5.5?.60:.78),smoothstep(16.,90.,dist)),warm),eng*nt);float Dk=1.-T;
   // metres per pixel on the plane of this surface, exact, so spacing holds on slanted walls and rolling ground
+  if(K<1.5)n=normalize(mix(n,vec3(0.,1.,0.),.85*smoothstep(.80,.96,n.y)*smoothstep(75.,35.,dist)));
   vec3 m=dot(n,V)>-.10?normalize(n-V*(.10+dot(n,V))*1.05):n;float pl=dot(m,p-eye);vec3 rx=ray(u+vec2(e.x,0.)),ry=ray(u+vec2(0.,e.y)),dx=rx*(pl/dot(m,rx))-rd*(pl/dot(m,rd)),dy=ry*(pl/dot(m,ry))-rd*(pl/dot(m,rd));
   // where the strokes run: along the slope of a roof, slanted on a wall, across the ground like the cuts of a map
   vec3 a1,a2,a3;if(K>4.5&&K<5.5){vec3 tg=normalize(vec3(-n.z,0.,n.x)+1e-5);vec3 ds=cross(n,tg);a1=tg;a2=normalize(ds+tg*.55);a3=ds;}
   else if(abs(n.y)<.5&&(K<1.5||K>1.5&&K<4.5||K>9.5)&&K>1.5){vec3 tg=normalize(vec3(-n.z,0.,n.x)+1e-5);a1=eng>.5?normalize(tg*.10+vec3(0.,1.,0.)):normalize(tg*.80-vec3(0.,.60,0.));a2=normalize(tg*.62+vec3(0.,.78,0.));a3=vec3(0.,1.,0.);}
   else if(K>5.5&&K<7.5){a1=normalize(vec3(.55,.75,.36));a2=normalize(vec3(-.62,.66,.42));a3=vec3(0.,1.,0.);}
+  else if(K<1.5){a1=normalize(vec3(.20,.20,.96));a2=normalize(vec3(.80,.18,.56));a3=normalize(vec3(-.64,.18,.74));}
   else{a1=normalize(vec3(.20,.62,.76));a2=normalize(vec3(.74,.50,.45));a3=normalize(vec3(-.55,.5,.67));}
   #define ST(ax,cv,sd) hatch(dot(p,normalize(cross(n,ax)+1e-5)),dot(p,ax),length(vec2(dot(dx,ax),dot(dy,ax))),cv,pxw*mix(1.,.74,eng),sd)
   float g1=ST(a1,mix(smoothstep(.20,.70,Dk)*.46,smoothstep(.03,.60,T)*.84,eng),1.),g2=ST(a2,mix(smoothstep(.52,.86,Dk)*.46,smoothstep(.38,.72,T)*.70,eng),5.),g3=ST(a3,mix(smoothstep(.80,1.,Dk)*.60,smoothstep(.62,.9,T)*.9,eng),9.);
