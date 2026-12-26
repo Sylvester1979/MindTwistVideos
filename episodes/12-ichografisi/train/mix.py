@@ -46,13 +46,13 @@ k = curve([(0, 0)] + [p for a, b in (('05', '07'), ('14', '15'), ('16', '17')) f
 speech = nar + tape; act = talking(speech, .45); music = make_room(music, act, low=-2, mid=-7, high=-3, gain=0)
 bt = load(D + '/btn.mp3'); vref = active_rms(speech[np.abs(speech) > 1e-4])
 def press(src, t, rel): x = bt[int((src - .06) * SR):int((src + .85) * SR)].copy(); f = int(.12 * SR); x[-f:] *= np.linspace(1, 0, f); o = onset(x); return place(x, t - o, [(t - o, 0), (t - o + len(x) / SR - .01, 0)], rel, vref, n)
-def hall(rt=4.6, sec=4.0, pre=.018):                     # the echo of a large dark room: noise that dies away, the highs first; left and right differ
+def hall(rt=6.5, sec=4.5, pre=.018):                     # the echo of a large dark room: noise that dies away, the highs first; left and right differ
     g = np.random.default_rng(12); m = int(sec * SR); t = np.arange(m) / SR; F = np.fft.rfftfreq(m, 1 / SR); o = np.zeros((m, 2))
     for c in range(2):
         for lo, hi, r in ((110, 500, 1.), (500, 2000, .85), (2000, 5000, .55), (5000, 11000, .30)): x = np.fft.rfft(g.normal(0, 1, m)); x *= (1 / (1 + (lo / np.maximum(F, 1)) ** 8) / (1 + (F / hi) ** 8)); o[:, c] += np.fft.irfft(x, m) * 10 ** (-3 * t / (rt * r)) * {110: 1., 500: .8, 2000: .5, 5000: .25}[lo]
     o *= (1 - np.exp(-t / .012))[:, None]; o = np.vstack([np.zeros((int(pre * SR), 2)), o]); return o / np.sqrt((o ** 2).sum(0))
 c0 = round(tcut * SR); dry = music[c0 - int(1.6 * SR):c0]; dry = dry * np.linspace(.25, 1, len(dry))[:, None]; IR = hall(); k = len(dry) + len(IR); wet = np.fft.irfft(np.fft.rfft(dry, k, axis=0) * np.fft.rfft(IR, k, axis=0), k, axis=0)[len(dry):]; wet = wet * np.clip(1 - np.arange(len(wet)) / len(wet), 0, 1)[:, None] ** .25
-TAIL = 0.                                               # dB: the echo begins as loud as the music was just before the cut, so that the ear hears the stop and then the room
+TAIL = 2.                                               # dB: the echo begins as loud as the music was just before the cut, so that the ear hears the stop and then the room
 wet = wet * db(TAIL) * rms(music[c0 - int(.4 * SR):c0]) / rms(wet[:int(.25 * SR)]); music[c0:c0 + len(wet)] += wet.astype(np.float32)
 fx = press(8.19, tcut + .30, -13) + press(8.19, A['26'] + 1.75, -20) + press(8.19, off + .02, -13)      # the machine is switched off: after the cut, when Lehmus stops it, and at the very end
 out = wide(speech + pub + hiss) + music + wide(fx); master(out, OUT)
