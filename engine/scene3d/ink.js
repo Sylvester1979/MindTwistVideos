@@ -85,7 +85,7 @@ void main(){vec3 n=normalize(wn),h=normalize(hn);float own=vI.z,fill=0.,sub=vI.x
 #elif K==4
  {vec2 g=vU*8.;float e=abs(fract(g.x)-.02),w=fwidth(g.x);fill=(1.-smoothstep(w*.6,w*1.6,e))*smoothstep(.45,.12,w)*.8;t*=.86;}
 #elif K==5
- t*=.86+.26*vI.x;if(!gl_FrontFacing)t=0.;
+ t*=mix(.97,.86+.26*vI.x,smoothstep(.45,.95,t));if(!gl_FrontFacing)t=0.;
 #elif K==7
  {float D=clamp(1.-t,0.,1.);fill=step(vI.y,.10+D*1.05)*.92;}
 #elif K==8
