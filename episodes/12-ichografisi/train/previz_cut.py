@@ -68,7 +68,7 @@ for s, (f0, NF) in zip(SHOTS, T):
         a = np.array(a, np.float32)
         for u_, v_, tp, who, q, a_, b_, t_ in SP:
             if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, round(24 * min(1, max(0, t - a_) / (b_ - a_) * 1.08)) if tp else 0, t_ + a_, t_ + b_), k)
-        if s[0] == '31' and (k := float(st(.55, .85, t) * (1 - st(7.95, 8.3, t)))) > 0: a = words.lay(a, number(CNT[f]), k)
+        if s[0] in ('31', '32') and (k := float(st(.55, .85, t)) if s[0] == '31' else float(1 - st(.9, 1.2, t))) > 0: a = words.lay(a, number(CNT[f + (251 if s[0] == '32' else 0)]), k)      # the 23.000 stays up into 32: it is the number that counts
         if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'), top)
         for hd, nm, t0, t1, way in TAGS.get(s[0], ()):
