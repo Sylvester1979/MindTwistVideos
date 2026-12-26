@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><title>Χωριό από ψηλά</title>
+<meta name="claude:search" content="Ζωντανή σκηνή 3D στον browser: τρία πέτρινα σπίτια σε ορεινό χωριό και κάμερα που πετά σαν drone. Ο θεατής αλλάζει ώρα, καιρό και όψη (φυσική ή μελάνι σε χαρτί), γυρίζει ο ίδιος την κάμερα και γράφει βίντεο MP4 με την κάρτα γραφικών του. Three.js, WebGL, drone flythrough, village scene, video export test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#29323d;--deep:#1d242d;--ink:#f3f1ec;--soft:#b9c2cc;--tile:#e57a50}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,"Segoe UI",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,440px);justify-content:center;gap:clamp(20px,4vw,64px);min-height:100%;padding:20px max(16px,3vw);align-items:center}
+#stage{position:relative;height:min(calc(100vh - 40px),980px);aspect-ratio:9/16;background:var(--deep);border-radius:10px;overflow:hidden}
+canvas,#clip{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#clip{background:#000;z-index:2}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--soft)}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}p{margin:0 0 18px;color:var(--soft);max-width:42ch}
+fieldset{border:0;padding:0;margin:0 0 16px}legend,label.l{font-weight:600;padding:0;margin-bottom:6px;display:flex;justify-content:space-between;width:100%}
+.seg{display:flex;gap:4px;background:var(--deep);border-radius:8px;padding:4px}.seg label{flex:1;text-align:center;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.seg span{display:grid;place-items:center;min-height:40px;border-radius:6px;padding:0 6px}
+.seg input:checked+span{background:var(--ink);color:#1d242d;font-weight:600}.seg input:focus-visible+span,button:focus-visible,input:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+input[type=range]{width:100%;height:32px;accent-color:var(--tile);margin:0}
+button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:8px;padding:0 18px;cursor:pointer;background:var(--deep);color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+#rec{background:var(--tile);color:#1d1512;font-weight:800;width:100%;font-size:18px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:12px;color:var(--soft)}.check input{width:20px;height:20px;accent-color:var(--tile);flex:none}
+#bar{height:6px;background:var(--deep);border-radius:3px;margin:10px 0;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--tile)}
+#out{min-height:3em;margin:0 0 10px;color:var(--ink);white-space:pre-line}.row{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);align-items:start}#stage{height:auto;width:min(100%,56vh);margin:auto}}
+</style></head><body>
+<main>
+<div id="stage"><canvas id="c" width="1080" height="1920" aria-label="Χωριό με τρία σπίτια από ψηλά"></canvas><div id="wait">Χτίζω το χωριό…</div></div>
+<section>
+<h1>Χωριό από ψηλά</h1>
+<p>Η σκηνή παίζει ζωντανά στην κάρτα γραφικών σου. Σύρε πάνω στην εικόνα για να γυρίσεις εσύ την κάμερα.</p>
+<fieldset><legend>Όψη</legend><div class="seg" id="look"><label><input type="radio" name="look" id="look0" value="0" checked><span>Φυσική</span></label><label><input type="radio" name="look" id="look1" value="1"><span>Μελάνι</span></label></div></fieldset>
+<fieldset><legend>Καιρός</legend><div class="seg" id="wx"><label><input type="radio" name="wx" id="wx0" value="0" checked><span>Καθαρός</span></label><label><input type="radio" name="wx" id="wx1" value="1"><span>Ομίχλη</span></label><label><input type="radio" name="wx" id="wx2" value="2"><span>Χιόνι</span></label></div></fieldset>
+<fieldset><label class="l" for="hour"><span>Ώρα</span><output id="hourv">17:00</output></label><input type="range" id="hour" min="5" max="22" step="0.1" value="17"></fieldset>
+<fieldset><label class="l" for="tl"><span>Πτήση</span><output id="tlv">0,0″</output></label><input type="range" id="tl" min="0" max="12" step="0.01" value="0"></fieldset>
+<div class="row" style="margin-bottom:16px"><button id="play">Παύση</button><button id="free">Δική μου κάμερα</button></div>
+<label class="check"><input type="checkbox" id="mb" checked>Θόλωμα κίνησης, όπως σε αληθινή κάμερα (8 δείγματα ανά καρέ, πιο αργό)</label>
+<button id="rec">Γράψε βίντεο 12″</button>
+<div id="bar"><i></i></div><div id="out" role="status"></div>
+<div class="row"><button id="save" hidden>Αποθήκευση βίντεο</button><button id="back" hidden>Πίσω στη σκηνή</button><button id="copy" hidden>Αντιγραφή μετρήσεων</button></div>
+</section></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs"}}</script>
+<script type="module" src="app.js"></script></body></html>
