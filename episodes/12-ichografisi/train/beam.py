@@ -17,9 +17,9 @@ def lin(q): return (np.clip(q, 0, 255) / 255) ** 2.2
 def back(q): return np.clip(q, 0, 1) ** (1 / 2.2) * 255
 _R = np.random.default_rng(11); _M = np.float32(_R.uniform((.35, .9, .80), (4.2, 2.88, 1.75), (2600, 3))); _Q = _R.uniform(0, 6.28, (2600, 6)).astype(np.float32); _B = _R.random(2600).astype(np.float32) ** 3
 def motes(img, z, cam, t, amount=1.):
-    H, W = z.shape; o, r, u, f, k = cam[:3], cam[3:6], cam[6:9], cam[9:12], cam[12]; w = np.float32((.31, .23, .19)); p = _M + .05 * np.sin(_Q[:, :3] + w * t) + .015 * np.sin(_Q[:, 3:] + 2.3 * w * t) - np.float32((0, 0, .006)) * t; q = p - o; d = q @ f; ok = d > .35; p, q, d, b = p[ok], q[ok], d[ok], _B[ok]; x, y = W / 2 + q @ r / d * k, H / 2 - q @ u / d * k; ok = (x > 4) & (y > 4) & (x < W - 5) & (y < H - 5); p, d, b, x, y = p[ok], d[ok], b[ok], x[ok], y[ok]; X, Y = x.astype(int), y.astype(int); s = sun(p[:, 0], p[:, 1], p[:, 2]) * (d < z[Y, X]) * (.25 + b) * amount; ok = s > .02; acc = np.zeros((H, W), np.float32); rad = np.clip(.0011 * k / d[ok], .7, 1.6)
-    for j in range(-3, 4):
-        for i in range(-3, 4): g = np.exp(-((X[ok] + i + .5 - x[ok]) ** 2 + (Y[ok] + j + .5 - y[ok]) ** 2) / rad ** 2); np.add.at(acc, (Y[ok] + j, X[ok] + i), s[ok] * g)
+    H, W = z.shape; o, r, u, f, k = cam[:3], cam[3:6], cam[6:9], cam[9:12], cam[12]; w = np.float32((.31, .23, .19)); p = _M + .05 * np.sin(_Q[:, :3] + w * t) + .015 * np.sin(_Q[:, 3:] + 2.3 * w * t) - np.float32((0, 0, .006)) * t; q = p - o; d = q @ f; ok = d > .35; p, q, d, b = p[ok], q[ok], d[ok], _B[ok]; x, y = W / 2 + q @ r / d * k, H / 2 - q @ u / d * k; ok = (x > 6) & (y > 6) & (x < W - 7) & (y < H - 7); p, d, b, x, y = p[ok], d[ok], b[ok], x[ok], y[ok]; X, Y = x.astype(int), y.astype(int); s = sun(p[:, 0], p[:, 1], p[:, 2]) * (d < z[Y, X]) * (.25 + b) * amount; ok = s > .02; acc = np.zeros((H, W), np.float32); u_ = max(1., W / 720); rad = np.clip(.0011 * k / d[ok], .7 * u_, 1.6 * u_); n_ = int(np.ceil(3 * u_))      # as large in the picture at every size
+    for j in range(-n_, n_ + 1):
+        for i in range(-n_, n_ + 1): g = np.exp(-((X[ok] + i + .5 - x[ok]) ** 2 + (Y[ok] + j + .5 - y[ok]) ** 2) / rad ** 2); np.add.at(acc, (Y[ok] + j, X[ok] + i), s[ok] * g)
     return back(lin(img) + acc[..., None] * np.float32((1., .82, .58)) * .55)
 def _tile(n=512):
     g = np.random.default_rng(3); F = np.fft.fft2(g.normal(size=(n, n))); k = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None]) * n; q = np.real(np.fft.ifft2(F / np.maximum(k, 3) ** 1.7 * (k > 0))); return ((q - q.mean()) / q.std()).astype(np.float32)
