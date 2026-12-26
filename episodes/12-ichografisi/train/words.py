@@ -58,6 +58,7 @@ def tape(img, lines, said=1., wave=None, who='ΧΙΤΛΕΡ', k=1., x=96, y=1480,
 NUM = {'τριανταπέντε χιλιάδες': '35.000', 'δέκα χιλιάδες': '10.000', 'γύρω στις εικοσιτρείς': 'γύρω στις 23.000', 'εβδομηνταπέντε χρονών': '75 χρονών', 'Έντεκα λεπτά': '11 λεπτά'}      # numbers are written with digits, the voice says them in words
 def phrases(t, size=54, it=False, width=820):           # a spoken text -> pieces of one or two lines that end where the voice breathes
     for a, b in NUM.items(): t = t.replace(a, b)
+    if t.startswith('Στην πραγματικότητα,'): return ['Στην πραγματικότητα,', t[21:]]      # the number must not be read before the tanks have gone
     w, f, n = t.split(), font(size, 470, it), len(t.split()); best = [(0, [])] + [(1e9, None)] * n
     for j in range(1, n + 1):
         for i in range(j):

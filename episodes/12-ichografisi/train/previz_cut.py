@@ -52,7 +52,7 @@ for s, (f0, NF) in zip(SHOTS, T):
     elif s[1] in ('men', 'empty', 'gone', 'gear'):
         for q in os.listdir(d):
             if q[0] == 'k' and q.endswith('.png'): cv2.cvtColor(cv2.imread(f'{d}/{q}'), cv2.COLOR_BGR2RGB).tofile(f'{d}/{q[:-4]}.rgb')
-        cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE, env=dict(os.environ, DEPTH='1'))
+        FO = np.fromfile(d + '/focus.f32', np.float32); cam = np.fromfile(d + '/cam.f32', np.float32).reshape(NF, 13); p = subprocess.Popen([WARP, d, str(w), str(h), str(STEP), str(NF), d + '/focus.f32', '.012' if s[1] != 'gear' else '.005'], stdout=subprocess.PIPE, env=dict(os.environ, DEPTH='1'))
     elif s[1] == 'sand': p = sand(s[0])
     if s[0] in WALL: SG = words.mask(WALL[s[0]][0], WALL[s[0]][7].get('it'))
     LB = words.plate(lambda i: words.label(i), W, HH) if s[0] == '02' else None
@@ -61,7 +61,7 @@ for s, (f0, NF) in zip(SHOTS, T):
         if END or s[1] == 'sand': a = np.frombuffer(p.stdout.read(W * HH * 3), np.uint8).reshape(HH, W, 3)
         elif p:
             a = np.frombuffer(p.stdout.read(w * h * 3), np.uint8).reshape(h, w, 3); z = np.frombuffer(p.stdout.read(w * h * 4), np.float32).reshape(h, w); a = cv2.resize(a, (W, HH), interpolation=cv2.INTER_CUBIC).astype(np.float32); c_ = cam[f].copy(); c_[12] *= W / w; z = cv2.resize(z, (W, HH), interpolation=cv2.INTER_NEAREST) if s[0] in HAZE or s[0] in STEAM or s[0] in WALL else None
-            if s[0] in WALL: _, wl, *pos, t0, t1, o_ = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.write(a, z, c_, SG, wl, *pos, .92 * k, o_.get('ink'), o_.get('glow', 1.)) if k > 0 else a
+            if s[0] in WALL: _, wl, *pos, t0, t1, o_ = WALL[s[0]]; k = float(st(t0, t0 + .5, t) * (1 - st(t1 - .5, t1, t))); a = beam.write(a, z, c_, SG, wl, *pos, .92 * k, o_.get('ink'), o_.get('glow', 1.), FO[min(f, len(FO) - 1)], .012 if s[1] != 'gear' else .005) if k > 0 else a
             if s[0] in HAZE: q = HAZE[s[0]]; q = q[0] + (q[1] - q[0]) * u; a = beam.haze(a, z, c_, t, q, n=28, q=4); a = beam.motes(a, z, c_, t, min(1, 1.6 * q))
             for i in STEAM.get(s[0], ()): a = beam.steam(a, z, c_, t + 3, CUPS[i], .65, seed=i)
         else: a = np.zeros((HH, W, 3))
