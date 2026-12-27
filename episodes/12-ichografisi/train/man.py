@@ -26,6 +26,12 @@ def smooth(V, P, d, lam):                                               # implic
     M = sp.diags(1 / S.diagonal())
     for k in range(V.shape[1]): X[i, k] = cg(S, R[:, k], x0=V[i, k], rtol=1e-6, maxiter=3000, M=M)[0]
     return X
+def creases(V, X, F, P, d, lam):                                        # the folds and the lapel of the model at rest, turned with the clay and laid back on the smoothed part
+    U = smooth(V, P, d, lam); D = V - U; i = np.where(lam > 1e-3)[0]
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); M = np.zeros((len(V), 3, 3)); a, b = U[e[:, 1]] - U[e[:, 0]], X[e[:, 1]] - X[e[:, 0]]; np.add.at(M, e[:, 0], b[:, :, None] * a[:, None, :])
+    nu, nx = normals(U, F), normals(X, F); s = np.abs(np.trace(M, axis1=1, axis2=2))[:, None, None] + 1e-9; M = M + s * nx[:, :, None] * nu[:, None, :]
+    for _ in range(3): M = .5 * M + .5 * (P @ M.reshape(len(V), 9)).reshape(-1, 3, 3)
+    u, _, vt = np.linalg.svd(M[i]); g = np.sign(np.linalg.det(u @ vt)); u[:, :, 2] *= g[:, None]; R = u @ vt; O = np.zeros_like(V); O[i] = np.einsum('nij,nj->ni', R, D[i]); l = np.linalg.norm(O, axis=1, keepdims=True); print('creases mm', np.percentile(l[i] * 1000, (50, 90, 99, 100)).round(1)); return O * np.minimum(1, .016 / np.maximum(l, 1e-9))
 def fair(V, P, d, m): lam = np.where(m, 1e7, 0.); return smooth(V, P, d, lam)     # membrane across a region
 def normals(V, F):
     n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros_like(V); [np.add.at(N, F[:, i], n) for i in range(3)]; return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
@@ -244,7 +250,8 @@ def figure(kind, p, size=(1, 1, 1), flip=False, who=None):
     D, H = pose(p, Jt); X = skin(V, W, D, H, Jt)
     e = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0); q = np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1) / np.maximum(np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1), 1e-4); q = np.maximum(q, 1 / np.maximum(q, .2)); sr = np.zeros(len(V)); np.maximum.at(sr, e[:, 0], q); np.maximum.at(sr, e[:, 1], q); sr = st(1.12, 1.7, sr) * (lab == 0) * (V[:, 2] > .66)
     for _ in range(14): sr = .5 * sr + .5 * (P @ sr)
-    X = smooth(X, P, dg, 140 * np.where(sr > .03, sr, 0)); B = Bind(V[ti], tf, X[ti]); add = lambda n, m, q: L.append((n, m, q[0], q[1])); both = lambda n, m, P_, h, **a: (add(n + 'L', m, B.patch(P_, h, **a)), add(n + 'R', m, B.patch(mirror(P_), h, **a)))
+    lm = 140 * np.where(sr > .03, sr, 0); X = smooth(X, P, dg, lm)
+    ck_ = skin(np.array([(-.040, 0, 1.125)]), np.eye(len(BONES))[[IX['chest']]] * .75 + np.eye(len(BONES))[[IX['neck']]] * .25, D, H, Jt)[0]; X = X + creases(V, X, F, P, dg, lm) * (st(.10, .16, np.linalg.norm(X - ck_, axis=1)) * (lab != 2) * (1 - st(.15, .6, a_('fore') + a_('hand'))))[:, None]; B = Bind(V[ti], tf, X[ti]); add = lambda n, m, q: L.append((n, m, q[0], q[1])); both = lambda n, m, P_, h, **a: (add(n + 'L', m, B.patch(P_, h, **a)), add(n + 'R', m, B.patch(mirror(P_), h, **a)))
     cw = np.zeros((1, len(BONES))); cw[0, IX['chest']] = .75; cw[0, IX['neck']] = .25; band = lambda q: (skin(q[0], np.repeat(cw, len(q[0]), 0), D, H, Jt), q[1])
     if uni:
         add('front', 'cloth', B.patch([(-.020, .70), (.012, .70), (.012, 1.120), (-.020, 1.120)], .0035)); [add('b', 'metal', B.button(-.004, z_, h=.006)) for z_ in np.linspace(1.095, .755, 5)]
