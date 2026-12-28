@@ -1,7 +1,7 @@
 """ep12 thumbnail sketches from the film's own 3D frames, layout of the channel (cream serif capitals, small red line)."""
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-S=__import__("sys").argv[1]+"/"
+S=__import__("sys").argv[1]+"/"; W,H=1080,1920; CREAM=np.array([212,234,244],np.float32); RED=np.array([48,56,240],np.float32)
 def word(t,size,tr):
     f=ImageFont.truetype('/home/user/ep12/fonts/EBGaramond.ttf',size); f.set_variation_by_axes([800]); im=Image.new('L',(int(sum(f.getlength(c)+tr for c in t)+size),int(size*1.7)),0); d=ImageDraw.Draw(im); x=size/2
     for c in t: d.text((x,size*.25),c,font=f,fill=255); x+=f.getlength(c)+tr
