@@ -25,7 +25,8 @@ def put(img,L):                            # (text, width or size, colour, big, 
 T=[put(shot('03/k0165',655,835,1.28,(810,620,120),.55),[('ΔΕΝ ΗΞΕΡΕ',860,CREAM,1,110),('ότι τον',118,RED,0,236),('ΗΧΟΓΡΑΦΟΥΝ',980,CREAM,1,372)]),
    put(shot('v113',596,858,1.12,(640,690,210),.62),[('«ΒΛΕΠΕΤΕ',800,CREAM,1,100),('ΦΑΝΤΑΣΜΑΤΑ»',980,RED,1,275)]),
    put(shot('06/k0239',562,1000,1.05,(620,720,300),.60),[('Η ΚΡΥΦΗ',640,CREAM,1,1330),('ΗΧΟΓΡΑΦΗΣΗ',980,RED,1,1520)])]
-for n,t in zip('ABC',T): cv2.imwrite(S+f'thumb/ep12_thumb_{n}.jpg',t,[1,95])
+T.append(put(shot('03/k0165',655,835,1.28,(810,620,120),.55),[('Η ΚΑΝΟΝΙΚΗ',900,CREAM,1,100),('φωνή του',128,RED,0,232),('ΧΙΤΛΕΡ',760,CREAM,1,376)]))      # after the user's title
+for n,t in zip('ABCD',T): cv2.imwrite(S+f'thumb/ep12_thumb_{n}.jpg',t,[1,95])
 s=[cv2.resize(t,(630,1120),interpolation=3) for t in T]; p=np.full((1120,200,3),24,np.uint8)
 for i,t in enumerate(T): p[40+i*350:40+i*350+320,10:190]=cv2.resize(t,(180,320),interpolation=3)
 g=np.full((1120,14,3),24,np.uint8); cv2.imwrite(S+'thumb/ep12_thumb_idees.jpg',np.hstack([s[0],g,s[1],g,s[2],p]),[1,92])
