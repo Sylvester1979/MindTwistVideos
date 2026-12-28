@@ -13,9 +13,10 @@ class NP:                                                # numpy for sound.speak
     def __getattr__(self, a): return box if a == 'convolve' else getattr(np, a)
 def talking(x, gap): sound.np = NP(); r = sound.speaking(x, gap); sound.np = np; return r
 D, OUT = sys.argv[1:3]; n = round(TOTAL / FPS * SR); AT = {s[0]: a / FPS for s, (a, _) in zip(SHOTS, T)}; END = {s[0]: (a + k) / FPS for s, (a, k) in zip(SHOTS, T)}
-AF = dict(b='highpass=f=95,lowpass=f=7200,afftdn=nr=8:nf=-38,equalizer=f=260:t=q:w=1:g=-2,equalizer=f=2600:t=q:w=1.1:g=3.5,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=180:makeup=3', sport='highpass=f=110,lowpass=f=6500,equalizer=f=2400:t=q:w=1:g=1.5',
+AF = dict(b='highpass=f=95,lowpass=f=7200,afftdn=nr=8:nf=-38,equalizer=f=260:t=q:w=1:g=-2,equalizer=f=2600:t=q:w=1.1:g=3.5,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=180:makeup=3', sport='highpass=f=90,equalizer=f=320:t=q:w=.7:g=8,equalizer=f=720:t=q:w=2:g=-3,equalizer=f=1380:t=q:w=1.2:g=-4,equalizer=f=2650:t=q:w=.8:g=-9,equalizer=f=4000:t=q:w=1:g=-5,lowpass=f=4200,acrossover=split=1500:order=4th[l][h];'
+                '[h]acompressor=threshold=-30dB:ratio=4:attack=2:release=90[k];[l][k]amix=inputs=2:normalize=0,acompressor=threshold=-24dB:ratio=3:attack=4:release=140:knee=6',      # the shout of the first seconds hurt the ears and would send people away (user, 28/12): body instead of edge, the highs held down when he screams, no louder than the narrator
           narr='highpass=f=65,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3300:t=q:w=1:g=-1.5,equalizer=f=7200:t=q:w=1.2:g=-3,acompressor=threshold=-20dB:ratio=2:attack=12:release=160')
-V, B, P = load(D + '/voice.wav', AF['narr']), load(D + '/tape_b.mp3', AF['b']), load(D + '/sport_clip.wav', AF['sport']); LEV = dict(b=-17.5, sport=-15.5, narr=-17.5)
+V, B, P = load(D + '/voice.wav', AF['narr']), load(D + '/tape_b.mp3', AF['b']), load(D + '/sport_clip.wav', AF['sport']); LEV = dict(b=-17.5, sport=-16.0, narr=-17.5)
 def lay(dst, src, a, b, at, lev, fi=.015, fo=.03, gain=None):
     x = src[int(a * SR):int(b * SR)].copy(); x *= gain or db(lev) / active_rms(x); k = int(fi * SR); x[:k] *= np.linspace(0, 1, k); k = int(fo * SR); x[len(x) - k:] *= np.linspace(1, 0, k); i = round(at * SR); m = min(len(x), n - i); dst[i:i + m] += x[:m]
 nar, tape, pub = (np.zeros(n, np.float32) for _ in range(3)); gv = db(LEV['narr']) / active_rms(np.concatenate([V[int(r[2] * SR):int((r[2] + r[1] - r[0]) * SR)] for q in SAID.values() for r in q]))      # one gain for the whole voice: its own dynamics stay
@@ -26,6 +27,7 @@ for s, (src, a, b, _, _) in TAPE.items():
     if s == '06': continue                                  # 05 and 06 are one uncut piece of the tape
     if s == '05': b = TAPE['06'][2]
     lay(*((tape, B, a, b) if src == 'b' else (pub, P, a - 1700, b - 1700)), AT[s], LEV[src], .012 if s == '01' else .02, .002 if s == '19' else .03)
+pub *= db(curve([(0, 0), (4.5, 0), (5.1, -2.5), (n / SR, -2.5)], n)).astype(np.float32)      # his last word and the crowd are the loudest: they stop at the narrator's level
 b = B[int(345 * SR):int(1000 * SR)]; w = int(.9 * SR); r = np.array([rms(b[i:i + w]) for i in range(0, len(b) - w, SR // 5)]); idx = []      # the tape's own hiss, from its quietest moments
 for i in np.argsort(r):
     if all(abs(i - j) > 5 for j in idx): idx.append(i)
