@@ -20,6 +20,7 @@ def put(img,L):                            # (text, width or size, colour, big, 
     for t,w,c,big,y in L:
         a=fit(t,w) if big else word(t,w,3); x=(W-a.shape[1])//2; P.append((a,x,y,c)); sh[y+7:y+7+a.shape[0],x+5:x+5+a.shape[1]]=np.maximum(sh[y+7:y+7+a.shape[0],x+5:x+5+a.shape[1]],a)
     img=img*(1-np.clip(.6*cv2.GaussianBlur(sh,(0,0),24)+.6*cv2.GaussianBlur(sh,(0,0),6),0,.88))[...,None]
+    b=max(y+a.shape[0] for a,_,y,_ in P)+30; m=np.clip((b-np.mgrid[0:H,0:W][0])/60,0,1)*(min(y for *_,y,_ in P)<600); l=img.mean(2); img=img*(1-m*np.clip((l-70)/90,0,1)*.62)[...,None]      # a lit lamp behind a letter eats it
     for a,x,y,c in P: q=img[y:y+a.shape[0],x:x+a.shape[1]]; q[:]=q*(1-a[...,None])+c*a[...,None]; print('  ',x,y,a.shape)
     return np.uint8(np.clip(img,0,255))
 T=[put(shot('03/k0165',655,835,1.28,(810,620,120),.55),[('ΔΕΝ ΗΞΕΡΕ',860,CREAM,1,110),('ότι τον',118,RED,0,236),('ΗΧΟΓΡΑΦΟΥΝ',980,CREAM,1,372)]),
@@ -28,5 +29,5 @@ T=[put(shot('03/k0165',655,835,1.28,(810,620,120),.55),[('ΔΕΝ ΗΞΕΡΕ',860
 T.append(put(shot('03/k0165',655,835,1.28,(810,620,120),.55),[('Η ΚΑΝΟΝΙΚΗ',900,CREAM,1,100),('φωνή του',128,RED,0,232),('ΧΙΤΛΕΡ',760,CREAM,1,376)]))      # after the user's title
 for n,t in zip('ABCD',T): cv2.imwrite(S+f'thumb/ep12_thumb_{n}.jpg',t,[1,95])
 s=[cv2.resize(t,(630,1120),interpolation=3) for t in T]; p=np.full((1120,200,3),24,np.uint8)
-for i,t in enumerate(T): p[40+i*350:40+i*350+320,10:190]=cv2.resize(t,(180,320),interpolation=3)
+for i,t in enumerate(T[:3]): p[40+i*350:40+i*350+320,10:190]=cv2.resize(t,(180,320),interpolation=3)
 g=np.full((1120,14,3),24,np.uint8); cv2.imwrite(S+'thumb/ep12_thumb_idees.jpg',np.hstack([s[0],g,s[1],g,s[2],p]),[1,92])
