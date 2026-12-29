@@ -27,7 +27,7 @@ def balance(t, f, width):                                # one line, or two of n
     w = t.split(); C = [([' '.join(w[:i]), ' '.join(w[i:])], seam(w[i - 1], w[i])) for i in range(1, len(w))]; C = [(m + bad, q) for q, bad in C if (m := max(f.getlength(z) for z in q)) <= width]
     if not C: raise ValueError('too long for two lines, split the phrase: ' + t)
     return min(C)[1]
-BOLD = set('Μάνερχαϊμ Κάιτελ Φινλανδία Ελλάδα ηχογραφούν Τορ Ντάμεν Κάλε Λέχμους Μπερντ Βέγκνερ κρυφά ράφι ψεύτικη κόβεται ποτέ τίποτα κανείς συντριβεί πουθενά έτοιμος χιλιάδες τανκς λεπτά χρονών Τρελαθήκατε καλοκαιρία συμφορά τρελός φαντάσματα ίδια πιστέψει γιορτή ευχές αντίλαλο'.split()); NEAR = set('χιλιάδες τανκς λεπτά χρονών'.split())      # NEAR: only beside a number
+BOLD = set('Μάνερχαϊμ Κάιτελ Φινλανδία Ελλάδα ηχογραφούν Τορ Ντάμεν Κάλε Λέχμους Μπερντ Βέγκνερ κρυφά ράφι ψεύτικη κόβεται ποτέ τίποτα κανείς συντριβεί πουθενά έτοιμος χιλιάδες τανκς λεπτά χρονών Τρελαθήκατε καλοκαιρία συμφορά τρελός φαντάσματα ίδια πιστέψει Έλληνες γιορτή ευχές αντίλαλο'.split()); NEAR = set('χιλιάδες τανκς λεπτά χρονών'.split())      # NEAR: only beside a number
 def heavy(ws):                                          # which words of a line are bold
     c = [w.strip('«».,!;:…–') for w in ws]; n = [q[:1].isdigit() for q in c]; return [n[i] or (q in BOLD and (q not in NEAR or (i > 0 and n[i - 1]))) for i, q in enumerate(c)]
 def runs(d, x, y, t, size, it=False, w=(400, 800)):     # a line with its bold words, from x to the right on the base line y; without d only its width
@@ -55,6 +55,7 @@ def tape(img, lines, said=1., wave=None, who='ΧΙΤΛΕΡ', k=1., x=96, y=1480,
         if a > 0: img = ink(img, layer(lambda d: [d.text((u, v), w, font=f, fill=255, anchor='ls') for u, v, w, f in q]), PAPER, a * k)
     return img
 
+def note(img, t, k=1., x=98, y=1594): return ink(img, layer(lambda d: d.text((x, y), t, font=font(52, 470), fill=255, anchor='ls')), TAPE, k, dark=.8)      # what we add to his words
 NUM = {'τριανταπέντε χιλιάδες': '35.000', 'δέκα χιλιάδες': '10.000', 'γύρω στις εικοσιτρείς': 'γύρω στις 23.000', 'εβδομηνταπέντε χρονών': '75 χρονών', 'Έντεκα λεπτά': '11 λεπτά'}      # numbers are written with digits, the voice says them in words
 def phrases(t, size=54, it=False, width=820):           # a spoken text -> pieces of one or two lines that end where the voice breathes
     for a, b in NUM.items(): t = t.replace(a, b)

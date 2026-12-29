@@ -22,7 +22,8 @@ def lay(dst, src, a, b, at, lev, fi=.015, fo=.03, gain=None):
 nar, tape, pub = (np.zeros(n, np.float32) for _ in range(3)); gv = db(LEV['narr']) / active_rms(np.concatenate([V[int(r[2] * SR):int((r[2] + r[1] - r[0]) * SR)] for q in SAID.values() for r in q]))      # one gain for the whole voice: its own dynamics stay
 R = [(s, j, r) for s, q in SAID.items() for j, r in enumerate(q)]
 for i, (s, j, (a, b, src, _)) in enumerate(R):              # a breath keeps its own tail and what comes before it, up to half of the pause left between them
-    p = min(.10, (src - (R[i - 1][2][2] + R[i - 1][2][1] - R[i - 1][2][0])) / 2 if i else .1); q = min(.10, (R[i + 1][2][2] - src - (b - a)) / 2 if i + 1 < len(R) else .1); lay(nar, V, src - p, src + b - a + q, AT[s] + a - p, 0, .02, .03, gv)
+    p = (src - (R[i - 1][2][2] + R[i - 1][2][1] - R[i - 1][2][0])) / 2 if i else .1; q = (R[i + 1][2][2] - src - (b - a)) / 2 if i + 1 < len(R) else .1; p, q = [min(.10, x) if x > 0 else .10 for x in (p, q)];      # below 0: the neighbour is another take
+    lay(nar, V, src - p, src + b - a + q, AT[s] + a - p, 0, .02, .03, gv)
 for s, (src, a, b, _, _) in TAPE.items():
     if s == '06': continue                                  # 05 and 06 are one uncut piece of the tape
     if s == '05': b = TAPE['06'][2]

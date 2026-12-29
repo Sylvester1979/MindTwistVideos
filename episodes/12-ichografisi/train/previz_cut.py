@@ -2,7 +2,7 @@
 ENV=env.npy SAND=folder python previz_cut.py keysdir W H STEP out.mp4 warp_binary font.ttf [first_shot last_shot]      END=end.mp4 (of end.py) takes the place of shots 34-35"""
 import sys, os, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL, SAID, TAPE, DARK, parent
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from shots import SHOTS, T, TOTAL, FPS, HAZE, STEAM, CUPS, TAGS, WALL, SAID, TAPE, DARK, parent; from times import NOTES
 D, w, h, STEP, OUT, WARP, FT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:8]; R = sys.argv[8:10]; FINAL = bool(os.environ.get('FINAL')); W, HH = (1080, 1920) if FINAL else (720, 1280); M = W / 720      # FINAL=1: full size, no draft bar, near-lossless piece for tools/final.sh
 def font(s, k=500):
     f = ImageFont.truetype(FT, s)
@@ -39,7 +39,7 @@ def spoken(s, NF, f0):                                   # [(from, to, tape?, wh
 @functools.lru_cache(4)
 def plate(tp, who, q, said, a, b):
     if not tp: return words.plate(lambda i: words.narr(i, q), W, HH)
-    L = words.balance(q, words.font(70, 470, True), 880); return words.plate(lambda i: words.tape(i, L, said / 24, line(a, b), who, y=1590 - 84 * (len(L) - 1)), W, HH)
+    L = words.balance(q, words.font(70, 470, True), 880); nt = NOTES.get(q); f = lambda i: words.tape(i, L, said / 24, line(a, b), who, y=1590 - 84 * (len(L) - 1) - (78 if nt else 0)); return words.plate((lambda i: words.note(f(i), nt)) if nt else f, W, HH)
 SAND = os.environ.get('SAND', ''); CNT = [int(l.split()[1]) for l in open(SAND + '/count.txt')] if SAND else []      # folder of rust/sand.sh: 01.mkv, 31.mkv (31 and 32 in one), count.txt
 def sand(name): a = T[[q[0] for q in SHOTS].index('31')][1] if name == '32' else 0; return subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f"{SAND}/{'01' if name == '01' else '31'}.mkv", '-vf', f'trim=start_frame={a},setpts=PTS-STARTPTS,scale={W}:{HH}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 @functools.lru_cache(8)
