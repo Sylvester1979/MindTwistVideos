@@ -56,6 +56,8 @@ def tape(img, lines, said=1., wave=None, who='ΧΙΤΛΕΡ', k=1., x=96, y=1480,
     return img
 
 def note(img, t, k=1., x=98, y=1594): return ink(img, layer(lambda d: d.text((x, y), t, font=font(52, 470), fill=255, anchor='ls')), TAPE, k, dark=.8)      # what we add to his words
+LAST = ['Ο πόλεμός του σκότωσε', 'δεκάδες εκατομμύρια', 'ανθρώπους.']      # over the empty chair and on into the black: three minutes of a calm man may not end without what he did (user, 29/12)
+def closing(img, k=1.): return ink(img, layer(lambda d: [d.text((W / 2, 470 + i * 92), l, font=font(72, 800 if i == 1 else 500), fill=255, anchor='ms') for i, l in enumerate(LAST)]), PAPER, k, dark=.7, soft=30)
 NUM = {'τριανταπέντε χιλιάδες': '35.000', 'δέκα χιλιάδες': '10.000', 'γύρω στις εικοσιτρείς': 'γύρω στις 23.000', 'εβδομηνταπέντε χρονών': '75 χρονών', 'Έντεκα λεπτά': '11 λεπτά'}      # numbers are written with digits, the voice says them in words
 def phrases(t, size=54, it=False, width=820):           # a spoken text -> pieces of one or two lines that end where the voice breathes
     for a, b in NUM.items(): t = t.replace(a, b)

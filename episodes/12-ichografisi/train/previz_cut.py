@@ -42,6 +42,8 @@ def plate(tp, who, q, said, a, b):
     L = words.balance(q, words.font(70, 470, True), 880); nt = NOTES.get(q); f = lambda i: words.tape(i, L, said / 24, line(a, b), who, y=1590 - 84 * (len(L) - 1) - (78 if nt else 0)); return words.plate((lambda i: words.note(f(i), nt)) if nt else f, W, HH)
 SAND = os.environ.get('SAND', ''); CNT = [int(l.split()[1]) for l in open(SAND + '/count.txt')] if SAND else []      # folder of rust/sand.sh: 01.mkv, 31.mkv (31 and 32 in one), count.txt
 def sand(name): a = T[[q[0] for q in SHOTS].index('31')][1] if name == '32' else 0; return subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f"{SAND}/{'01' if name == '01' else '31'}.mkv", '-vf', f'trim=start_frame={a},setpts=PTS-STARTPTS,scale={W}:{HH}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+@functools.lru_cache(1)
+def last(): return words.plate(words.closing, W, HH)
 @functools.lru_cache(8)
 def number(n): return words.plate(lambda i: words.number(i, n), W, HH)
 v = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '12' if FINAL else '21', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
@@ -71,6 +73,7 @@ for s, (f0, NF) in zip(SHOTS, T):
         for u_, v_, tp, who, q, a_, b_, t_ in SP:
             if u_ <= t < v_: k = float(st(u_, u_ + .1, t) * (1 - st(v_ - .1, v_, t))); a = words.lay(a, plate(tp, who, q, (24 if q[0] == '(' else round(24 * min(1, max(0, t - a_) / (b_ - a_) * 1.08))) if tp else 0, t_ + a_, t_ + b_), k)
         if s[0] in ('31', '32') and (k := float(st(.55, .85, t)) if s[0] == '31' else float(1 - st(.9, 1.2, t))) > 0: a = words.lay(a, number(CNT[f + (251 if s[0] == '32' else 0)]), k)      # the 23.000 stays up into 32: it is the number that counts
+        if s[0] == '35' and t > 1.2: a = words.lay(a, last(), float(st(1.2, 1.7, t)))
         if LB: a = words.lay(a, LB, float(st(.3, .8, t) * (1 - st(3.8, 4.4, t))))
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'); im = im if FINAL else Image.alpha_composite(im, top)
         for hd, nm, t0, t1, way in TAGS.get(s[0], ()):
