@@ -3,7 +3,8 @@ VOICE: the user's reading of 25/12 (file 2 whole, with one sentence of file 1); 
 TAPE: seconds of the source (b = the Yle copy of the tape, sport = Sportpalast 3/10/1941)."""
 FPS = 30; LEAD = .14                                    # the cut falls this much before the first word
 INSIDE, STOPS = .30, .40                                # longest pause inside a sentence and after one: they bring the film under three minutes
-AIR = {'03': .40, '13': .30, '15': .30, '18': .30, '27': .52, '30': .50, '33': .22}      # pauses that are meant: before the tape, and where the subject changes
+AIR = {'03': .40, '13': .30, '15': .887, '18': .30, '27': .52, '30': .50, '33': .22}      # pauses that are meant: before the tape, and where the subject changes
+OWN = {'15'}                                            # a take of 29/12, laid at 148.5 s of voice.wav (its first sentence 1.3 dB down): it keeps its own pauses, and the shot its length, so nothing after it moves
 VOICE = {
  '02': [(.15, 3.36, 'Έτσι μιλούσε ο Χίτλερ στο πλήθος για τη Σοβιετική Ένωση,'), (3.67, 6.03, 'τον Οκτώβριο του 1941.')],
  '03': [(7.07, 8.29, 'Οκτώ μήνες αργότερα,'), (8.67, 10.11, 'κάθεται σε αυτό το βαγόνι,'), (10.52, 12.24, 'και δεν ξέρει ότι τον ηχογραφούν.')],
@@ -13,7 +14,7 @@ VOICE = {
  '11': [(35.72, 39.24, 'Το φινλανδικό ραδιόφωνο είχε έρθει για να ηχογραφήσει τις ευχές.')],
  '12': [(39.80, 42.20, 'Ηχογράφησε όμως και αυτή την κουβέντα.')],
  '13': [(42.90, 45.76, 'Στην ταινία ακούγονται πόρτες, φλιτζάνια,'), (46.14, 50.80, 'και ο Χίτλερ να παραδέχεται ότι ο στρατός του δεν ήταν έτοιμος για τον ρωσικό χειμώνα.')],
- '15': [(51.38, 52.71, 'Μιλάει και για εμάς.'), (53.32, 55.40, 'Οι Ιταλοί είχαν αποτύχει στην Ελλάδα,'), (55.70, 58.33, 'και ο Χίτλερ αναγκάστηκε να στείλει δικό του στρατό.')],
+ '15': [(148.50, 149.73, 'Μιλάει και για εμάς.'), (150.20, 152.47, 'Οι Έλληνες είχαν νικήσει τους Ιταλούς,'), (152.86, 154.64, 'και τότε εισέβαλε ο Χίτλερ.')],
  '17': [(58.92, 60.36, 'Έντεκα λεπτά μετά την αρχή,'), (60.62, 62.08, 'ακούγεται πάλι μια πόρτα.')],
  '18': [(62.63, 65.32, 'Και η ταινία κόβεται στη μέση μιας λέξης.')],
  '21': [(66.30, 70.21, 'Για το πώς μπήκε το μικρόφωνο στο βαγόνι, υπάρχουν δύο ιστορίες.')],
@@ -38,6 +39,7 @@ TAPE = {                                                 # source, in, out, sile
  '16': ('b', 675.48, 681.55, .48, [(675.52, 678.05, B, '«…στην Αλβανία και στην Ελλάδα.'), (678.15, 679.80, B, 'Μια πολύ μεγάλη συμφορά.'), (679.90, 681.55, B, 'Έπρεπε πια να βοηθήσουμε.»')]),
  '19': ('b', 1017.15, 1020.60, .60, [(1017.25, 1019.25, B, '«Ήθελε να ξέρει ακριβώς'), (1019.30, 1020.60, B, 'αν αυτή η εγγύη–')]),
  '34': ('b', 427.55, 430.55, 0, [(427.95, 428.85, B, '«Είστε τρελός.'), (428.93, 430.50, B, 'Βλέπετε φαντάσματα.»')])}
+NOTES = {'Έπρεπε πια να βοηθήσουμε.»': '(εννοεί τους Ιταλούς)'}      # our word under his, upright and outside the quotes; it stands from the first moment of the phrase, because the cut falls on his last word (user, 29/12)
 FIX = {'20': 1.0, '35': 4.05}                            # black after the cut · the empty chair, and the black after the last click
 DARK = .90                                              # the recorder is switched off this long before the end of the film: at the click the picture goes black (user, 26/12)
 SPLIT = {'08': (4.75, 7.24), '22': (3.17, 5.62), '24': (1.80,)}      # one stretch of voice, more than one picture: cut at these seconds, the pieces are called 08b, 08c ...
@@ -48,7 +50,7 @@ def clock(names):                                        # -> frames of every sh
             t, V[s] = LEAD, []; R = VOICE[s]
             for j, (a, b, x) in enumerate(R):
                 V[s].append((t, t + b - a, a, x)); t += b - a; end = x[-1] in '.!;:'
-                if j < len(R) - 1: t += min(R[j + 1][0] - b, STOPS if end else INSIDE)
+                if j < len(R) - 1: t += min(R[j + 1][0] - b, 9 if s in OWN else STOPS if end else INSIDE)
                 else: q = VOICE.get(names[i + 1]); t += AIR.get(s) or min(q[0][0] - b, STOPS if end else INSIDE) - LEAD
             n[s] = round(t * FPS)
         else: n[s] = round((FIX[s] if s in FIX else TAPE[s][2] - TAPE[s][1] + TAPE[s][3]) * FPS)
